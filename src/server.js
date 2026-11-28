@@ -1,3 +1,5 @@
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { abrirBaseAplicacion } from './database.js';
 
@@ -8,7 +10,8 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT debe ser un entero entre 1 y 65535.');
 }
 const produccion = process.env.NODE_ENV === 'production';
-const origin = process.env.APP_ORIGIN || `http://${host}:${port}`;
+const origenLocal = puerto => `http://${host.includes(':') ? '[' + host + ']' : host}:${puerto}`;
+let origin = process.env.APP_ORIGIN || origenLocal(port);
 let pool;
 try {
   const url = new URL(origin);
@@ -26,20 +29,25 @@ try {
   await pool.execute('DELETE FROM sesiones WHERE vence_en <= SYSUTCDATETIME()');
   await pool.execute('DELETE FROM intentos_acceso WHERE vence_en <= SYSUTCDATETIME()');
   // Inicia HTTP solo después de validar la base y gestiona los errores de escucha.
-  const app = createApp({
+  const server = createServer();
+  async function escuchar(puerto) {
+    server.listen(puerto, host);
+    await once(server, 'listening');
+  }
+  try {
+    await escuchar(port);
+  } catch (error) {
+    if (error.code !== 'EADDRINUSE' || !pool.demo || process.env.PORT || process.env.APP_ORIGIN) throw error;
+    await escuchar(0);
+    origin = origenLocal(server.address().port);
+  }
+  server.on('request', createApp({
     pool,
     origin,
     produccion,
     proxyLocal: process.env.TRUST_PROXY_LOCAL === '1'
-  });
-  const server = app.listen(port, host);
-  server.once('listening', () => console.log(`SICE-Local disponible en ${origin}${pool.demo ? ' (demo SQLite)' : ''}`));
-  server.on('error', async (error) => {
-    console.error(`No se pudo iniciar el servidor (${error.code || 'ERROR'}).`);
-    await pool.end();
-    process.exitCode = 1;
-  });
-  // Al detener el proceso, termina la escucha y cierra las conexiones de SQL Server.
+  }));
+  console.log(`SICE-Local disponible en ${origin}${pool.demo ? ' (demo SQLite)' : ''}`);
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () =>
       server.close(async () => {
@@ -50,7 +58,7 @@ try {
 } catch (error) {
   console.error(
     error.code
-      ? `No se pudo iniciar SICE-Local: comprueba la base de datos y el esquema (${error.code}).`
+      ? `No se pudo iniciar SICE-Local (${error.code}).`
       : error.message
   );
   if (pool) {
