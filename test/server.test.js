@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { request } from 'node:http';
 import { createApp } from '../src/app.js';
-import { createDatabasePool } from '../src/database.js';
+import { abrirBaseAplicacion, createDatabasePool } from '../src/database.js';
 
 test('servidor, portada y recursos locales', async (t) => {
   // Levanta un servidor temporal sin base de datos y lo cierra al terminar la prueba.
@@ -35,6 +35,13 @@ test('SQL Server exige configuración real y puerto válido', () => {
   // Rechaza configuraciones incompletas; los valores de ejemplo no abren una conexión.
   assert.throws(() => createDatabasePool({}), /DB_HOST, DB_NAME, DB_USER, DB_PASSWORD/);
   assert.throws(() => createDatabasePool({ DB_HOST: 'test', DB_NAME: 'test', DB_USER: 'test', DB_PASSWORD: 'test', DB_PORT: 'invalid' }), /DB_PORT/);
+});
+
+test('el arranque de producción o SQL configurado nunca inicializa una demo', async () => {
+  await assert.rejects(abrirBaseAplicacion({ NODE_ENV: 'production' }, 'localhost'), /DB_HOST/);
+  await assert.rejects(abrirBaseAplicacion({ DB_HOST: 'localhost' }, 'localhost'), /DB_USER/);
+  await assert.rejects(abrirBaseAplicacion({ DB_DRIVER: 'sqlite', NODE_ENV: 'production' }, 'localhost'), /local/);
+  await assert.rejects(abrirBaseAplicacion({}, '0.0.0.0'), /local/);
 });
 
 test('navegación local usa el origen configurado sin redirigir API ni dominios externos', async () => {

@@ -1,3 +1,6 @@
+import { hashCredencialSQL } from './consultas-auth.js';
+import { resumir } from './seguridad.js';
+
 // Reúne cuentas, personal y permisos de gestión, sin consultar expedientes escolares.
 export async function catalogosCuentas(db) {
   const [usuarios] = await db.execute(`
@@ -207,7 +210,7 @@ export async function cambiarPermiso(db, idRol, idPermiso, conceder) {
     ]);
   }
   await db.execute(
-    'DELETE s FROM sesiones s JOIN usuarios u ON u.id = s.id_usuario WHERE u.id_rol = ?',
+    'DELETE FROM sesiones WHERE id_usuario IN (SELECT id FROM usuarios WHERE id_rol = ?)',
     [idRol]
   );
 }
@@ -238,19 +241,13 @@ export async function sesionVigente(db, token, idUsuario) {
       FROM sesiones s
         JOIN usuarios u ON u.id = s.id_usuario
       WHERE
-        s.token_hash = LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CONVERT(VARCHAR(64), ?)), 2))
+        s.token_hash = ?
         AND s.id_usuario = ?
         AND s.vence_en > SYSUTCDATETIME()
         AND s.ultima_actividad_en > DATEADD(MINUTE, -30, SYSUTCDATETIME())
-        AND s.credencial_hash = LOWER(
-          CONVERT(
-            VARCHAR(64),
-            HASHBYTES('SHA2_256', CONVERT(VARCHAR(255), u.contrasena_hash)),
-            2
-          )
-        )
+        AND s.credencial_hash = ${hashCredencialSQL(db)}
     `,
-    [token, idUsuario]
+    [resumir(token), idUsuario]
   );
   return filas.length === 1;
 }

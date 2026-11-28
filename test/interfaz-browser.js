@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, basename, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { personalEscolar } from './datos.js';
+import { personalEscolar } from '../database/datos-ficticios.js';
 
 const pausa = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function verificarInterfaz(base, credenciales, expirarSesion, prepararRegresiones) {

@@ -2,9 +2,33 @@
 
 Registro, seguimiento e informes de incidencias escolares de la **I.E.P. N.° 20874 Centro de Varones, San Vicente de Cañete**.
 
-Node.js 24 o superior, Express, **SQL Server 2022** y mssql. Interfaz HTML/CSS, Bootstrap 5 y JavaScript vanilla; informes con PDFKit.
+Node.js 24 o superior, Express, SQLite integrado para demostraciones y SQL Server 2022 con mssql para instalaciones institucionales. Interfaz HTML/CSS, Bootstrap 5 y JavaScript vanilla; informes con PDFKit.
 
-## Ejecución local
+## Demostración local con SQLite
+
+Desde la carpeta del repositorio, con Node.js 24 o superior:
+
+```sh
+npm install
+npm start
+```
+
+Abre **http://127.0.0.1:3000**. El primer inicio crea `.local/sice-demo.sqlite` con seis cuentas, ocho estudiantes y 24 expedientes ficticios. Al volver a ejecutar `npm start`, se abre el mismo archivo y se conservan los cambios. No se necesita un servicio de base de datos ni un archivo `.env`.
+
+| Rol | Usuario |
+| --- | --- |
+| Director | `rsalazar` |
+| Subdirector | `mhuaman` |
+| Coordinador de Tutoría | `jparedes` |
+| Docente | `lramos` |
+| Auxiliar | `ctorres` |
+| Administrador | `hugodp19` |
+
+Contraseña inicial para las seis cuentas ficticias: **`DemoSice26!`**. La demo solo escucha en la interfaz local. La carpeta `.local/` está excluida de Git.
+
+## Instalación con SQL Server
+
+La configuración existente de SQL Server sigue funcionando. También puedes seleccionar el motor explícitamente con `DB_DRIVER=sqlserver`. En producción se exige SQL Server y un origen HTTPS. Un error de conexión o de configuración del servidor SQL detiene el arranque.
 
 1. Instalar las dependencias con `npm ci`.
 2. Copiar `.env.example` a `.env` solo si no existe. Completar DB_HOST, DB_USER y DB_PASSWORD localmente; DB_PORT=1433 y DB_NAME=SICE. No compartir claves.
@@ -40,7 +64,7 @@ El esquema vacío no crea personal, cuentas ni catálogos. Su provisión inicial
 - Rectificación documental, anulación lógica por duplicado, cierre y reapertura motivados.
 - PDF autorizado con logo, autoría histórica, firma y sello. Administrador sin expedientes ni PDF escolares.
 
-La base local conserva seis cuentas activas, tres estudiantes y seis borradores sintéticos de presentación. Las claves permanecen en el archivo privado existente. Para exportar un borrador hay que completar sus campos y confirmarlo. No trasladar estos registros a una instalación con información real. El servidor nunca carga datos sintéticos.
+Para exportar un borrador hay que completar sus campos y confirmarlo.
 
 ## Estudiantes y apoderados
 
@@ -71,19 +95,16 @@ La integración autorizada sigue `feature/incidencias-informes` → `develop` me
 
 ```text
 npm test
+npm run test:demo
 npm run test:sqlserver
 node test/interfaz-browser.js
 ```
 
+`test:demo` crea un directorio SQLite temporal independiente, comprueba los flujos por HTTP, reinicia el servidor y retira la copia. Para incluir Chrome, establece `TEST_BROWSER=1` antes de ejecutar `npm run test:demo`.
+
 La última orden incluye la integración y añade Chrome a 1280/1024/768 px. Requiere Chrome y sqlcmd con autenticación de Windows autorizada para crear una base y cuenta temporales. SQLCMD_PATH, DB_SETUP_SERVER y CHROME_PATH permiten indicar ubicaciones locales.
 
-La colección de `test/datos.js` solo admite bases temporales. La suite comprueba los seis roles, decisiones, privacidad, integridad, PDF y persistencia tras reiniciar el servidor; compara SICE antes/después y elimina únicamente sus recursos tras verificar su identidad. No utilizar simultáneamente SICE durante esa comparación. No guarda capturas ni PDF.
-
-Verificación de gestión escolar del 27 de noviembre de 2026: **7 pruebas básicas y 76 de integración/Chrome aprobadas, cero fallidas**. Son las 66 comprobaciones anteriores y 17 nuevas. La ejecución SQL independiente aprobó **63/63**: las 50 anteriores y 13 nuevas, incluidas también en la suite con Chrome. Los formularios nuevos se comprobaron a 1280/768/375 px. SICE permaneció sin cambios y se retiraron las bases, cuentas y perfiles temporales.
-
-Los escenarios nuevos se ejecutan después de los anteriores para no cambiar sus datos de referencia. Antes del nuevo bloque SQL se simula otra ventana de reautenticación exclusivamente en la base temporal identificada; la prueba previa conserva la comprobación del bloqueo 429. No se alteraron los límites de la aplicación ni las aserciones existentes.
-
-El servidor local quedó reiniciado en http://127.0.0.1:3000 con SQL Server 2022 y la versión actual. Se compararon las 22 tablas durante el reinicio: sin cambios; no había registros técnicos caducados que retirar.
+La colección de `database/datos-ficticios.js` se utiliza en la demo y en bases temporales de prueba. La suite comprueba los seis roles, decisiones, privacidad, integridad, PDF y persistencia tras reiniciar el servidor; compara SICE antes/después y elimina únicamente sus recursos tras verificar su identidad. No utilizar simultáneamente SICE durante esa comparación. No guarda capturas ni PDF.
 
 Resultados y pendientes de la revisión: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md). Modelo: [database/DISENO.md](database/DISENO.md). Reglas: [database/REGLAS_FUNCIONALES.md](database/REGLAS_FUNCIONALES.md).
 

@@ -1,4 +1,8 @@
 import 'dotenv/config';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { abrirDemo } from '../src/sqlite.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -10,13 +14,29 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createDatabasePool } from '../src/database.js';
 import { createApp } from '../src/app.js';
 import { verificarEsquema, leerSentencias } from '../database/preparar.js';
-import { personalEscolar, cargarColeccion } from './datos.js';
+import { personalEscolar, cargarColeccion } from '../database/datos-ficticios.js';
 import { generarContrasena, resumir } from '../src/seguridad.js';
 import { detalleIncidencia, buscarIncidencia, auditar } from '../src/consultas-incidencias.js';
 import { generarInforme } from '../src/informes.js';
 import { cargarPermisos } from '../src/consultas-auth.js';
 import { verificarGestionCuentas } from './cuentas.integration.js';
 import { verificarCambios, verificarRegresiones, verificarEstudiantes } from './cambios.integration.js';
+
+const demo = process.argv.includes('--demo');
+
+async function crearCopiaDemo(claves) {
+  const directorio = await mkdtemp(join(tmpdir(), 'sice-demo-test-'));
+  const entorno = { DB_DRIVER: 'sqlite', SICE_DEMO_DIR: directorio };
+  const eliminar = () => rm(directorio, { recursive: true, force: true });
+  try {
+    const pool = await abrirDemo(directorio, claves);
+    await pool.end();
+    return { entorno, eliminar };
+  } catch (error) {
+    await eliminar();
+    throw error;
+  }
+}
 
 async function leerEstadoOrigen(pool) {
   const [tablas] = await pool.execute('SELECT name FROM sys.tables ORDER BY name');
@@ -81,11 +101,14 @@ async function crearCopiaTemporal(claves) {
 }
 
 test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento y PDF', { timeout: 300000 }, async (t) => {
-  assert.equal(process.env.DB_NAME?.toLowerCase(), 'sice');
-  assert.equal(process.env.NODE_ENV, 'development');
+  if (!demo) {
+    assert.equal(process.env.DB_NAME?.toLowerCase(), 'sice');
+    assert.equal(process.env.NODE_ENV, 'development');
+  }
   // Las credenciales de los datos sintéticos existen solo en el proceso de prueba.
   const claves = Object.fromEntries(personalEscolar.map(([rol]) => [`${rol.toUpperCase()}_PASSWORD`, process.env.TEST_PASSWORD || generarContrasena()]));
-  const copia = await crearCopiaTemporal(claves);
+  const copia = demo ? await crearCopiaDemo(claves) : await crearCopiaTemporal(claves);
+  const conectar = () => demo ? abrirDemo(copia.entorno.SICE_DEMO_DIR) : createDatabasePool({ ...process.env, ...copia.entorno });
   let server, pool;
   t.after(async () => {
     try {
@@ -93,10 +116,10 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
       if (pool) await pool.end();
     } finally {
       try { await copia.eliminar(); }
-      finally { await copia.verificarOrigen(); }
+      finally { await copia.verificarOrigen?.(); }
     }
   });
-  pool = createDatabasePool({ ...process.env, ...copia.entorno });
+  pool = await conectar();
   const [filas] = await pool.execute(`SELECT u.*, p.nombres, p.apellidos, r.codigo AS rol FROM usuarios u
     JOIN personas p ON p.id = u.id_persona JOIN roles r ON r.id = u.id_rol WHERE p.codigo_interno LIKE 'PER-2026-00%'`);
   const usuarios = Object.fromEntries(filas.map((u) => [u.rol, u]));
@@ -162,7 +185,7 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
     const respuesta = await peticion('incidencias', 'director', 'POST', contenido, { 'X-SICE-Operation': clave });
     assert.equal(respuesta.status, 201);
     const creado = await respuesta.json();
-    const titulo = 'Ubicación revisada y conservada en SQL Server';
+    const titulo = 'Ubicación revisada y conservada en la base';
     await datos(`incidencias/${creado.id}/borrador`, 'director', 'PUT', { ...cuerpo('seguridad'), titulo });
     const [[registro]] = await pool.execute(`SELECT i.id, i.estado, v.titulo, v.descripcion, v.lugar
       FROM incidencias i JOIN versiones_incidencia v ON v.id = i.id_version_vigente WHERE i.id = ?`, [creado.id]);
@@ -195,7 +218,7 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
       if (proceso.exitCode === null && proceso.signalCode === null) {
         const salida = once(proceso, 'exit'); proceso.kill(); await salida;
       }
-      pool = createDatabasePool({ ...process.env, ...copia.entorno });
+      pool = await conectar();
       server = createApp({ pool, origin }).listen(Number(new URL(base).port), '127.0.0.1');
       await once(server, 'listening');
     }
@@ -214,7 +237,7 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
     const sesion = await peticion('auth/sesion', 'director'); assert.equal(sesion.status, 200); assert.equal(sesion.headers.get('cache-control'), 'no-store');
   });
 
-  await t.test('cambio consecutivo de usuario: revocación en SQL Server, cookie y CSRF', async () => {
+  await t.test('cambio consecutivo de usuario: revocación en la base, cookie y CSRF', async () => {
     const secuencia = ['administrador', 'director', 'subdirector', 'administrador', 'coordinador_tutoria', 'docente', 'auxiliar'];
     for (const rol of secuencia) {
       const acceso = await peticion('auth/login', null, 'POST', { usuario: usuarios[rol].nombre_usuario, contrasena: claves[`${rol.toUpperCase()}_PASSWORD`] });
@@ -255,7 +278,13 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
     }
   });
 
-  await t.test('SQL Server y esquema validado; scripts sin cambios inesperados de base', async () => {
+  await t.test('Esquema validado; scripts sin cambios inesperados de base', async () => {
+    if (demo) {
+      const [tablas] = await pool.execute("SELECT name FROM sqlite_schema WHERE type='table'");
+      assert.equal(tablas.length, 22);
+      assert.deepEqual((await pool.execute('PRAGMA foreign_key_check'))[0], []);
+      return;
+    }
     const [[fila]] = await pool.execute("SELECT CAST(SERVERPROPERTY('ProductMajorVersion') AS int) AS version"); assert.equal(fila.version, 16);
     assert.deepEqual(await verificarEsquema(pool), { tablas: 22, columnas: 225, clavesForaneas: 76, checks: 148 });
     assert.ok((await leerSentencias()).every((s) => /^(SET|CREATE TABLE|CREATE (?:UNIQUE )?INDEX|ALTER TABLE)\s/.test(s)));
@@ -381,7 +410,7 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
       await assert.rejects(db.execute('UPDATE involucrados SET id_matricula = ? WHERE id_persona = ?', [alumnos[1].matricula, testigo.id]), { number: 547 });
     } finally { await db.rollback(); db.release(); }
   });
-  await t.test('paginación SQL Server: 20 filas, orden estable, búsquedas y totales autorizados', async () => {
+  await t.test('paginación: 20 filas, orden estable, búsquedas y totales autorizados', async () => {
     const roles = ['director', 'subdirector', 'coordinador_tutoria', 'docente', 'auxiliar'];
     const iniciales = {};
     for (const rol of roles) iniciales[rol] = (await datos('incidencias', rol)).paginacion.total;
@@ -476,7 +505,7 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
     assert.ok(ultimo.length > 700, 'La última página del informe extenso debe conservar texto junto a las firmas.');
     await pdf.cleanup?.(); await pdfLargo.cleanup?.();
   });
-  await t.test('PDF desde SQL Server: actuaciones y observaciones extensas completas, sin filas fuera de página', async () => {
+  await t.test('PDF desde la base: actuaciones y observaciones extensas completas, sin filas fuera de página', async () => {
     const nuevo = await datos('incidencias', 'subdirector', 'POST', cuerpo('seguridad'), 201);
     await datos(`incidencias/${nuevo.id}/confirmar`, 'subdirector', 'POST', {});
     const marcadores = [];
@@ -565,14 +594,16 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
       const { verificarInterfaz } = await import('./interfaz-browser.js');
       await verificarInterfaz(base, claves, async (nombreUsuario) => {
         // Solo modifica sesiones de la copia temporal creada por esta suite.
-        await pool.execute(`UPDATE s SET s.vence_en = DATEADD(SECOND, -1, SYSUTCDATETIME())
-          FROM sesiones s JOIN usuarios u ON u.id = s.id_usuario WHERE u.nombre_usuario = ?`, [nombreUsuario]);
+        await pool.execute(`UPDATE sesiones SET vence_en = DATEADD(SECOND, -1, SYSUTCDATETIME())
+          WHERE id_usuario IN (SELECT id FROM usuarios WHERE nombre_usuario = ?)`, [nombreUsuario]);
       }, () => regresiones(navegador));
     });
   } else await regresiones(t);
   // Abre otra ventana de prueba en la copia; la regresión anterior ya comprobó el bloqueo 429.
-  const [[basePrueba]] = await pool.execute('SELECT DB_NAME() AS nombre');
-  assert.equal(basePrueba.nombre, copia.nombre);
+  if (!demo) {
+    const [[basePrueba]] = await pool.execute('SELECT DB_NAME() AS nombre');
+    assert.equal(basePrueba.nombre, copia.nombre);
+  }
   await pool.execute(
     'UPDATE intentos_acceso SET vence_en = DATEADD(SECOND, -1, SYSUTCDATETIME()) WHERE clave = ?',
     [resumir('ip:reauth:127.0.0.1')]

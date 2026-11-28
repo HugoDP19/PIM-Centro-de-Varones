@@ -218,13 +218,13 @@ export async function buscarEstudiantes(db, usuario, { buscar, grado, pagina }) 
   const origen = `
     FROM personas p
     JOIN estudiantes e ON e.id_persona = p.id
-    OUTER APPLY (
-      SELECT TOP (1) m.id_aula
+    LEFT JOIN aulas a ON a.id = (
+      SELECT m.id_aula
       FROM matriculas m
       WHERE m.id_estudiante = p.id AND m.fecha_fin IS NULL
       ORDER BY m.fecha_inicio DESC, m.id DESC
-    ) actual
-    LEFT JOIN aulas a ON a.id = actual.id_aula
+      OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+    )
     WHERE ${condiciones.join(' AND ')}
   `;
   const [[{ total }]] = await db.execute(`SELECT COUNT(*) AS total ${origen}`, valores);

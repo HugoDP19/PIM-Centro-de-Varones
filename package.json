@@ -13,6 +13,7 @@
     "test": "node --test test/server.test.js test/seguridad.test.js",
     "db:check": "node src/database.js",
     "db:prepare": "node database/preparar.js",
+    "test:demo": "node test/desarrollo.integration.js --demo",
     "test:sqlserver": "node --test test/desarrollo.integration.js"
   },
   "dependencies": {

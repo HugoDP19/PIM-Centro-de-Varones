@@ -1,5 +1,5 @@
 import { createApp } from './app.js';
-import { createDatabasePool } from './database.js';
+import { abrirBaseAplicacion } from './database.js';
 
 // Valida la dirección del servicio antes de intentar abrir el puerto.
 const port = Number(process.env.PORT || 3000);
@@ -16,12 +16,12 @@ try {
     throw new Error('APP_ORIGIN debe ser un origen válido; producción requiere HTTPS.');
   }
   // Comprueba la conexión y las columnas técnicas necesarias antes de aceptar peticiones.
-  pool = createDatabasePool();
+  pool = await abrirBaseAplicacion(process.env, host);
   await pool.execute('SELECT 1');
-  await pool.execute('SELECT TOP (0) token_hash FROM sesiones');
-  await pool.execute('SELECT TOP (0) clave FROM intentos_acceso');
-  await pool.execute('SELECT TOP (0) id_persona FROM involucrados');
-  await pool.execute('SELECT TOP (0) id, id_solicitante, estado FROM autorizaciones_cuentas');
+  await pool.execute('SELECT token_hash FROM sesiones WHERE 1 = 0');
+  await pool.execute('SELECT clave FROM intentos_acceso WHERE 1 = 0');
+  await pool.execute('SELECT id_persona FROM involucrados WHERE 1 = 0');
+  await pool.execute('SELECT id, id_solicitante, estado FROM autorizaciones_cuentas WHERE 1 = 0');
   // Solo datos técnicos caducados. Nunca se eliminan incidencias ni historial.
   await pool.execute('DELETE FROM sesiones WHERE vence_en <= SYSUTCDATETIME()');
   await pool.execute('DELETE FROM intentos_acceso WHERE vence_en <= SYSUTCDATETIME()');
@@ -33,7 +33,7 @@ try {
     proxyLocal: process.env.TRUST_PROXY_LOCAL === '1'
   });
   const server = app.listen(port, host);
-  server.once('listening', () => console.log(`SICE-Local disponible en ${origin}`));
+  server.once('listening', () => console.log(`SICE-Local disponible en ${origin}${pool.demo ? ' (demo SQLite)' : ''}`));
   server.on('error', async (error) => {
     console.error(`No se pudo iniciar el servidor (${error.code || 'ERROR'}).`);
     await pool.end();

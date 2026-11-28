@@ -1,19 +1,19 @@
 # Contexto de SICE-Local
 
-## Estado vigente — 27 de noviembre de 2026
+## Estado vigente — 28 de noviembre de 2026
 
 Proyecto de la I.E.P. N.° 20874 Centro de Varones, San Vicente de Cañete. Los estudiantes son varones; personal y reportantes pueden ser hombres o mujeres. Conservar el logo original de image/, el diseño blanco y guinda y la interfaz responsive.
 
-Rama de trabajo: `feature/incidencias-informes`. Repositorio: https://github.com/HugoDP19/PIM-Centro-de-Varones.git. Alcance autorizado: comentar únicamente JavaScript propios que carecían de comentarios, repetir las pruebas y publicar los commits pendientes mediante Pull Request hacia `develop` y después `main`. Sin cambios de lógica, diseño, estructura ni datos de SICE; sin borrar ramas ni usar force push.
+Rama de trabajo: `main`. Demostración autónoma con SQLite local y datos ficticios. SQL Server conserva el esquema institucional y sus controles de acceso.
 
 ## Motor y datos
 
-- Aplicación exclusivamente con SQL Server 2022 y mssql. Instancia local verificada: Developer 16.0.1000.6, MSSQLSERVER, 127.0.0.1:1433; SSMS 22.
+- Instalación institucional con SQL Server 2022 y mssql. Instancia local verificada: Developer 16.0.1000.6, MSSQLSERVER, 127.0.0.1:1433; SSMS 22.
 - Migración terminada: identificadores, contraseñas derivadas, relaciones, versiones e historial conservados y comparados. Las bases anteriores permanecen independientes e intactas; no se eliminan.
 - SICE conserva 22 tablas, 225 columnas, 76 FK y 148 CHECK activos y confiables. NVARCHAR/Latin1_General_100_CI_AI_SC, DATETIME2(6) UTC, identificadores BIGINT positivos hasta 9223372036854775807 e índices únicos filtrados para datos opcionales.
 - Seis cuentas activas, tres estudiantes y seis borradores sintéticos, uno por categoría. No hay 26 expedientes en esta instalación y no deben inventarse. Los borradores requieren completar campos y confirmar antes del PDF.
 - Conexión y claves en archivos privados ignorados por Git. Cuenta SQL limitada a SICE: SELECT/INSERT, UPDATE salvo historial, DELETE solo en sesiones/intentos_acceso/roles_permisos. Sin DDL ni administración.
-- No cargar datos al iniciar. Los fixtures de test/datos.js son exclusivos de bases temporales; no sirven para una instalación con información real.
+- El inicio institucional no carga datos. La demo inicializa una sola vez `.local/sice-demo.sqlite` en una transacción. Comparte con la integración la colección de `database/datos-ficticios.js`.
 
 ## Organización y mecanismos conservados
 

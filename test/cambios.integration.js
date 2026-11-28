@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { personalEscolar } from './datos.js';
+import { personalEscolar } from '../database/datos-ficticios.js';
 import { resumir } from '../src/seguridad.js';
 import { administrar } from '../database/administrar.js';
 
@@ -756,7 +756,7 @@ export async function verificarRegresiones({ t, pool, datos, peticion, claves, c
     }
   });
 
-  await caso('SQL Server: perdida temporal de conexion y recuperacion sin filtrar errores',async()=>{
+  if (!pool.demo) await caso('SQL Server: perdida temporal de conexion y recuperacion sin filtrar errores',async()=>{
     const programa = [
       "import net from 'node:net';",
       "import {once} from 'node:events';",
@@ -777,9 +777,10 @@ export async function verificarRegresiones({ t, pool, datos, peticion, claves, c
     assert.ok(codigo===0&&salida.includes('RECUPERACION_OK'),'Fallo del recorrido de desconexion/recuperacion, salida='+codigo);
   });
   await caso('Catalogo institucional permite seleccionar personas despues de 250',async()=>{
-    await pool.execute("INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-CAT-',ROW_NUMBER() OVER(ORDER BY object_id)),N'Mateo',N'Auditoria Catalogo',0,1 FROM (SELECT TOP (260) object_id FROM sys.all_objects ORDER BY object_id) origen");
+    for (let n = 1; n <= 260; n++) {
+      await pool.execute("INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) VALUES (?, 'Mateo', 'Auditoria Catalogo', 0, 1), (?, 'Personal', 'Prueba Catalogo', 1, 1)", ['AUD-CAT-' + n, 'AUD-PER-' + n]);
+    }
     await pool.execute("INSERT INTO estudiantes(id_persona,codigo_estudiante,activo) SELECT id,codigo_interno,1 FROM personas WHERE codigo_interno LIKE 'AUD-CAT-%'");
-    await pool.execute("INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-PER-',ROW_NUMBER() OVER(ORDER BY object_id)),N'Personal',N'Prueba Catalogo',1,1 FROM (SELECT TOP (260) object_id FROM sys.all_objects ORDER BY object_id) origen");
     const r=await datos('incidencias/catalogos','director');
     const [[ultimo]]=await pool.execute("SELECT id FROM personas WHERE codigo_interno='AUD-CAT-260'");
     const visible=r.personas.some(p=>String(p.id)===String(ultimo.id));
@@ -815,6 +816,18 @@ export async function verificarRegresiones({ t, pool, datos, peticion, claves, c
     await datos('cuentas/autorizaciones/' + solicitud.id + '/decidir', 'director', 'POST', {
       decision: 'aprobar', fundamento: 'Decisión independiente.', sin_conflicto: true, contrasena: claves.DIRECTOR_PASSWORD
     });
+    if (pool.demo) {
+      const [confirmacion, desactivacion] = await Promise.all([
+        peticion('incidencias/' + nuevo.id + '/confirmar', 'auxiliar', 'POST', {}),
+        peticion('cuentas/autorizaciones/' + solicitud.id + '/ejecutar', 'administrador', 'POST', {})
+      ]);
+      assert.ok([200, 401].includes(confirmacion.status));
+      assert.equal(desactivacion.status, 200);
+      assert.equal((await peticion('incidencias/' + nuevo.id, 'auxiliar')).status, 401);
+      await pool.execute('UPDATE usuarios SET activo=1 WHERE id=?', [usuarios.auxiliar.id]);
+      await renovarSesiones();
+      return;
+    }
     const bloqueo = await pool.getConnection();
     let confirmacion, desactivacion;
     async function esperarBloqueo(texto) {

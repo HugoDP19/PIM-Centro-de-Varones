@@ -61,7 +61,7 @@ export function createApp({
   app.use('/api/auth', autenticacion.router);
   // Las rutas de gestión exigen sesión y origen válido, y permanecen bloqueadas en producción.
   const soloDesarrollo = (_req, res, next) => {
-    if (produccion || process.env.NODE_ENV !== 'development') {
+    if (produccion || (!pool?.demo && process.env.NODE_ENV !== 'development')) {
       return res.status(503).json({
         error: 'Este módulo requiere validación institucional antes de habilitarse en producción.'
       });

@@ -1,5 +1,10 @@
 import { resumir } from './seguridad.js';
 
+export function hashCredencialSQL(db) {
+  return db.demo ? 'sha256(u.contrasena_hash)' :
+    "LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CONVERT(VARCHAR(255), u.contrasena_hash)), 2))";
+}
+
 const seleccionUsuario = (bloquear = false) => `
   SELECT u.id,
     u.id_persona,
@@ -57,7 +62,13 @@ export async function limitarIntentos(db, ip, nombre) {
   ]) {
     const clave = resumir(valor);
     await db.execute(
-      `
+      db.demo ? `
+        INSERT INTO intentos_acceso (clave, cantidad, vence_en)
+        VALUES (?, 1, DATEADD(MINUTE, 15, SYSUTCDATETIME()))
+        ON CONFLICT(clave) DO UPDATE SET
+          cantidad = CASE WHEN vence_en <= SYSUTCDATETIME() THEN 1 ELSE cantidad + 1 END,
+          vence_en = CASE WHEN vence_en <= SYSUTCDATETIME() THEN excluded.vence_en ELSE vence_en END
+      ` : `
         MERGE intentos_acceso
         WITH (HOLDLOCK) AS destino USING (
             SELECT ? AS clave
@@ -130,13 +141,7 @@ export async function buscarSesion(db, token) {
       WHERE s.token_hash = ?
         AND s.vence_en > SYSUTCDATETIME()
         AND s.ultima_actividad_en > DATEADD(MINUTE, -30, SYSUTCDATETIME())
-        AND s.credencial_hash = LOWER(
-          CONVERT(
-            VARCHAR(64),
-            HASHBYTES('SHA2_256', CONVERT(VARCHAR(255), u.contrasena_hash)),
-            2
-          )
-        )
+        AND s.credencial_hash = ${hashCredencialSQL(db)}
         AND u.activo = 1
         AND p.activo = 1
         AND p.es_personal = 1

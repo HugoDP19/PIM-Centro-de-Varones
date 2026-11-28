@@ -381,10 +381,12 @@ async function crearEscenarioEspecial(db, caso, registro, registros, identidades
   }
 }
 
-// Fixtures exclusivos de pruebas; exigir una base temporal propia antes de insertar.
+// Datos exclusivos de la demo SQLite y de copias SQL temporales de prueba.
 export async function cargarColeccion(conexion, claves) {
-  const [[{ base }]] = await conexion.query('SELECT DB_NAME() AS base');
-  if (!/^sice_test_[a-f0-9]{16}$/.test(base)) throw new Error('Los fixtures solo permiten bases temporales de prueba.');
+  if (!conexion.demo) {
+    const [[{ base }]] = await conexion.query('SELECT DB_NAME() AS base');
+    if (!/^sice_test_[a-f0-9]{16}$/.test(base)) throw new Error('Los fixtures solo permiten bases temporales de prueba.');
+  }
   const [[existente]] = await conexion.execute("SELECT COUNT(*) AS cantidad FROM historial WHERE accion = 'carga_escolar'");
   if (Number(existente.cantidad) === casos.length) return { cargadas: 0, existentes: casos.length };
   if (Number(existente.cantidad)) throw new Error('La colección está incompleta; no se sobrescribe.');

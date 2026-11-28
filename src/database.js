@@ -58,6 +58,18 @@ async function ejecutar(destino, texto, valores = []) {
   return [{ affectedRows: filasAfectadas }];
 }
 
+export async function abrirBaseAplicacion(env, host) {
+  const requiereSQL = env.NODE_ENV === 'production' || env.DB_HOST || env.DB_USER || env.DB_PASSWORD;
+  const motor = env.DB_DRIVER || (requiereSQL ? 'sqlserver' : 'sqlite');
+  if (motor === 'sqlserver') return createDatabasePool(env);
+  if (motor !== 'sqlite') throw new Error('DB_DRIVER debe ser sqlite o sqlserver.');
+  if (env.NODE_ENV === 'production' || !['127.0.0.1', 'localhost', '::1'].includes(host)) {
+    throw new Error('La demo SQLite solo admite acceso local fuera de producción.');
+  }
+  const { abrirDemo } = await import('./sqlite.js');
+  return abrirDemo(env.SICE_DEMO_DIR);
+}
+
 export function createDatabasePool(env = process.env) {
   const variablesObligatorias = ['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
   const variablesFaltantes = variablesObligatorias.filter((nombre) => !env[nombre]?.trim());
