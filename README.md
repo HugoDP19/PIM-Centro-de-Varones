@@ -13,7 +13,7 @@ npm install
 npm start
 ```
 
-Abre la dirección que imprime la consola. Por defecto es **http://127.0.0.1:3000**. Si ese puerto está ocupado y no has configurado uno, la demo elige otro puerto local libre. El primer inicio crea `.local/sice-demo.sqlite` con seis cuentas, ocho estudiantes y 24 expedientes ficticios. Al volver a ejecutar `npm start`, se abre el mismo archivo y se conservan los cambios. No se necesita un servicio de base de datos ni un archivo `.env`.
+Abre la dirección que imprime la consola. Por defecto es **http://127.0.0.1:3000**. Si la dirección predeterminada está ocupada, la demo elige otro puerto local libre. El primer inicio crea `.local/sice-demo.sqlite` con seis cuentas, ocho estudiantes y 24 expedientes ficticios. Al volver a ejecutar `npm start`, se abre el mismo archivo y se conservan los cambios. No se necesita un servicio de base de datos ni un archivo `.env`.
 
 | Rol | Usuario |
 | --- | --- |

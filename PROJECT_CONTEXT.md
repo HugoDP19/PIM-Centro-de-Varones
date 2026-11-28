@@ -6,6 +6,10 @@ Proyecto de la I.E.P. N.° 20874 Centro de Varones, San Vicente de Cañete. Los 
 
 Rama de trabajo: `main`. Demostración autónoma con SQLite local y datos ficticios. SQL Server conserva el esquema institucional y sus controles de acceso.
 
+## Verificación de la demo
+
+Clon local limpio con Node.js 24.18.0, sin `.env`: `npm install` e inicio por `npm start`. Acceso con seis roles, ocho estudiantes y 24 incidencias. El segundo inicio conservó los registros y las seis sesiones. Se aprobaron las ocho pruebas básicas y las 75 de integración con SQLite y Chrome, incluidas exportaciones PDF, permisos, concurrencia y gestión escolar. La integración específica de SQL Server requiere una instancia configurada y no se ejecutó en esta validación.
+
 ## Motor y datos
 
 - Instalación institucional con SQL Server 2022 y mssql. Instancia local verificada: Developer 16.0.1000.6, MSSQLSERVER, 127.0.0.1:1433; SSMS 22.

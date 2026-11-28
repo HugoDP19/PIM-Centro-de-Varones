@@ -37,7 +37,8 @@ try {
   try {
     await escuchar(port);
   } catch (error) {
-    if (error.code !== 'EADDRINUSE' || !pool.demo || process.env.PORT || process.env.APP_ORIGIN) throw error;
+    const usaDireccionPredeterminada = port === 3000 && origin === origenLocal(3000);
+    if (error.code !== 'EADDRINUSE' || !pool.demo || !usaDireccionPredeterminada) throw error;
     await escuchar(0);
     origin = origenLocal(server.address().port);
   }
