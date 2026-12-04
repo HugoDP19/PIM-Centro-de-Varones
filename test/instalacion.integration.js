@@ -74,6 +74,19 @@ export async function verificarInstalacion(t) {
         );
         assert.equal(aulas.length, 33);
         assert.ok(aulas.every((a) => a.cantidad === 3));
+        const [alumnos] = await pool.execute('SELECT * FROM dbo.v_estudiantes');
+        assert.equal(alumnos.length, 99);
+        assert.equal(new Set(alumnos.map((a) => a.nombres + ' ' + a.apellidos)).size, 99);
+        assert.equal(new Set(alumnos.map((a) => a.apellidos)).size, 99);
+        assert.equal(new Set(alumnos.map((a) => a.numero_documento)).size, 99);
+        assert.ok(
+          alumnos.every(
+            (a) =>
+              a.tipo_documento === 'DNI' &&
+              a.pais_documento === 'PE' &&
+              /^\d{8}$/.test(a.numero_documento)
+          )
+        );
         assert.equal(
           await administrar('DBCC CHECKCONSTRAINTS WITH ALL_CONSTRAINTS, NO_INFOMSGS;', nombre),
           ''
@@ -137,6 +150,11 @@ export async function verificarInstalacion(t) {
       });
 
       await t.test('director ve nueve casos y exporta las seis categorías', async () => {
+        const busqueda = await peticion('estudiantes?buscar=90000001', 'rsalazar');
+        assert.equal(busqueda.status, 200);
+        const encontrado = await busqueda.json();
+        assert.equal(encontrado.estudiantes.length, 1);
+        assert.equal(encontrado.estudiantes[0].numero_documento, '90000001');
         const lista = await (await peticion('incidencias', 'rsalazar')).json();
         assert.equal(lista.paginacion.total, 9);
         const [casos] = await pool.execute(`SELECT i.id,t.categoria FROM incidencias i

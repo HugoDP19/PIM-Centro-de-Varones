@@ -30,6 +30,7 @@ Todos son **ficticios y exclusivos de la exposición**, año escolar 2026. Se in
 
 - 7 cuentas, 6 roles y 15 permisos.
 - 99 alumnos: tres por cada sección A/B/C de primaria 1.º–6.º y secundaria 1.º–5.º; 33 aulas y 99 matrículas.
+- Nombres completos variados y 99 DNI ficticios de ocho dígitos, exclusivamente para pruebas; no representan documentos verificados ni un rango oficial reservado.
 - 12 incidencias identificadas como `[PRÁCTICA]`: 6 confirmadas, 3 borradores, 2 en seguimiento y 1 cerrada. Cubren las seis categorías y todas las prioridades.
 - Salud y Protección estudiantil restringidas. Autoría, participantes y evidencia de carga ficticia conservadas. Sin aprobaciones institucionales inventadas.
 
@@ -60,10 +61,14 @@ Un estudiante comunica hechos, pero el personal registra con su sesión. El repo
 
 ## Consultar nombres en SSMS
 
-Los nombres se guardan en `personas`; los identificadores mantienen las relaciones. Estas consultas son de solo lectura:
+Los nombres y documentos se guardan en `personas`; los identificadores mantienen las relaciones. En **SICE > Vistas > dbo.v_estudiantes** puedes ver código, nombres, apellidos y documento juntos, sin duplicarlos en las tablas. Actualiza el Explorador de objetos si la vista no aparece. Estas consultas son de solo lectura:
 
 ```sql
 USE SICE;
+SELECT codigo_estudiante, nombres, apellidos, tipo_documento, numero_documento
+FROM dbo.v_estudiantes
+ORDER BY apellidos, nombres;
+
 SELECT u.nombre_usuario AS usuario,
        CONCAT(p.nombres, N' ', p.apellidos) AS nombre_completo,
        r.nombre AS rol, u.activo

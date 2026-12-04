@@ -1,5 +1,13 @@
 # Contexto de SICE-Local
 
+## Alumnos variados y DNI ficticios — 4 de diciembre de 2026
+
+El usuario autorizó cambiar los nombres repetidos de los estudiantes de demostración y añadir DNI ficticios. Actualizado el lote de 99 alumnos en `schema.sql`: 99 nombres completos y pares de apellidos distintos; documentos de ocho dígitos exclusivos de la demostración, sin afirmar que correspondan a un rango oficial reservado. Se mantienen códigos y aulas. La vista `dbo.v_estudiantes` muestra código, nombres, apellidos y documento juntos, usando `personas` como fuente; las 22 tablas y sus columnas se conservan.
+
+Después de aprobar 7/7 pruebas básicas y 85/85 integración/Chrome, se aplicó el ajuste expresamente solicitado a SICE de demostración (database_id 7). Guardas transaccionales comprobaron exactamente 99 alumnos ficticios sin documento previo ni vínculos con versiones, participantes, revisiones o cuentas. Se actualizaron solo nombres/apellidos/documento en personas y se añadieron 99 eventos explícitos de ajuste técnico a historial; vista creada. Comparación antes/después: las otras 20 tablas, los identificadores, matrículas, cuentas y todo el historial anterior se conservaron. No se ejecutó schema.sql sobre la instalación actual.
+
+Las pruebas aisladas verificaron unicidad de identidades y DNI, consulta de la vista y búsqueda HTTP por DNI. SICE permaneció intacta durante la suite; la modificación autorizada fue posterior. Servidor reiniciado y salud comprobada. En SSMS usar SICE > Vistas > dbo.v_estudiantes y actualizar el Explorador de objetos.
+
 ## Entrega para el salón — 3 de diciembre de 2026
 
 Alcance vigente: el usuario solicitó limpiar la entrega y disponer de un único `database/schema.sql` con estructura y datos para instalar en el salón. Confirmó las siete cuentas solicitadas y pidió incidencias ficticias para practicar. Esto autoriza una instalación nueva de demostración; no habilita producción institucional ni reemplaza SICE actual.
