@@ -1,8 +1,10 @@
 # SICE-Local: modelo relacional vigente
 
-Esquema técnico con SQL Server 2022: **22 tablas, 225 columnas, 76 claves foráneas y 148 CHECK**. Las restricciones comprueban dominios, relaciones y rangos numéricos. La validación técnica no sustituye aprobación institucional para producción. La definición exacta de columnas, índices y restricciones está en [schema.sql](schema.sql); este documento explica sus responsabilidades sin duplicar el DDL.
+Esquema técnico con SQL Server 2022: **22 tablas, 225 columnas, 76 claves foráneas y 148 CHECK**. Las restricciones comprueban dominios, relaciones y rangos numéricos. La validación técnica no sustituye aprobación institucional para producción. La definición exacta de columnas, índices y restricciones está en [schema.sql](../database/schema.sql); este documento explica sus responsabilidades sin duplicar el DDL.
 
 ## Tablas y responsabilidades
+
+La instalación del instituto incluye 7 cuentas, 99 alumnos, 33 aulas, 99 matrículas y 12 incidencias ficticias dentro del mismo esquema. No son una copia de la base local. Los estados y accesos iniciales están detallados en el [recorrido de prueba](../README.md#incidencias-listas-para-probar); la carga no se repite al iniciar la aplicación.
 
 | Tablas | Función y relaciones |
 | --- | --- |

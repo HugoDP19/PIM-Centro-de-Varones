@@ -1,5 +1,13 @@
 # Contexto de SICE-Local
 
+## Datos de prueba para el instituto — 4 de diciembre de 2026
+
+Confirmado que el esquema publicado en main ya contiene las 12 incidencias ficticias solicitadas: 6 confirmadas, 3 borradores, 2 en seguimiento y 1 cerrada, junto con 7 cuentas, 99 alumnos, 33 aulas y 99 matrículas. No se añadieron duplicados ni se cargaron casos en la SICE local. Descargar Git no transfiere bases ni ejecuta el esquema: el instituto debe instalar una SICE nueva siguiendo README; una base existente se conserva.
+
+README ahora incluye descarga/actualización de main, escenarios por estado, consulta de comprobación y cantidades iniciales por usuario: rsalazar/mhuaman 9, jparedes 7, lramos/ctorres/rvega 2 cada uno; hugodp19 sin expedientes. Actualizados diseño, reglas funcionales y la instrucción de commits breves en español; corregido el enlace al esquema desde docs. Estas instrucciones son las vigentes para la entrega, por encima de las anotaciones históricas siguientes.
+
+Repetida únicamente la instalación completa en una base temporal propia: 8/8 comprobaciones aprobadas, incluidos los seis casos internos del verificador, su agrupación y la comparación de SICE. Se verificaron estados exactos, visibilidad de las siete cuentas, PDF de seis categorías, confirmación de los borradores, rechazo de reinstalación y permisos SQL. Las 22 tablas de SICE conservaron filas y columnas; recursos temporales retirados y servidor reiniciado. No hubo cambios del servidor ni del SQL entregado; las últimas pruebas generales siguen siendo 7/7 básicas y 86/86 integración/Chrome, sin atribuirlas a esta ejecución puntual. Publicación autorizada en main con commits separados para pruebas y documentación.
+
 ## Preparación de publicación en main — 4 de diciembre de 2026
 
 El usuario autorizó subir el trabajo para probarlo en el instituto. El remoto contenía tres commits antiguos de demostración SQLite, divergentes de los 19 commits locales. Revisados sus cambios, se concilió el historial conservando íntegra la implementación SQL Server actual, conforme al alcance vigente y AGENTS.md; sin force push ni reescritura del historial remoto. La implementación resultante coincide con la ya validada (7/7 básicas y 86/86 integración/Chrome); solo se añade esta constancia. Archivos privados excluidos y credenciales locales contrastadas con las 113 versiones de archivos salientes sin coincidencias. README conserva la instalación nueva mediante schema.sql e inicialización local; las bases y claves de esta computadora no se trasladan por Git.

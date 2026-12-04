@@ -11,7 +11,7 @@
 - Datos sintéticos exclusivamente en pruebas aisladas; nunca cargarlos al iniciar ni mezclarlos con una instalación real. Verificar identidad antes de eliminar recursos temporales propios.
 - Pruebas con escrituras solo en la base temporal propia; comparar SICE antes/después. No guardar capturas, PDF ni resultados temporales en el proyecto.
 - Mantener interfaz responsive, HTML semántico y mensajes comprensibles. Comentarios breves en español solo en bloques importantes de JavaScript del backend; no añadir comentarios en public/.
-- Revisar git status antes de editar y preservar cambios existentes. Commits por cambio lógico: tipo(alcance): descripción. Sin push ni Pull Request sin autorización explícita.
+- Revisar git status antes de editar y preservar cambios existentes. Commits por cambio lógico: tipo(alcance): descripción breve en español que explique el cambio. Sin push ni Pull Request sin autorización explícita.
 - No versionar .env, contraseñas ni archivos privados. Mantener .env.example sin credenciales.
 - Ejecutar npm test después de cambios del servidor y la integración/navegador cuando se afecten sus flujos. Documentar resultados y límites reales; no declarar completo lo que siga pendiente.
 - Actualizar README.md y PROJECT_CONTEXT.md al cerrar la fase. Documentación breve, en español y sin emojis.

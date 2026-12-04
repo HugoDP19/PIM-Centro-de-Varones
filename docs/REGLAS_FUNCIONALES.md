@@ -1,5 +1,9 @@
 # SICE-Local: reglas funcionales y pendientes institucionales
 
+## Demostración en el instituto — 4 de diciembre de 2026
+
+El titular autorizó incluir datos sintéticos para practicar. `database/schema.sql` instala 12 incidencias `[PRÁCTICA]` únicamente sobre una base nueva, con siete cuentas y 99 alumnos. No se mezclan con registros reales ni se cargan al iniciar el servidor. Se conservan todos los límites de acceso: Administrador sin expedientes, borradores propios y reserva de Salud/Protección. La carga se audita como ficticia y no representa aprobaciones institucionales. El [README](../README.md) detalla descarga, instalación y resultados esperados por usuario.
+
 ## Ampliación autorizada — 20 de noviembre de 2026
 
 Se implementan en desarrollo presentación, evaluación, decisión documental, rechazo y retirada de rectificaciones/anulaciones, cierre y reapertura. D/SD deciden independientemente del solicitante por persona y cuenta; DO/AU solo solicitan dentro de su ámbito propio y AD no accede a expedientes. Las propuestas y sus participantes no sustituyen la versión vigente hasta aprobarse. Se conserva toda versión, incluso en ediciones de borrador, sin eliminar participantes previos. Las operaciones sensibles requieren contraseña actual, límites de intentos y sesión/rol/permisos vigentes en la transacción.

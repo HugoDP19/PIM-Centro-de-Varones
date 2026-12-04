@@ -4,11 +4,24 @@ Sistema de incidencias escolares de la **I.E.P. N.° 20874 Centro de Varones, Sa
 
 Entrega para exposición en el salón: Node.js, Express, SQL Server 2022, HTML/CSS, Bootstrap 5 y JavaScript vanilla. Se conserva el diseño blanco y guinda y el logo original.
 
+**Incluye 12 incidencias de prueba, 99 alumnos y las 7 cuentas solicitadas.** Los datos están en `database/schema.sql` y se cargan al instalar una base nueva. Descargar o actualizar el repositorio no modifica una base ya instalada.
+
+## Descargar en el instituto
+
+En una carpeta nueva:
+
+```powershell
+git clone --branch main https://github.com/HugoDP19/PIM-Centro-de-Varones.git
+cd PIM-Centro-de-Varones
+```
+
+Si ya tienes una copia sin cambios locales, usa `git switch main` y `git pull --ff-only origin main`. Después sigue la instalación de abajo. Si hay cambios locales o ramas divergentes, consérvalos y usa otra carpeta para una descarga limpia.
+
 ## Instalar en la computadora del salón
 
 Requisitos: Windows, Node.js 24 o superior, SQL Server 2022, SSMS y `sqlcmd`. SQL Server debe aceptar autenticación mixta y conexiones TCP en el puerto 1433. La cuenta de Windows que instala necesita permisos para crear bases, usuarios y logins; la aplicación usará después una cuenta SQL limitada.
 
-1. Copiar `src/`, `public/`, `image/`, `database/`, `scripts/`, `package.json`, `package-lock.json`, `.env.example` y este README. Los archivos privados `.env*`, `.git/` y `node_modules/` no forman parte del traslado. `test/` y `docs/` se conservan en el repositorio para comprobación y sustentación.
+1. Usar el repositorio descargado o copiar `src/`, `public/`, `image/`, `database/`, `scripts/`, `package.json`, `package-lock.json`, `.env.example` y este README. No copiar los archivos privados `.env*` ni `node_modules/` de otra computadora. `test/` y `docs/` se conservan para comprobación y sustentación.
 2. En SSMS, conectar al motor del salón con autenticación de Windows. Abrir **[database/schema.sql](database/schema.sql)** y ejecutar el archivo completo. Crea SICE si falta; solo instala sobre una base sin tablas. Si ya existe una instalación, se detiene sin borrarla. No ejecutar este esquema sobre la SICE actual del proyecto.
 3. En PowerShell, dentro del proyecto:
 
@@ -49,6 +62,19 @@ Todos son **ficticios y exclusivos de la exposición**, año escolar 2026. Se in
 Por la preferencia solicitada, Hugo y rvega reciben la misma clave inicial, con hashes scrypt y sales independientes. Las claves del archivo pueden quedar desactualizadas después de un restablecimiento; la base no permite recuperarlas en texto.
 
 El Director verá nueve casos al instalar. Los tres borradores pertenecen a lramos, ctorres y rvega: cada propietario puede completarlos y confirmarlos. Solo el Administrador gestiona cuentas y ejecuta cambios autorizados; no tiene acceso a expedientes. Director y Subdirector ven «Aprobaciones de cuentas» para aprobar o rechazar solicitudes, sin acciones administrativas. Los datos de la computadora actual no se reemplazan por estos casos.
+
+### Incidencias listas para probar
+
+| Estado inicial | Cantidad | Qué probar |
+| --- | --- | --- |
+| Confirmada | 6 | Una de cada categoría; consultar detalle, prioridad y PDF. |
+| Borrador | 3 | Completar y confirmar con lramos, ctorres o rvega, según su propietario. |
+| En seguimiento | 2 | Agregar actuaciones y revisar el historial con jparedes. |
+| Cerrada | 1 | Consultar la conclusión y probar reapertura con una autoridad. |
+
+Sin filtros, al terminar la instalación: rsalazar y mhuaman ven **9 casos** cada uno; jparedes ve **7**; lramos, ctorres y rvega ven **2** cada uno. Los borradores ajenos y los casos restringidos respetan los permisos; hugodp19 no accede a incidencias. Estos números cambian al crear o confirmar nuevos casos.
+
+Si no aparecen casos, comprueba que la conexión apunte a la nueva SICE instalada con este esquema y que hayas iniciado sesión con una cuenta operativa. En SSMS puedes verificar la carga con `SELECT estado, COUNT(*) AS cantidad FROM SICE.dbo.incidencias GROUP BY estado;`. Ejecutar `npm start` o `git pull` no carga casos. Si ya existe una SICE con tablas, no la borres ni vuelvas a ejecutar el esquema: conserva esa instalación y prepara la demostración en otra instancia SQL Server vacía.
 
 ## Recorrido para demostrar el sistema
 
