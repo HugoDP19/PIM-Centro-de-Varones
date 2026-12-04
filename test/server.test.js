@@ -9,8 +9,13 @@ test('servidor, portada y recursos locales', async (t) => {
   // Levanta un servidor temporal sin base de datos y lo cierra al terminar la prueba.
   const server = createApp().listen(0, '127.0.0.1');
   await once(server, 'listening');
-  t.after(() => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
+  t.after(
+    () =>
+      new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))
+  );
   const base = `http://127.0.0.1:${server.address().port}`;
+
+  // Comprueba la respuesta de salud y la identidad institucional de la portada.
   const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), { status: 'ok', service: 'sice-local' });
@@ -21,13 +26,19 @@ test('servidor, portada y recursos locales', async (t) => {
   assert.match(portada, /I\.E\.P\. N\.° 20874<\/p>/);
   assert.match(portada, /<h1 id="school-title">Centro de Varones<\/h1>/);
   assert.match(portada, /<p class="institution">San Vicente de Cañete<\/p>/);
-  for (const path of ['/image/images.jpg', '/vendor/bootstrap.min.css', '/css/styles.css', '/js/main.js']) {
+
+  // Distingue los recursos públicos de los archivos que nunca deben servirse.
+  for (const path of [
+    '/image/images.jpg',
+    '/vendor/bootstrap.min.css',
+    '/css/styles.css',
+    '/js/main.js'
+  ]) {
     const response = await fetch(`${base}${path}`);
     assert.equal(response.status, 200, path);
     await response.arrayBuffer();
   }
   for (const path of ['/missing', '/.env', '/src/database.js', '/package.json']) {
-    // El navegador no debe poder descargar configuración privada ni código del servidor.
     const response = await fetch(`${base}${path}`);
     assert.equal(response.status, 404, path);
     await response.text();
@@ -37,7 +48,17 @@ test('servidor, portada y recursos locales', async (t) => {
 test('SQL Server exige configuración real y puerto válido', () => {
   // Rechaza configuraciones incompletas; los valores de ejemplo no abren una conexión.
   assert.throws(() => createDatabasePool({}), /DB_HOST, DB_NAME, DB_USER, DB_PASSWORD/);
-  assert.throws(() => createDatabasePool({ DB_HOST: 'test', DB_NAME: 'test', DB_USER: 'test', DB_PASSWORD: 'test', DB_PORT: 'invalid' }), /DB_PORT/);
+  assert.throws(
+    () =>
+      createDatabasePool({
+        DB_HOST: 'test',
+        DB_NAME: 'test',
+        DB_USER: 'test',
+        DB_PASSWORD: 'test',
+        DB_PORT: 'invalid'
+      }),
+    /DB_PORT/
+  );
 });
 
 test('navegación local usa el origen configurado sin redirigir API ni dominios externos', async () => {
@@ -50,19 +71,23 @@ test('navegación local usa el origen configurado sin redirigir API ni dominios 
     const server = createApp({ origin, produccion }).listen(0, '127.0.0.1');
     await once(server, 'listening');
     const base = `http://127.0.0.1:${server.address().port}`;
-    const solicitar = (ruta, host, method = 'GET') => new Promise((resolve, reject) => {
-      const peticion = request(base + ruta, { method, headers: { Host: host } }, (response) => {
-        response.resume();
-        response.on('end', () => resolve(response));
+    const solicitar = (ruta, host, method = 'GET') =>
+      new Promise((resolve, reject) => {
+        const peticion = request(base + ruta, { method, headers: { Host: host } }, (response) => {
+          response.resume();
+          response.on('end', () => resolve(response));
+        });
+        peticion.on('error', reject);
+        peticion.end();
       });
-      peticion.on('error', reject);
-      peticion.end();
-    });
     try {
       for (const ruta of ['/', '/index.html', '/panel.html']) {
         const response = await solicitar(`${ruta}?sesion=cerrada`, alias);
         assert.equal(response.statusCode, produccion ? 200 : 302);
-        assert.equal(response.headers.location, produccion ? undefined : `${origin}${ruta}?sesion=cerrada`);
+        assert.equal(
+          response.headers.location,
+          produccion ? undefined : `${origin}${ruta}?sesion=cerrada`
+        );
       }
       for (const host of ['otro.example:3000', 'localhost:4000']) {
         const response = await solicitar('/', host);
@@ -72,6 +97,8 @@ test('navegación local usa el origen configurado sin redirigir API ni dominios 
       const api = await solicitar('/api/auth/login', alias, 'POST');
       assert.equal(api.statusCode, 503);
       assert.equal(api.headers.location, undefined);
-    } finally { await new Promise(resolve => server.close(resolve)); }
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
   }
 });

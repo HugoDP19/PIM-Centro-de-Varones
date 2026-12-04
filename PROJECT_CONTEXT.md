@@ -1,5 +1,11 @@
 # Contexto de SICE-Local
 
+## Orden y comentarios de pruebas — 3 de diciembre de 2026
+
+Por solicitud del usuario se uniformaron los siete JavaScript de `test/`: sangría, llamadas y datos en varias líneas, llaves explícitas en condiciones/bucles y comentarios breves para preparación, aislamiento, peticiones y limpieza. Se conservaron funciones, orden de casos, aserciones y datos. Comparación sintáctica antes/después equivalente al ignorar formato, comentarios y bloques añadidos de una sola sentencia; sintaxis y formato comprobados. Se utilizó una herramienta ya disponible en caché, sin nuevas dependencias ni configuración del proyecto. Sin cambios en servidor, interfaz, SQL o reglas funcionales.
+
+Validación posterior: 7/7 pruebas básicas y 78/78 integración/Chrome, sin fallos. SICE permaneció intacta y se retiraron los recursos temporales propios. Servidor local reiniciado al terminar.
+
 ## Comprobación de entrega y consulta de nombres — 3 de diciembre de 2026
 
 Repetición integral solicitada después de esta revisión: 7/7 básicas y 78/78 integración/Chrome, cero fallos, omisiones o cancelaciones. Director, Subdirector, Coordinador de Tutoría, Docente, Auxiliar y Administrador comprobados en navegación, sesión y permisos; incluye acciones permitidas y rechazos obligatorios. SICE sin cambios durante la suite, recursos temporales retirados, servidor reiniciado y portada/salud HTTP 200. Se repitieron conexión, esquema, integridad, sintaxis de 24 JavaScript y auditoría npm, sin incidencias. Sin cambios de lógica ni reglas; los pendientes institucionales e impresión física indicados abajo continúan.
