@@ -1,4 +1,9 @@
 :root { color-scheme: light; --school-red: #981c27; --ink: #26272b; --muted: #646970; }
+.priority-badge { display: inline-block; padding: .25rem .65rem; border: 1px solid currentColor; border-radius: 1rem; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.priority-baja { color: #52616b; background: #f1f4f5; }
+.priority-normal { color: #245b83; background: #edf5fb; }
+.priority-alta { color: #805000; background: #fff5da; }
+.priority-urgente { color: #99273a; background: #fbeef0; }
 body { margin: 0; background: #f5f3ef; color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
 [hidden] { display: none !important; }
 .site-header, .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

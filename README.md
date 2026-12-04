@@ -6,6 +6,20 @@ Node.js 24 o superior, Express, **SQL Server 2022** y mssql. Interfaz HTML/CSS, 
 
 ## Ejecución local
 
+La demostración ficticia solicitada usa una base SQL Server aislada y `http://127.0.0.1:3001`. Se inicia con `npm run start:demo`; requiere el archivo privado local `.env.demo.local`, que contiene conexión y contraseñas y no se versiona. `npm start` conserva la instalación SICE del puerto 3000. La demostración no incluye los expedientes ni personas de SICE y no carga datos al iniciar.
+
+| Usuario de demostración | Persona ficticia | Rol |
+| --- | --- | --- |
+| rsalazar | Ricardo Alberto Salazar Mendoza | Director |
+| mhuaman | María Elena Huamán Rojas | Subdirector |
+| jparedes | José Luis Paredes Díaz | Coordinador de Tutoría |
+| lramos | Lucía Patricia Ramos Vega | Docente |
+| ctorres | Carlos Enrique Torres Castillo | Auxiliar |
+| hugodp19 | Hugo Vargas | Administrador |
+| rvega | Roberto Andrés Vega López | Docente |
+
+Prioridad: distintivos con texto, símbolo y color para Baja, Normal, Alta y Urgente. PDF de fondo blanco, encabezados de tabla gris claro, bordes finos y guinda en títulos para reducir superficies entintadas; no se ha medido consumo físico de tinta.
+
 1. Instalar las dependencias con `npm ci`.
 2. Copiar `.env.example` a `.env` solo si no existe. Completar DB_HOST, DB_USER y DB_PASSWORD localmente; DB_PORT=1433 y DB_NAME=SICE. No compartir claves.
 3. Ejecutar:

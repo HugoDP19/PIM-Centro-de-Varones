@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdfkit';
 import { fileURLToPath } from 'node:url';
 
-const guinda = '#654b52';
+const guinda = '#7a2638';
 const fecha = (valor) =>
   valor
     ? new Intl.DateTimeFormat('es-PE', {
@@ -119,11 +119,12 @@ export function generarInforme(datos) {
     function seccion(titulo) {
       espacio(64);
       const y = doc.y;
-      doc.rect(48, y, ancho, 24).fill(guinda);
+      doc.moveTo(48, y + 24).lineTo(48 + ancho, y + 24)
+        .lineWidth(0.6).strokeColor(guinda).stroke();
       doc
         .font('Helvetica-Bold')
         .fontSize(10)
-        .fillColor('white')
+        .fillColor(guinda)
         .text(titulo, 56, y + 7, { width: ancho - 16, lineBreak: false });
       doc.y = y + 32;
     }
@@ -143,15 +144,19 @@ export function generarInforme(datos) {
         }
         const y = doc.y;
         let x = 48;
+        if (esCabecera) {
+          doc.rect(48, y, ancho, alto).fill('#f2f2f2');
+        }
+        doc.rect(48, y, ancho, alto).lineWidth(0.5).strokeColor('#b7b7b7').stroke();
         valores.forEach((_valor, indice) => {
-          doc
-            .rect(x, y, anchos[indice], alto)
-            .fillAndStroke(esCabecera ? guinda : '#ffffff', '#d1c7ca');
+          if (indice > 0) {
+            doc.moveTo(x, y).lineTo(x, y + alto).stroke();
+          }
           textos[indice].forEach((linea, posicion) =>
             doc
               .font(esCabecera ? 'Helvetica-Bold' : 'Helvetica')
               .fontSize(9)
-              .fillColor(esCabecera ? '#ffffff' : '#222222')
+              .fillColor('#222222')
               .text(linea, x + 7, y + 7 + posicion * 13, {
                 width: anchos[indice] - 14,
                 lineBreak: false
@@ -221,7 +226,8 @@ export function generarInforme(datos) {
           const y = doc.y;
           let x = 48;
           metadatos.forEach((texto, i) => {
-            doc.rect(x, y, columnas[i], altoCabecera).fillAndStroke('#f5f2f3', '#d1c7ca');
+            doc.rect(x, y, columnas[i], altoCabecera)
+              .lineWidth(0.5).strokeColor('#b7b7b7').stroke();
             doc
               .font('Helvetica-Bold')
               .fontSize(8)
@@ -249,7 +255,8 @@ export function generarInforme(datos) {
           }
           const cantidad = Math.min(restantes, capacidad);
           const alto = cantidad * 14 + 20;
-          doc.rect(48, y + altoCabecera, ancho, alto).fillAndStroke('#ffffff', '#d1c7ca');
+          doc.rect(48, y + altoCabecera, ancho, alto)
+            .lineWidth(0.5).strokeColor('#b7b7b7').stroke();
           for (let n = 0; n < cantidad; n++) {
             const { linea, negrita } = contenido[posicion + n];
             doc

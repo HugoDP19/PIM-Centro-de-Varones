@@ -322,7 +322,9 @@ async function listar(pagina = paginaActual) {
     est.append(elemento('span', estado(fila.estado), 'status-label'));
     const ver = elemento('td');
     ver.append(accion('Ver', () => abrir(fila.id)));
-    tr.append(asunto, est, elemento('td', fila.prioridad), ver);
+    const prioridad = elemento('td');
+    prioridad.append(distintivoPrioridad(fila.prioridad));
+    tr.append(asunto, est, prioridad, ver);
     [...tr.children].forEach((td, indice) => {
       if (indice < 5) {
         td.dataset.label = ['Código', 'Fecha', 'Categoría y título', 'Estado', 'Prioridad'][indice];
@@ -731,7 +733,11 @@ function metadatos(destino, pares) {
   const dl = elemento('dl', undefined, 'record-meta');
   for (const [titulo, valor] of pares) {
     const div = elemento('div');
-    div.append(elemento('dt', titulo), elemento('dd', valor || 'No precisado'));
+    const contenido = elemento('dd', titulo === 'Prioridad' ? '' : valor || 'No precisado');
+    if (titulo === 'Prioridad') {
+      contenido.append(distintivoPrioridad(valor));
+    }
+    div.append(elemento('dt', titulo), contenido);
     dl.append(div);
   }
   destino.append(dl);
@@ -881,6 +887,12 @@ function mostrarEncabezado(datos, destino) {
     ['Reportante', `${version.nombre_reportante} · ${version.condicion_reportante}`],
     ['Registro', fecha(incidencia.registrada_en)]
   ]);
+}
+
+function distintivoPrioridad(prioridad) {
+  const etiquetas = { baja: '↓ Baja', normal: '● Normal', alta: '↑ Alta', urgente: '! Urgente' };
+  const nivel = Object.hasOwn(etiquetas, prioridad) ? prioridad : 'normal';
+  return elemento('span', etiquetas[nivel], `priority-badge priority-${nivel}`);
 }
 
 function mostrarHechos(datos, destino) {

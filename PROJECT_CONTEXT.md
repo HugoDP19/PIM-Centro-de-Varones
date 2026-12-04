@@ -1,5 +1,14 @@
 # Contexto de SICE-Local
 
+## Prioridades, PDF y cuentas ficticias — 3 de diciembre de 2026
+
+- Distintivos con símbolo, nombre y color en listado y detalle. PDF con fondo blanco, texto oscuro, títulos guinda y cabecera de tabla gris claro; cuadrícula continua fina, sin bandas oscuras ni texto blanco. Consumo de tinta no medido en impresora física.
+- El usuario solicitó siete accesos y autorizó inventar nombres conservando Hugo Vargas. Se provisionaron desde cero en una base SQL Server aislada, sin sustituir identidades ni expedientes históricos de SICE. Se conservaron únicamente los catálogos de aulas/tipos; la demostración comienza sin estudiantes ni incidencias.
+- Accesos: rsalazar, mhuaman, jparedes, lramos, ctorres, hugodp19 y rvega. Nombres y roles en README. Claves privadas en `.env.demo.local`; las seis primeras conservan las claves por rol existentes y rvega tiene una clave generada. Ninguna credencial se imprime ni versiona.
+- `npm run start:demo`: puerto 3001, configuración y nombre aleatorio de la base retenida para demostración en `.env.demo.local`. La base usa prefijo `sice_test_` pero se conserva por solicitud del usuario; no es un residuo de las suites ni debe eliminarse automáticamente. `npm start`: SICE original, puerto 3000. Ambos servidores activos. No hay carga al arrancar.
+- Comparación completa de SICE durante el aprovisionamiento: sin cambios. Inicialización transaccional; el primer intento revirtió íntegramente al faltar actor en la auditoría inicial. Inicialización completada con evento explícito de demostración, sin simular aprobaciones institucionales. Siete inicios/cierres de sesión y roles verificados en la base aislada.
+- Validación: 7/7 pruebas básicas, 77/77 integración/Chrome y PDF, sin fallos; SICE sin cambios durante la suite y recursos temporales de esa suite retirados. Configuración de la demostración ignorada por Git. La nueva base no habilita producción ni sustituye procedimientos institucionales.
+
 ## Mejora del registro — 3 de diciembre de 2026
 
 Ajuste posterior solicitado: lugares generales con «Patio del colegio» y conservación de lugares históricos; selector de confidencialidad oculto, manteniendo reserva de categoría/contenido y la ya guardada. Relación del reportante visible solo para múltiples perfiles. Búsqueda automática antes del selector, limpieza de la selección al cambiar la búsqueda, mensaje sin coincidencias y contador de estudiantes participantes. No crea personas al escribir nombres ni considera al reportante participante automáticamente.
