@@ -14,7 +14,7 @@ Documento opcional: DNI, carnet de extranjería o pasaporte con país emisor; si
 
 ## Gestión de cuentas autorizada — 17 de noviembre de 2026
 
-Esta actualización sustituye el flujo de cuentas del 2 de noviembre, por instrucción expresa del usuario. Administrador, Director y Subdirector solicitan cambios; D y SD requieren aprobación recíproca. Para solicitudes de AD: activación/desactivación/restablecimiento se resuelven con la primera decisión válida; rol/permisos requieren registrar las dos decisiones. D y SD aprueban: aprobada; D rechaza: rechazada una vez registradas ambas; D aprueba y SD rechaza: revisión por desacuerdo bloqueada.
+Por instrucción expresa del usuario del 4 de diciembre, solo el Administrador solicita y ejecuta cambios de cuentas y permisos. Director y Subdirector disponen únicamente de «Aprobaciones de cuentas»: revisan las solicitudes, sin crear, editar, activar/desactivar, restablecer claves ni ejecutar cambios. Los demás roles no acceden al módulo. Estos límites prevalecen aunque SQL contenga concesiones incompatibles. Activación/desactivación/restablecimiento se resuelven con la primera decisión válida; rol/permisos requieren registrar las dos decisiones. D y SD aprueban: aprobada; D rechaza: rechazada una vez registradas ambas; D aprueba y SD rechaza: revisión por desacuerdo bloqueada.
 
 AD puede crear directamente cuentas operativas inactivas para personal existente y editar su nombre de acceso. No se modifica la identidad escolar. Para cuentas de autoridad/AD se exige solicitud independiente; su creación por solicitud de AD requiere ambas autoridades. La activación siempre es una operación independiente. No se permiten cambios propios ni permisos del propio rol, aprobación y ejecución por la misma persona, eliminación física o acceso de AD a expedientes.
 
@@ -64,7 +64,7 @@ Matriz de acceso para desarrollo, incluida la ampliación del 20 de noviembre. L
 | Generar PDF del contenido autorizado | R | R | I | P | P | — |
 | Gestionar estudiantes, matrículas y apoderados con reautenticación en escrituras | S | S | S | — | — | — |
 | Autorizar gestión de cuentas/cambios sensibles de permisos | S | S | — | — | — | — |
-| Ejecutar administración de cuentas y permisos autorizados | S | S | — | — | — | S |
+| Solicitar y ejecutar administración de cuentas y permisos autorizados | — | — | — | — | — | S |
 
 **Límites obligatorios:** ninguna función edita directamente hechos confirmados ni elimina físicamente expedientes. «Anular» no es un botón fuera del flujo: la misma transacción que aprueba una solicitud de anulación aplica el cambio de estado. Revisar no es aprobar; el solicitante no revisa formalmente ni resuelve su propia petición. Director y Subdirector son las máximas autoridades, con las mismas restricciones de independencia.
 

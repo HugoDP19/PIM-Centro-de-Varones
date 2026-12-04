@@ -165,23 +165,36 @@ export async function verificarGestionCuentas({
   );
 
   await t.test(
-    'cuentas: aprobación recíproca, autoaprobación y primera decisión atómica',
+    'cuentas: gestión exclusiva del Administrador y primera decisión atómica',
     async () => {
-      const solicitud = await solicitar('director', {
+      for (const rol of ['director', 'subdirector', 'coordinador_tutoria', 'docente', 'auxiliar']) {
+        const sesion = await datos('auth/sesion', rol);
+        for (const permiso of ['cuentas.administrar', 'cuentas.solicitar', 'cuentas.ejecutar']) {
+          assert.ok(!sesion.usuario.permisos.includes(permiso));
+        }
+        for (const ruta of [
+          'cuentas/directas',
+          'cuentas/autorizaciones',
+          'cuentas/autorizaciones/1/ejecutar'
+        ]) {
+          assert.equal((await peticion(ruta, rol, 'POST', {})).status, 403);
+        }
+      }
+      const solicitud = await solicitar('administrador', {
         tipo: 'editar_cuenta',
         id_usuario_objetivo: idCuenta,
         nombre_usuario: 'lnavarro2'
       });
-      await decidir(solicitud.id, 'director', 'aprobar', {}, 403);
+      await decidir(solicitud.id, 'administrador', 'aprobar', {}, 403);
       await decidir(solicitud.id, 'subdirector');
-      await ejecutar(solicitud.id, 'director');
-      const denegada = await solicitar('subdirector', {
+      await ejecutar(solicitud.id, 'administrador');
+      const denegada = await solicitar('administrador', {
         tipo: 'editar_cuenta',
         id_usuario_objetivo: idCuenta,
         nombre_usuario: 'lnavarro3'
       });
       await decidir(denegada.id, 'director', 'rechazar');
-      await ejecutar(denegada.id, 'subdirector', {}, 409);
+      await ejecutar(denegada.id, 'administrador', {}, 409);
       await datos(
         'cuentas/directas',
         'administrador',
@@ -243,25 +256,26 @@ export async function verificarGestionCuentas({
             idCuenta
           ]);
           assert.equal(String(cuenta.id_rol), String(usuarios.auxiliar.id_rol));
-          const restaurar = await solicitar('director', {
+          const restaurar = await solicitar('administrador', {
             tipo: 'cambiar_rol',
             id_usuario_objetivo: idCuenta,
             id_rol_objetivo: usuarios.docente.id_rol
           });
           await decidir(restaurar.id, 'subdirector');
-          await ejecutar(restaurar.id, 'director');
+          await decidir(restaurar.id, 'director');
+          await ejecutar(restaurar.id, 'administrador');
         }
       }
     }
   );
 
   await t.test(
-    'cuentas: creación recíproca y autoridad inhabilitada bloquean la ejecución',
+    'cuentas: creación autorizada y autoridad inhabilitada bloquean la ejecución',
     async () => {
       const [[persona]] = await pool.execute(
         "INSERT INTO personas (codigo_interno, nombres, apellidos, es_personal, activo) OUTPUT INSERTED.id VALUES ('PER-PRUEBA-RECIPROCA', 'Personal', 'Verificación', 1, 1)"
       );
-      const solicitud = await solicitar('director', {
+      const solicitud = await solicitar('administrador', {
         tipo: 'crear_cuenta',
         id_persona: persona.id,
         id_rol_objetivo: usuarios.docente.id_rol,
@@ -270,18 +284,18 @@ export async function verificarGestionCuentas({
       await decidir(solicitud.id, 'subdirector');
       await pool.execute('UPDATE usuarios SET activo = 0 WHERE id = ?', [usuarios.subdirector.id]);
       try {
-        await ejecutar(solicitud.id, 'director', { contrasena: generarContrasena() }, 403);
+        await ejecutar(solicitud.id, 'administrador', { contrasena: generarContrasena() }, 403);
       } finally {
         await pool.execute('UPDATE usuarios SET activo = 1 WHERE id = ?', [
           usuarios.subdirector.id
         ]);
       }
-      await ejecutar(solicitud.id, 'director', { contrasena: generarContrasena() });
+      await ejecutar(solicitud.id, 'administrador', { contrasena: generarContrasena() });
       const [[creada]] = await pool.execute(
         "SELECT activo FROM usuarios WHERE nombre_usuario = 'reciproca.prueba'"
       );
       assert.equal(creada.activo, 0);
-      const pendiente = await solicitar('director', {
+      const pendiente = await solicitar('administrador', {
         tipo: 'restablecer_clave',
         id_usuario_objetivo: idCuenta
       });

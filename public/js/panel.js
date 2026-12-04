@@ -1684,7 +1684,16 @@ async function cuentas() {
     json('cuentas/autorizaciones')
   ]);
   mostrar('accounts-view');
-  mostrarCuentas();
+  const administra = puede('cuentas.administrar');
+  porId('account-management').hidden = !administra;
+  porId('accounts-title').textContent = administra ? 'Gestión de cuentas' : 'Aprobaciones de cuentas';
+  porId('accounts-description').textContent = administra
+    ? 'Administra el acceso del personal del colegio. Los cambios sensibles requieren aprobación independiente y tienen una vigencia de 24 horas. No se permiten cambios sobre la propia cuenta.'
+    : 'Revisa y aprueba o rechaza las solicitudes del Administrador. El Administrador realiza los cambios autorizados; no puedes decidir sobre tu propia cuenta.';
+  porId('account-rows').replaceChildren();
+  if (administra) {
+    mostrarCuentas();
+  }
   mostrarPendientes(pendientes);
   porId('create-account').hidden = !puede('cuentas.solicitar');
   porId('request-account-change').hidden = !puede('cuentas.solicitar');
@@ -2641,6 +2650,9 @@ async function iniciar() {
     porId('nav-list').hidden = !operativo || !puede('incidencias.consultar');
     porId('nav-new').hidden = !operativo || !puede('incidencias.registrar');
     porId('nav-accounts').hidden = !puede('cuentas.consultar');
+  porId('nav-accounts-label').textContent = puede('cuentas.administrar')
+    ? 'Gestión de cuentas'
+    : 'Aprobaciones de cuentas';
     if (!porId('nav-list').hidden) {
       await listar();
     } else if (!porId('nav-accounts').hidden) {

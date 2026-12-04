@@ -54,6 +54,8 @@ test('los seis roles respetan límites aunque reciban permisos incompatibles', (
       permisos: [
         'sesion.consultar',
         'cuentas.administrar',
+        'cuentas.solicitar',
+        'cuentas.ejecutar',
         'cuentas.autorizar',
         'incidencias.consultar',
         'incidencias.modificar',
@@ -62,6 +64,8 @@ test('los seis roles respetan límites aunque reciban permisos incompatibles', (
     };
     assert.equal(tienePermiso(usuario, 'sesion.consultar'), true);
     assert.equal(tienePermiso(usuario, 'cuentas.administrar'), rol === 'administrador');
+    assert.equal(tienePermiso(usuario, 'cuentas.solicitar'), rol === 'administrador');
+    assert.equal(tienePermiso(usuario, 'cuentas.ejecutar'), rol === 'administrador');
     assert.equal(
       tienePermiso(usuario, 'cuentas.autorizar'),
       ['director', 'subdirector'].includes(rol)

@@ -24,6 +24,8 @@ Abrir **http://127.0.0.1:3000**. La inicialización genera `.env` con una cuenta
 
 La instancia predeterminada es `tcp:127.0.0.1,1433`. Para otra computadora/puerto, establecer `DB_HOST` y `DB_PORT` en el entorno antes de inicializar; `DB_SETUP_SERVER` debe apuntar al mismo motor. `SQLCMD_PATH` permite indicar la ruta de `sqlcmd.exe` si no está en la ubicación habitual. La exposición funciona en `NODE_ENV=development`.
 
+Los scripts administrativos usan archivos Unicode temporales para conservar las tildes y los eliminan al terminar; se evita la conversión de caracteres de la consola. Referencia: [entrada y salida Unicode de sqlcmd](https://learn.microsoft.com/en-us/sql/tools/sqlcmd/sqlcmd-utility?view=sql-server-ver16).
+
 ## Datos incluidos
 
 Todos son **ficticios y exclusivos de la exposición**, año escolar 2026. Se instalan una sola vez; el servidor no carga datos al arrancar.
@@ -46,7 +48,7 @@ Todos son **ficticios y exclusivos de la exposición**, año escolar 2026. Se in
 
 Por la preferencia solicitada, Hugo y rvega reciben la misma clave inicial, con hashes scrypt y sales independientes. Las claves del archivo pueden quedar desactualizadas después de un restablecimiento; la base no permite recuperarlas en texto.
 
-El Director verá nueve casos al instalar. Los tres borradores pertenecen a lramos, ctorres y rvega: cada propietario puede completarlos y confirmarlos. El Administrador gestiona cuentas y no tiene acceso a expedientes. Los datos de la computadora actual no se reemplazan por estos casos.
+El Director verá nueve casos al instalar. Los tres borradores pertenecen a lramos, ctorres y rvega: cada propietario puede completarlos y confirmarlos. Solo el Administrador gestiona cuentas y ejecuta cambios autorizados; no tiene acceso a expedientes. Director y Subdirector ven «Aprobaciones de cuentas» para aprobar o rechazar solicitudes, sin acciones administrativas. Los datos de la computadora actual no se reemplazan por estos casos.
 
 ## Recorrido para demostrar el sistema
 
@@ -111,7 +113,7 @@ node test/interfaz-browser.js
 
 La última orden incluye SQL Server, Chrome y la instalación desde cero. Requiere permisos de Windows para crear y retirar bases temporales propias. Compara SICE antes/después: pausar el servidor principal durante esa suite y volver a iniciarlo al terminar. No guarda capturas ni PDF. `npm run test:sqlserver` ejecuta la variante sin navegador.
 
-Entrega verificada: **7/7 pruebas básicas y 86/86 de integración/Chrome aprobadas**. Incluye DNI/celular en formularios y servidor. La instalación nueva valida datos, siete accesos, permisos SQL, PDF y borradores; repetir el esquema o la inicialización se rechaza sin alterar los datos. SICE local permaneció intacta y el servidor quedó funcionando.
+Entrega verificada: **7/7 pruebas básicas y 86/86 de integración/Chrome aprobadas**. Incluye separación de gestión/aprobación de cuentas en API y navegador, DNI/celular y nombres con tildes. La instalación nueva valida datos, siete accesos, permisos SQL, PDF y borradores; repetir el esquema o la inicialización se rechaza sin alterar los datos. SICE local permaneció intacta durante las pruebas; después se aplicó el mantenimiento autorizado de permisos y acentos con auditoría. Servidor funcionando.
 
 ## Límites de entrega
 

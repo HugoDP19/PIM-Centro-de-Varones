@@ -314,6 +314,36 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
         'nav-new': rol !== 'administrador',
         'nav-accounts': ['director', 'subdirector', 'administrador'].includes(rol)
       });
+      if (opciones['nav-accounts']) {
+        await evaluar("document.querySelector('#nav-accounts').click()");
+        await esperar("document.querySelector('#accounts-view').hidden === false");
+        const administra = rol === 'administrador';
+        assert.equal(
+          await evaluar("document.querySelector('#account-management').hidden"),
+          !administra
+        );
+        assert.equal(
+          await evaluar("document.querySelector('#create-account').hidden"),
+          !administra
+        );
+        assert.equal(
+          await evaluar("document.querySelector('#request-account-change').hidden"),
+          !administra
+        );
+        const titulo = administra ? 'Gestión de cuentas' : 'Aprobaciones de cuentas';
+        assert.equal(
+          await evaluar("document.querySelector('#accounts-title').textContent"),
+          titulo
+        );
+        assert.equal(
+          await evaluar("document.querySelector('#nav-accounts-label').textContent"),
+          titulo
+        );
+        if (!administra) {
+          assert.equal(await evaluar("document.querySelector('#account-rows').children.length"), 0);
+          assert.equal(await evaluar("document.querySelector('#execution-form').hidden"), true);
+        }
+      }
       assert.equal(
         await evaluar(
           "document.body.textContent.includes('Todos los datos personales de la colección escolar son sintéticos')"

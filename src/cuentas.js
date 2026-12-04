@@ -207,10 +207,7 @@ function puedeDecidir(actor, datos) {
   if (datos[`decision_${actor.rol}`]) {
     return false;
   }
-  return (
-    datos.rol_solicitante === 'administrador' ||
-    (autoridades.includes(datos.rol_solicitante) && datos.rol_solicitante !== actor.rol)
-  );
+  return datos.rol_solicitante === 'administrador';
 }
 
 // La vigencia del solicitante se comprueba tanto al decidir como al ejecutar.
@@ -374,8 +371,7 @@ export function rutasCuentas(pool) {
       const creaCuentaProtegida =
         datos.tipo === 'crear_cuenta' && rolesProtegidos.includes(objetivo.rol?.codigo);
       const requiereDosAutoridades =
-        actor.rol === 'administrador' &&
-        (cambiosConDobleDecision.includes(datos.tipo) || creaCuentaProtegida);
+        cambiosConDobleDecision.includes(datos.tipo) || creaCuentaProtegida;
       Object.assign(datos, {
         huella_objetivo: objetivo.marca,
         id_solicitante: actor.id,

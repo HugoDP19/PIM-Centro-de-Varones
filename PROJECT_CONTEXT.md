@@ -1,5 +1,15 @@
 # Contexto de SICE-Local
 
+## Separación de cuentas y corrección de acentos — 4 de diciembre de 2026
+
+Por solicitud del titular, la gestión técnica queda exclusivamente en Administrador: crear/editar cuentas, solicitar cambios sensibles y ejecutar autorizaciones. Director y Subdirector conservan únicamente la aprobación independiente en «Aprobaciones de cuentas», sin tabla ni acciones de gestión. Los límites del servidor bloquean las acciones administrativas de los otros cinco roles incluso con concesiones SQL incompatibles. Se mantiene la prohibición de autoaprobación, cambios propios y acceso del Administrador a expedientes. Sustituye la antigua solicitud/ejecución recíproca entre autoridades; solicitudes antiguas de autoridades no se pueden continuar bajo esta política. La gestión escolar de estudiantes conserva sus roles operativos.
+
+Se corrigió además la conversión OEM de sqlcmd por entrada/salida de consola: el ayudante administrativo usa archivos Unicode temporales propios y los retira al terminar. La instalación aislada comprueba «Nicolás Andrés» y «Chávez Castillo» exactamente, además de una ida/vuelta Unicode. La solución sigue la documentación de Microsoft sobre archivos Unicode de sqlcmd.
+
+Validación: 7/7 básicas y 86/86 integración/Chrome, sin fallos ni omisiones. Incluye denegación HTTP para los cinco roles ajenos al Administrador, navegación diferenciada, aprobación/ejecución, instalación desde cero, formularios escolares, incidencias y PDF. SICE permaneció intacta durante la suite y se retiraron los recursos de prueba.
+
+Después se aplicó mantenimiento autorizado a SICE de demostración (database_id 7): retiradas cuatro concesiones de solicitud/ejecución a Director/Subdirector, revocadas sus sesiones y restaurados los acentos de 70 alumnos; los otros 29 ya estaban correctos. Guardas comprobaron 99 códigos/DNI ficticios y ausencia de expedientes/vínculos históricos; no se ejecutó el esquema sobre la instalación. Transacción con 74 eventos explícitos de mantenimiento, sin simular aprobaciones institucionales; comparación de las 22 tablas conservó todos los datos ajenos a nombres afectados, cuatro concesiones, sesiones revocadas y nuevos eventos. Servidor reiniciado. Los pendientes de producción de la entrega siguen vigentes.
+
 ## DNI y celular — 4 de diciembre de 2026
 
 Solicitud del usuario: DNI de exactamente 8 dígitos y celular de exactamente 9, sin letras ni exceso de longitud. El servidor ya exigía DNI válido; se restringió el celular de las fichas de estudiantes/apoderados y se ajustaron los controles de ambos formularios: teclado numérico, longitud, patrón y rechazo de escritura/pegado inválidos sin truncar identificadores. Celular desconocido sigue siendo opcional; carnet y pasaporte mantienen sus formatos alfanuméricos. Sin cambios de SQL ni datos existentes.
