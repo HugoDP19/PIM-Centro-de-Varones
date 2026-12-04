@@ -1,5 +1,9 @@
 # Contexto de SICE-Local
 
+## Presentación del DNI — 4 de diciembre de 2026
+
+Se omite «(PE)» al mostrar documentos peruanos en los listados de estudiantes y apoderados. Se conserva el país emisor en SQL y el sufijo de documentos extranjeros. Cambio solo de presentación: sintaxis y comprobación puntual del JavaScript servido verificadas; sin repetir la suite completa ni modificar datos.
+
 ## Separación de cuentas y corrección de acentos — 4 de diciembre de 2026
 
 Por solicitud del titular, la gestión técnica queda exclusivamente en Administrador: crear/editar cuentas, solicitar cambios sensibles y ejecutar autorizaciones. Director y Subdirector conservan únicamente la aprobación independiente en «Aprobaciones de cuentas», sin tabla ni acciones de gestión. Los límites del servidor bloquean las acciones administrativas de los otros cinco roles incluso con concesiones SQL incompatibles. Se mantiene la prohibición de autoaprobación, cambios propios y acceso del Administrador a expedientes. Sustituye la antigua solicitud/ejecución recíproca entre autoridades; solicitudes antiguas de autoridades no se pueden continuar bajo esta política. La gestión escolar de estudiantes conserva sus roles operativos.

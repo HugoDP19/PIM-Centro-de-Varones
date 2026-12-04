@@ -2151,7 +2151,10 @@ function documentoPersona(persona) {
   if (!persona.numero_documento) {
     return 'Sin documento conocido';
   }
-  return `${persona.tipo_documento} ${persona.numero_documento} (${persona.pais_documento})`;
+  const pais = persona.pais_documento && persona.pais_documento !== 'PE'
+    ? ` (${persona.pais_documento})`
+    : '';
+  return `${persona.tipo_documento} ${persona.numero_documento}${pais}`;
 }
 
 async function buscarEstudiantesEscolares(pagina = 1) {
