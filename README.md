@@ -4,6 +4,8 @@ Sistema de incidencias escolares de la **I.E.P. N.° 20874 Centro de Varones, Sa
 
 Entrega para exposición en el salón: Node.js, Express, SQL Server 2022, HTML/CSS, Bootstrap 5 y JavaScript vanilla. Se conserva el diseño blanco y guinda y el logo original.
 
+El escudo original también identifica la pestaña del navegador, tanto en el acceso como en el panel. Para retomar el trabajo con otro asistente, compartir [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) junto con este README: contienen decisiones, cambios, pruebas, instalación y pendientes.
+
 **Incluye 12 incidencias de prueba, 99 alumnos y las 7 cuentas solicitadas.** Los datos están en `database/schema.sql` y se cargan al instalar una base nueva. Descargar o actualizar el repositorio no modifica una base ya instalada.
 
 ## Descargar en el instituto

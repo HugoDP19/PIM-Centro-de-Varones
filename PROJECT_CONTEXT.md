@@ -1,5 +1,11 @@
 # Contexto de SICE-Local
 
+## Icono del colegio y continuidad del contexto — 4 de diciembre de 2026
+
+El acceso y el panel declaran el logo original `image/images.jpg` como icono de la pestaña; sin crear otra imagen ni modificar el escudo. Este archivo es el contexto principal para continuar el trabajo con otro asistente; README complementa descarga, instalación y pruebas en el instituto. El estado vigente es entrega académica verificada, pendiente de la prueba final en la computadora del instituto; no habilitada para producción institucional. Los apartados más recientes prevalecen sobre decisiones históricas sustituidas.
+
+Validación puntual: 7/7 pruebas básicas y respuesta HTTP del enlace al icono en ambas páginas; imagen JPEG disponible. Sin cambios de lógica, SQL ni datos, y sin repetir la suite completa de navegador.
+
 ## Datos de prueba para el instituto — 4 de diciembre de 2026
 
 Confirmado que el esquema publicado en main ya contiene las 12 incidencias ficticias solicitadas: 6 confirmadas, 3 borradores, 2 en seguimiento y 1 cerrada, junto con 7 cuentas, 99 alumnos, 33 aulas y 99 matrículas. No se añadieron duplicados ni se cargaron casos en la SICE local. Descargar Git no transfiere bases ni ejecuta el esquema: el instituto debe instalar una SICE nueva siguiendo README; una base existente se conserva.
