@@ -113,6 +113,8 @@ La integración autorizada sigue `feature/incidencias-informes` → `develop` me
 
 ## Pruebas
 
+La repetición integral solicitada confirmó los mismos resultados: seis roles con acciones autorizadas y bloqueos esperados, cero fallos/omisiones/cancelaciones, SICE sin cambios y servidor local restablecido. Las funciones institucionales aún bloqueadas no se consideran habilitadas por superar estas pruebas.
+
 Revisión vigente del 3 de diciembre de 2026: **7/7 básicas y 78/78 integración/Chrome aprobadas**. SICE permaneció intacta con el servidor principal pausado durante la suite y reiniciado al terminar. Esquema e integridad correctos; `npm audit` sin vulnerabilidades conocidas. La instalación de prueba tiene cero incidencias: para demostrar el flujo hay que registrar y confirmar un caso desde el formulario. Impresión física y pendientes institucionales siguen sin validar.
 
 ```text

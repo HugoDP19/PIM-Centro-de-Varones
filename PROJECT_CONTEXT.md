@@ -2,6 +2,8 @@
 
 ## Comprobación de entrega y consulta de nombres — 3 de diciembre de 2026
 
+Repetición integral solicitada después de esta revisión: 7/7 básicas y 78/78 integración/Chrome, cero fallos, omisiones o cancelaciones. Director, Subdirector, Coordinador de Tutoría, Docente, Auxiliar y Administrador comprobados en navegación, sesión y permisos; incluye acciones permitidas y rechazos obligatorios. SICE sin cambios durante la suite, recursos temporales retirados, servidor reiniciado y portada/salud HTTP 200. Se repitieron conexión, esquema, integridad, sintaxis de 24 JavaScript y auditoría npm, sin incidencias. Sin cambios de lógica ni reglas; los pendientes institucionales e impresión física indicados abajo continúan.
+
 Añadido `database/consultar-personas.sql`, consulta de solo lectura para SSMS: usuarios con nombre completo/rol/estado y estudiantes con nombre/código/historial de aulas. Verificada contra SICE: 7 usuarios y 99 filas de alumnos/matrículas. No duplica nombres en tablas, modifica identidades ni expone hashes. Las contraseñas permanecen como scrypt; las claves iniciales privadas pueden quedar desactualizadas tras un restablecimiento.
 
 Revisión actual: 7/7 pruebas básicas y 78/78 integración/Chrome, sin fallos. Incluye seis roles, sesiones, permisos, cuentas, incidencias, participantes duplicados, seguimiento, decisiones, alumnos/apoderados, concurrencia, paginación, protección de entradas, diez PDF en memoria y formularios adaptables. El servidor principal se pausó durante la suite para evitar actividad de sesiones; comparación completa de SICE sin cambios y recursos temporales propios retirados. Esta ejecución supera el fallo de comparación de sesiones de la revisión anterior. Servidor principal reiniciado al terminar.
