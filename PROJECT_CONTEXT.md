@@ -1,5 +1,13 @@
 # Contexto de SICE-Local
 
+## Alumnos por nivel, grado y sección — 3 de diciembre de 2026
+
+El usuario autorizó específicamente cargar alumnos ficticios en la instalación principal de prueba ya promovida (SICE, database_id 7), que tenía siete personas/cuentas ficticias y cero estudiantes. Carga inicial transaccional: 99 alumnos varones, códigos `DEMO-*`, 33 aulas de 2026 (primaria 1–6 y secundaria 1–5, secciones A/B/C) y 99 matrículas desde el 2 de marzo. Se reutilizó el aula existente; no se modificaron cuentas, identidades anteriores ni SICE_Anterior_20261203. Sin DNI inventados, cuentas estudiantiles ni carga al arrancar. Auditoría explícita de carga técnica ficticia, sin simular decisiones institucionales. Esta autorización no permite mezclar datos ficticios con una instalación real.
+
+Selector compartido en reportante e involucrados: Nivel → Grado → Sección/año → Alumno. Conserva «Todas las personas», búsqueda y paginación. El servidor recibe un ID de aula validado y parametrizado; mantiene filtro de privacidad y solo devuelve estudiantes activos matriculados en el aula activa. La matrícula se completa al seleccionar un alumno cuando hay una sola de esa aula; fechas y pertenencia siguen validadas al guardar. Se conservan selecciones históricas al editar.
+
+Un estudiante puede reportar, pero registra el personal con su sesión; no se crea un nuevo rol ni acceso estudiantil. Verificación: `npm test` 7/7, integración/Chrome 78/78, incluida cascada, filtro por aula, entrada inválida, Administrador bloqueado y reportante estudiante. Suite temporal con SICE sin cambios y recursos propios retirados; carga solicitada posterior y consultas sin escritura sobre las 33 aulas, todas con tres alumnos. Servidor reiniciado y salud HTTP 200.
+
 ## Ajuste visual de portada — 3 de diciembre de 2026
 
 Ubicación visible una sola vez en la identidad del colegio; pie con un único mensaje, cabecera «Portal del personal», escudo y número institucional agrupados y tarjeta con acento guinda discreto. CSS limitado a la portada; logo, colores, acceso y panel conservados. Sin cambios de servidor, SQL ni cuentas.

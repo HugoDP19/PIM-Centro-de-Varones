@@ -602,4 +602,25 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
     const sensible = await datos('incidencias', 'director', 'POST', salud, 201);
     assert.equal((await datos(`incidencias/${sensible.id}`, 'director')).incidencia.confidencialidad, 'restringida');
   });
+  await t.test('alumnos por aula: filtro autorizado y estudiante como reportante', async () => {
+    const catalogo = await datos('incidencias/catalogos', 'director');
+    const aula = catalogo.aulas.find(a => a.nivel === 'primaria' && Number(a.grado) === 5);
+    assert.ok(aula?.id);
+    const resultado = await datos(`incidencias/personas?id_aula=${aula.id}`, 'director');
+    assert.ok(resultado.personas.length > 0);
+    for (const persona of resultado.personas) {
+      assert.equal(persona.es_estudiante, 1);
+      assert.ok(resultado.matriculas.some(m => String(m.id_persona) === String(persona.id) &&
+        String(m.id_aula) === String(aula.id)));
+    }
+    assert.equal((await peticion(`incidencias/personas?id_aula=${aula.id}`, 'administrador')).status, 403);
+    assert.equal((await peticion('incidencias/personas?id_aula=1%20OR%201=1', 'director')).status, 400);
+    const reportante = resultado.personas[0];
+    const creado = await datos('incidencias', 'director', 'POST', {
+      ...cuerpo('seguridad'), id_reportante: reportante.id, condicion_reportante: 'estudiante'
+    }, 201);
+    const detalle = await datos(`incidencias/${creado.id}`, 'director');
+    assert.equal(detalle.version.condicion_reportante, 'estudiante');
+    assert.equal(String(detalle.version.id_reportante), String(reportante.id));
+  });
 });

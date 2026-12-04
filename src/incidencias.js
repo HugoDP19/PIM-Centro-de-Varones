@@ -401,8 +401,12 @@ export function rutasIncidencias(pool) {
       rechazar(400, 'Selecciona una página válida.');
     }
     const id = req.query.id === undefined ? undefined : validarIdentificador(req.query.id);
+    const idAula = req.query.id_aula === undefined
+      ? undefined : validarIdentificador(req.query.id_aula);
     res.json(
-      await consultas.buscarPersonas(pool, req.usuario, { buscar, pagina: Number(pagina), id })
+      await consultas.buscarPersonas(pool, req.usuario, {
+        buscar, pagina: Number(pagina), id, idAula
+      })
     );
   });
   router.get('/', autorizar('incidencias.consultar'), async (req, res) => {

@@ -10,7 +10,7 @@ Node.js 24 o superior, Express, **SQL Server 2022** y mssql. Interfaz HTML/CSS, 
 
 La instalación principal usa **SICE en SQL Server** y `http://127.0.0.1:3000`. Se inicia con `npm start`. Por solicitud del usuario se promovió la base con las siete cuentas ficticias indicadas abajo; claves en `.env.escolar.local` y conexión en `.env`, ambos privados. Ya no se necesita el puerto 3001 ni `start:demo`.
 
-La base anterior permanece íntegra como `SICE_Anterior_20261203`, con su configuración en `.env.anterior.local`. Sus personas, estudiantes y expedientes no se trasladaron a las nuevas identidades. La principal conserva sus 22 tablas y comienza sin estudiantes ni incidencias. No hay carga de datos al iniciar.
+La base anterior permanece íntegra como `SICE_Anterior_20261203`, con su configuración en `.env.anterior.local`. Sus personas, estudiantes y expedientes no se trasladaron a las nuevas identidades. La principal conserva sus 22 tablas y, por solicitud expresa, tiene 99 alumnos ficticios de prueba: 3 por sección A/B/C en primaria 1.º–6.º y secundaria 1.º–5.º, año 2026. No hay carga de datos al iniciar ni documentos de identidad inventados.
 
 | Usuario principal | Persona ficticia | Rol |
 | --- | --- | --- |
@@ -61,6 +61,10 @@ El esquema vacío no crea personal, cuentas ni catálogos. Su provisión inicial
 La base principal tiene las siete cuentas activas indicadas arriba. Los registros de la instalación anterior permanecen en su base conservada. Para exportar un borrador hay que completar sus campos y confirmarlo. No trasladar datos ficticios a una instalación con información real. El servidor nunca carga datos sintéticos.
 
 ## Completar una incidencia
+
+Un estudiante puede comunicar el hecho, pero el personal inicia sesión y registra el reporte. Tanto en reportante como en involucrados, elige **Nivel → Grado → Sección → Alumno**. Al seleccionar el alumno involucrado se vincula su matrícula del aula elegida cuando es única. «Todas las personas» conserva la búsqueda de personal, apoderados y otros participantes. Ser reportante no añade automáticamente a una persona como involucrada ni concede acceso al expediente.
+
+Filtros y datos verificados: 7/7 pruebas básicas y 78/78 de integración/Chrome; los 33 filtros de la instalación ficticia devuelven 3 alumnos cada uno. La prueba de integración usa su propia base temporal; la carga solicitada se realizó después en la instalación ficticia identificada.
 
 El selector de personas muestra el cargo o perfil junto al nombre. La relación con el colegio indica si reporta como personal, estudiante, apoderado o persona externa. «Agregar estudiante o testigo» vincula una persona existente al hecho; no registra una ficha nueva.
 

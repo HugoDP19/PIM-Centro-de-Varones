@@ -206,6 +206,27 @@ function selectorPersonas(select) {
   grupo.querySelector('[data-person-search]')?.remove();
   const controles = elemento('div', undefined, 'mt-2');
   controles.dataset.personSearch = '';
+  const filtros = elemento('div', undefined, 'row g-2 mb-2');
+  function filtroAlumno(titulo, campo) {
+    const grupoFiltro = elemento('div', undefined, 'col-sm-4');
+    const label = elemento('label', titulo, 'form-label d-block');
+    const control = elemento('select', undefined, 'form-select');
+    control.dataset[campo] = '';
+    label.append(control);
+    grupoFiltro.append(label);
+    filtros.append(grupoFiltro);
+    return control;
+  }
+  const nivel = filtroAlumno('Nivel', 'nivel');
+  const grado = filtroAlumno('Grado', 'grado');
+  const aula = filtroAlumno('Sección', 'aula');
+  opciones(nivel, ['primaria', 'secundaria'], (v) => v,
+    (v) => v === 'primaria' ? 'Primaria' : 'Secundaria');
+  nivel.options[0].textContent = 'Todas las personas';
+  opciones(grado, [], (v) => v, (v) => v);
+  opciones(aula, [], (v) => v, (v) => v);
+  grado.disabled = true;
+  aula.disabled = true;
   const busqueda = elemento('input', undefined, 'form-control form-control-sm');
   busqueda.type = 'search';
   busqueda.maxLength = 100;
@@ -219,8 +240,20 @@ function selectorPersonas(select) {
   let paginacion = catalogo.paginacion;
   async function cargar(numero, buscar = termino) {
     const turno = ++revision;
+    if (nivel.value && !aula.value) {
+      opciones(select, [], (p) => p.id, nombrePersona);
+      select.options[0].textContent = 'Elige grado y sección para ver alumnos';
+      pagina.textContent = 'Selecciona el aula del estudiante.';
+      anterior.hidden = true;
+      siguiente.hidden = true;
+      return;
+    }
+    const parametros = new URLSearchParams({ buscar, pagina: numero });
+    if (aula.value) {
+      parametros.set('id_aula', aula.value);
+    }
     const resultado = await json(
-      'incidencias/personas?' + new URLSearchParams({ buscar, pagina: numero })
+      'incidencias/personas?' + parametros
     );
     if (turno !== revision || !select.isConnected) {
       return;
@@ -228,9 +261,9 @@ function selectorPersonas(select) {
     const seleccionado = select.value;
     incorporarPersonas(resultado);
     const filas = [...resultado.personas];
-    const anterior = catalogo.personas.find((p) => String(p.id) === seleccionado);
-    if (anterior && !filas.some((p) => String(p.id) === seleccionado)) {
-      filas.unshift(anterior);
+    const personaAnterior = catalogo.personas.find((p) => String(p.id) === seleccionado);
+    if (personaAnterior && !filas.some((p) => String(p.id) === seleccionado)) {
+      filas.unshift(personaAnterior);
     }
     opciones(
       select,
@@ -274,6 +307,33 @@ function selectorPersonas(select) {
   });
   const anterior = botonSelector('Anterior', () => cargar(actual - 1));
   const siguiente = botonSelector('Siguiente', () => cargar(actual + 1));
+  function cambiarFiltro() {
+    clearTimeout(esperaBusqueda);
+    revision++;
+    busqueda.value = '';
+    termino = '';
+    select.value = '';
+    select.dataset.aulaFiltro = aula.value;
+    select.dispatchEvent(new Event('change'));
+    cargar(1, '').catch((error) => aviso(error.message, true));
+  }
+  nivel.addEventListener('change', () => {
+    const grados = [...new Set(catalogo.aulas.filter((a) => a.nivel === nivel.value)
+      .map((a) => a.grado))].sort((a, b) => a - b);
+    opciones(grado, grados, (v) => v, (v) => `${v}.º`);
+    opciones(aula, [], (v) => v, (v) => v);
+    grado.disabled = !nivel.value;
+    aula.disabled = true;
+    cambiarFiltro();
+  });
+  grado.addEventListener('change', () => {
+    const aulas = catalogo.aulas.filter((a) => a.nivel === nivel.value &&
+      String(a.grado) === grado.value);
+    opciones(aula, aulas, (a) => a.id, (a) => `${a.seccion} · ${a.anio_lectivo}`);
+    aula.disabled = !grado.value;
+    cambiarFiltro();
+  });
+  aula.addEventListener('change', cambiarFiltro);
   function actualizar(datos) {
     paginacion = datos;
     actual = datos.pagina;
@@ -294,7 +354,7 @@ function selectorPersonas(select) {
   });
   const botones = elemento('div', undefined, 'd-flex gap-2 flex-wrap my-2');
   botones.append(buscar, anterior, siguiente);
-  controles.append(busqueda, botones, pagina);
+  controles.append(filtros, busqueda, botones, pagina);
   grupo.prepend(controles);
   actualizar(catalogo.paginacion);
 }
@@ -543,12 +603,15 @@ function involucrado(valores = {}) {
   function cargarMatricula(id) {
     const seleccionada = catalogo.personas.find((p) => String(p.id) === persona.value);
     matricula.parentElement.parentElement.hidden = !seleccionada?.es_estudiante;
+    const matriculas = catalogo.matriculas.filter((m) => String(m.id_persona) === persona.value);
+    const delAula = matriculas.filter((m) => String(m.id_aula) === persona.dataset.aulaFiltro);
+    const seleccion = id || (delAula.length === 1 ? delAula[0].id : '');
     opciones(
       matricula,
-      catalogo.matriculas.filter((m) => String(m.id_persona) === persona.value),
+      matriculas,
       (m) => m.id,
       (m) => `${m.nivel} · ${m.grado}.º ${m.seccion} · ${m.anio_lectivo}`,
-      id
+      seleccion
     );
     matricula.options[0].textContent = 'Sin vincular a un aula';
     ayudaMatricula.textContent = matricula.options.length > 1

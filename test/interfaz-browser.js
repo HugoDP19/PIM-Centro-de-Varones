@@ -247,6 +247,11 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
     await esperar("document.querySelector('#incident-rows').children.length === 20");
     await evaluar("document.querySelector('#nav-new').click()");
     await esperar("document.querySelector('#form-view').hidden === false");
+    await evaluar("(() => { const nivel = document.querySelector('#reporter').parentElement.querySelector('[data-nivel]'); nivel.value='primaria'; nivel.dispatchEvent(new Event('change')); const grado=nivel.closest('[data-person-search]').querySelector('[data-grado]'); grado.value='5'; grado.dispatchEvent(new Event('change')); const aula=nivel.closest('[data-person-search]').querySelector('[data-aula]'); aula.selectedIndex=1; aula.dispatchEvent(new Event('change')); })()");
+    await esperar("document.querySelector('#reporter').options.length > 1");
+    assert.equal(await evaluar("[...document.querySelector('#reporter').options].slice(1).every(o => o.textContent.includes('Estudiante'))"), true);
+    await evaluar("(() => {const nivel=document.querySelector('#reporter').parentElement.querySelector('[data-nivel]'); nivel.value=''; nivel.dispatchEvent(new Event('change')); })()");
+    await esperar("[...document.querySelector('#reporter').options].some(o => o.textContent.includes('Director'))");
     assert.equal(await evaluar("document.querySelector('#confidentiality').parentElement.hidden"), true);
     await evaluar(`(async () => {
       const catalogo = await (await fetch('/api/incidencias/catalogos')).json();

@@ -394,10 +394,19 @@ export async function personaVisible(db, usuario, id) {
   return fila;
 }
 
-export async function buscarPersonas(db, usuario, { buscar = '', pagina = 1, id } = {}) {
+export async function buscarPersonas(db, usuario, { buscar = '', pagina = 1, id, idAula } = {}) {
   const filtro = filtroPersonas(usuario);
   const condiciones = [filtro.sql];
   const valores = [...filtro.valores];
+  if (idAula) {
+    condiciones.push(`EXISTS (
+      SELECT 1 FROM estudiantes e
+      JOIN matriculas m ON m.id_estudiante = e.id_persona
+      JOIN aulas a ON a.id = m.id_aula
+      WHERE e.id_persona = p.id AND e.activo = 1 AND a.activo = 1 AND a.id = ?
+    )`);
+    valores.push(idAula);
+  }
   if (id) {
     condiciones.push('p.id = ?');
     valores.push(id);
@@ -432,6 +441,7 @@ export async function buscarPersonas(db, usuario, { buscar = '', pagina = 1, id 
   const [matriculas] = await db.execute(
     `
       SELECT m.id,
+        m.id_aula,
         m.id_estudiante AS id_persona,
         m.fecha_inicio,
         m.fecha_fin,
@@ -463,7 +473,7 @@ export async function catalogos(db, usuario) {
     `
   );
   const [aulas] = await db.execute(
-    'SELECT DISTINCT nivel, grado, seccion FROM aulas ORDER BY nivel, grado, seccion'
+    'SELECT id, anio_lectivo, nivel, grado, seccion FROM aulas WHERE activo = 1 ORDER BY anio_lectivo DESC, nivel, grado, seccion'
   );
   return { tipos, aulas, ...(await buscarPersonas(db, usuario)) };
 }
