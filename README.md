@@ -42,6 +42,10 @@ DB_ENCRYPT=true cifra la conexión. DB_TRUST_CERTIFICATE=true permite el certifi
 
 Conectar al motor `tcp:127.0.0.1,1433` con autenticación de Windows autorizada o una cuenta SQL. Para esta instancia local, seleccionar **Confiar en el certificado del servidor**. Abrir **Bases de datos > SICE > Tablas**.
 
+Para ver nombres junto a usuarios, roles y códigos de alumnos, abrir y ejecutar [database/consultar-personas.sql](database/consultar-personas.sql) en SSMS. Devuelve dos listas; la segunda incluye el historial de matrículas, por lo que un alumno puede tener varias filas. Solo consulta: no modifica tablas ni registros. Los identificadores relacionan las tablas; los nombres se guardan en `personas`.
+
+`contrasena_hash` contiene la verificación scrypt, no una contraseña legible ni reversible. Las claves iniciales de esta instalación de prueba están en el archivo privado `.env.escolar.local`; si una clave se cambia, ese archivo puede quedar desactualizado. Una contraseña olvidada se restablece mediante el flujo autorizado, no se recupera de SQL Server.
+
 En una instalación nueva, ejecutar `database/crear-base.sql` y después `database/schema.sql`, seleccionando SICE y comprobando antes que no tenga tablas. El esquema contiene **22 tablas, 225 columnas, 76 claves foráneas y 148 CHECK**, con texto Unicode e intercalación Latin1_General_100_CI_AI_SC. No repetirlo sobre una base instalada.
 
 La cuenta SQL de aplicación debe tener SELECT/INSERT en dbo, UPDATE en cada tabla salvo historial y DELETE únicamente en sesiones, intentos_acceso y roles_permisos. Sin DDL, administración ni acceso a otras bases; no usar una cuenta administrativa en `.env`. En esta computadora esos permisos ya están configurados. Los roles de la aplicación no limitan una conexión técnica independiente de SSMS.
@@ -108,6 +112,8 @@ La repetición posterior aprobó 7/7 pruebas básicas, 63/63 SQL y 76/76 de inte
 La integración autorizada sigue `feature/incidencias-informes` → `develop` mediante el [PR #4](https://github.com/HugoDP19/PIM-Centro-de-Varones/pull/4), y `develop` → `main` mediante el [PR #3](https://github.com/HugoDP19/PIM-Centro-de-Varones/pull/3), conservando ramas e historial. La versión disponible mantiene los límites institucionales descritos al final.
 
 ## Pruebas
+
+Revisión vigente del 3 de diciembre de 2026: **7/7 básicas y 78/78 integración/Chrome aprobadas**. SICE permaneció intacta con el servidor principal pausado durante la suite y reiniciado al terminar. Esquema e integridad correctos; `npm audit` sin vulnerabilidades conocidas. La instalación de prueba tiene cero incidencias: para demostrar el flujo hay que registrar y confirmar un caso desde el formulario. Impresión física y pendientes institucionales siguen sin validar.
 
 ```text
 npm test

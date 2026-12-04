@@ -1,5 +1,18 @@
 # Contexto de SICE-Local
 
+## Comprobación de entrega y consulta de nombres — 3 de diciembre de 2026
+
+Añadido `database/consultar-personas.sql`, consulta de solo lectura para SSMS: usuarios con nombre completo/rol/estado y estudiantes con nombre/código/historial de aulas. Verificada contra SICE: 7 usuarios y 99 filas de alumnos/matrículas. No duplica nombres en tablas, modifica identidades ni expone hashes. Las contraseñas permanecen como scrypt; las claves iniciales privadas pueden quedar desactualizadas tras un restablecimiento.
+
+Revisión actual: 7/7 pruebas básicas y 78/78 integración/Chrome, sin fallos. Incluye seis roles, sesiones, permisos, cuentas, incidencias, participantes duplicados, seguimiento, decisiones, alumnos/apoderados, concurrencia, paginación, protección de entradas, diez PDF en memoria y formularios adaptables. El servidor principal se pausó durante la suite para evitar actividad de sesiones; comparación completa de SICE sin cambios y recursos temporales propios retirados. Esta ejecución supera el fallo de comparación de sesiones de la revisión anterior. Servidor principal reiniciado al terminar.
+
+Conexión y esquema comprobados: 22 tablas, 225 columnas, 76 claves foráneas y 148 CHECK; sin infracciones ni restricciones desactivadas o no confiables. Sintaxis correcta en 24 JavaScript. `npm audit` no reportó vulnerabilidades conocidas entre las 167 dependencias contabilizadas. Solo `.env.example` está versionado. Estas comprobaciones no equivalen a una auditoría exhaustiva de seguridad ni a validación institucional.
+
+Prioridades pendientes de entrega:
+1. Demostración: SICE contiene 7 cuentas, 99 alumnos, 33 aulas y cero incidencias. Registrar desde el formulario un caso de demostración, confirmarlo y comprobarlo con el director; no cargar expedientes ficticios automáticamente. Validar el PDF en una impresora física, aún no probado.
+2. Uso institucional: aprobar matriz de permisos, formularios y flujo de cuentas; definir composición/quórum de revisión formal y resolución de desacuerdos o doble impedimento. Estos procesos siguen bloqueados donde corresponde.
+3. Instalación real: completar provisión de personal/cuentas/catálogos y su gestión, política de conservación y respaldo con restauración probada, HTTPS y habilitación de producción tras aprobación. Actualmente las rutas de gestión devuelven 503 en producción. No trasladar las identidades ficticias al colegio.
+
 ## Participantes sin duplicados — 3 de diciembre de 2026
 
 El formulario oculta y deshabilita en las demás filas a las personas ya añadidas, aunque cambie su participación. Mantiene la exclusión al buscar o paginar y vuelve a habilitar al quitar la fila. El reportante permanece independiente. La validación de duplicados del servidor ya existía y se conserva; sin cambios de SQL ni datos.
