@@ -206,6 +206,23 @@ function selectorPersonas(select) {
   grupo.querySelector('[data-person-search]')?.remove();
   const controles = elemento('div', undefined, 'mt-2');
   controles.dataset.personSearch = '';
+  const seleccionada = catalogo.personas.find((p) => String(p.id) === select.value);
+  const grupoTipo = elemento('label', 'Tipo de persona', 'form-label d-block mb-2');
+  const perfil = elemento('select', undefined, 'form-select');
+  perfil.dataset.perfil = '';
+  const perfiles = select.id === 'reporter' && (!seleccionada || seleccionada.rol || seleccionada.es_estudiante)
+    ? ['usuarios', 'estudiantes'] : ['usuarios', 'estudiantes', 'otras'];
+  let perfilInicial = select.id === 'reporter' ? 'usuarios' : 'estudiantes';
+  if (seleccionada?.es_estudiante) {
+    perfilInicial = 'estudiantes';
+  } else if (seleccionada) {
+    perfilInicial = seleccionada.rol ? 'usuarios' : 'otras';
+  }
+  opciones(perfil, perfiles, (v) => v,
+    (v) => ({ usuarios: 'Usuario del sistema', estudiantes: 'Estudiante',
+      otras: 'Otra persona registrada' })[v], perfilInicial);
+  perfil.options[0].remove();
+  grupoTipo.append(perfil);
   const filtros = elemento('div', undefined, 'row g-2 mb-2');
   function filtroAlumno(titulo, campo) {
     const grupoFiltro = elemento('div', undefined, 'col-sm-4');
@@ -222,7 +239,7 @@ function selectorPersonas(select) {
   const aula = filtroAlumno('Sección', 'aula');
   opciones(nivel, ['primaria', 'secundaria'], (v) => v,
     (v) => v === 'primaria' ? 'Primaria' : 'Secundaria');
-  nivel.options[0].textContent = 'Todas las personas';
+  nivel.options[0].textContent = 'Selecciona nivel';
   opciones(grado, [], (v) => v, (v) => v);
   opciones(aula, [], (v) => v, (v) => v);
   grado.disabled = true;
@@ -240,7 +257,7 @@ function selectorPersonas(select) {
   let paginacion = catalogo.paginacion;
   async function cargar(numero, buscar = termino) {
     const turno = ++revision;
-    if (nivel.value && !aula.value) {
+    if (perfil.value === 'estudiantes' && !aula.value) {
       opciones(select, [], (p) => p.id, nombrePersona);
       select.options[0].textContent = 'Elige grado y sección para ver alumnos';
       pagina.textContent = 'Selecciona el aula del estudiante.';
@@ -248,8 +265,8 @@ function selectorPersonas(select) {
       siguiente.hidden = true;
       return;
     }
-    const parametros = new URLSearchParams({ buscar, pagina: numero });
-    if (aula.value) {
+    const parametros = new URLSearchParams({ buscar, pagina: numero, perfil: perfil.value });
+    if (perfil.value === 'estudiantes' && aula.value) {
       parametros.set('id_aula', aula.value);
     }
     const resultado = await json(
@@ -299,7 +316,8 @@ function selectorPersonas(select) {
   busqueda.addEventListener('input', () => {
     clearTimeout(esperaBusqueda);
     revision++;
-    select.value = '';
+    opciones(select, [], (p) => p.id, nombrePersona);
+    select.options[0].textContent = 'Buscando…';
     select.dispatchEvent(new Event('change'));
     esperaBusqueda = setTimeout(() => {
       cargar(1, busqueda.value.trim()).catch((error) => aviso(error.message, true));
@@ -307,16 +325,32 @@ function selectorPersonas(select) {
   });
   const anterior = botonSelector('Anterior', () => cargar(actual - 1));
   const siguiente = botonSelector('Siguiente', () => cargar(actual + 1));
+  function presentarPerfil() {
+    const estudiante = perfil.value === 'estudiantes';
+    filtros.hidden = !estudiante;
+    busqueda.placeholder = estudiante ? 'Filtrar alumnos de esta sección' : 'Buscar por nombre';
+    busqueda.disabled = estudiante && !aula.value;
+    buscar.disabled = busqueda.disabled;
+  }
   function cambiarFiltro() {
     clearTimeout(esperaBusqueda);
     revision++;
     busqueda.value = '';
     termino = '';
-    select.value = '';
-    select.dataset.aulaFiltro = aula.value;
+    opciones(select, [], (p) => p.id, nombrePersona);
+    select.dataset.aulaFiltro = perfil.value === 'estudiantes' ? aula.value : '';
     select.dispatchEvent(new Event('change'));
+    presentarPerfil();
     cargar(1, '').catch((error) => aviso(error.message, true));
   }
+  perfil.addEventListener('change', () => {
+    nivel.value = '';
+    opciones(grado, [], (v) => v, (v) => v);
+    opciones(aula, [], (v) => v, (v) => v);
+    grado.disabled = true;
+    aula.disabled = true;
+    cambiarFiltro();
+  });
   nivel.addEventListener('change', () => {
     const grados = [...new Set(catalogo.aulas.filter((a) => a.nivel === nivel.value)
       .map((a) => a.grado))].sort((a, b) => a - b);
@@ -354,9 +388,42 @@ function selectorPersonas(select) {
   });
   const botones = elemento('div', undefined, 'd-flex gap-2 flex-wrap my-2');
   botones.append(buscar, anterior, siguiente);
-  controles.append(filtros, busqueda, botones, pagina);
+  controles.append(grupoTipo, filtros, busqueda, botones, pagina);
   grupo.prepend(controles);
-  actualizar(catalogo.paginacion);
+  const idSeleccionado = select.value;
+  if (perfil.value === 'usuarios') {
+    const usuarios = [...catalogo.usuarios];
+    if (seleccionada && !usuarios.some((p) => String(p.id) === idSeleccionado)) {
+      usuarios.unshift(seleccionada);
+    }
+    opciones(select, usuarios, (p) => p.id, nombrePersona, idSeleccionado);
+    actualizar(catalogo.paginacionUsuarios);
+  } else {
+    opciones(select, seleccionada ? [seleccionada] : [], (p) => p.id, nombrePersona, idSeleccionado);
+    pagina.textContent = seleccionada ? 'Persona guardada en este reporte.' : 'Elige nivel, grado y sección.';
+    if (!seleccionada) {
+      select.options[0].textContent = 'Selecciona primero el aula';
+    }
+    anterior.hidden = true;
+    siguiente.hidden = true;
+  }
+  if (perfil.value === 'estudiantes' && seleccionada) {
+    const matricula = catalogo.matriculas.find((m) => String(m.id_persona) === idSeleccionado);
+    const registrada = catalogo.aulas.find((a) => String(a.id) === String(matricula?.id_aula));
+    if (registrada) {
+      nivel.value = registrada.nivel;
+      const grados = [...new Set(catalogo.aulas.filter((a) => a.nivel === nivel.value).map((a) => a.grado))];
+      opciones(grado, grados, (v) => v, (v) => `${v}.º`, registrada.grado);
+      opciones(aula, catalogo.aulas.filter((a) => a.nivel === nivel.value && String(a.grado) === grado.value),
+        (a) => a.id, (a) => `${a.seccion} · ${a.anio_lectivo}`, registrada.id);
+      grado.disabled = false;
+      aula.disabled = false;
+    }
+  }
+  presentarPerfil();
+  if (perfil.value === 'estudiantes' && aula.value) {
+    cargar(1, '').catch((error) => aviso(error.message, true));
+  }
 }
 
 async function listar(pagina = paginaActual) {
@@ -487,15 +554,21 @@ function camposCategoria(valores = {}) {
 }
 
 function tipos(id) {
+  const general = catalogo.tipos.find((t) => String(t.id) === String(id) &&
+    t.nombre === 'Otro hecho de la categoría');
   opciones(
     porId('incident-type'),
-    catalogo.tipos.filter((t) => t.categoria === porId('category').value),
+    catalogo.tipos.filter((t) => t.categoria === porId('category').value &&
+      t.nombre !== 'Otro hecho de la categoría'),
     (t) => t.id,
     (t) => t.nombre,
     id
   );
   if (porId('category').value) {
     porId('incident-type').add(new Option('Otro hecho: describir con mis palabras', 'otro'));
+  }
+  if (general) {
+    porId('incident-type').value = 'otro';
   }
   minimo();
 }
@@ -638,6 +711,7 @@ async function formulario(datos) {
   porId('save-draft').textContent = 'Guardar borrador y revisar';
   porId('priority').disabled = false;
   catalogo = await json('incidencias/catalogos');
+  incorporarPersonas({ personas: catalogo.usuarios, matriculas: [] });
   if (datos) {
     const ids = new Set(
       [datos.version.id_reportante, ...datos.involucrados.map((p) => p.id_persona)].map(String)

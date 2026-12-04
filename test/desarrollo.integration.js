@@ -604,6 +604,13 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
   });
   await t.test('alumnos por aula: filtro autorizado y estudiante como reportante', async () => {
     const catalogo = await datos('incidencias/catalogos', 'director');
+    assert.ok(catalogo.usuarios.length > 0);
+    assert.ok(catalogo.usuarios.every(p => p.rol));
+    const cuentas = await datos('incidencias/personas?perfil=usuarios', 'director');
+    assert.ok(cuentas.personas.every(p => p.rol));
+    const otras = await datos('incidencias/personas?perfil=otras', 'director');
+    assert.ok(otras.personas.every(p => !p.rol && !p.es_estudiante));
+    assert.equal((await peticion('incidencias/personas?perfil=invalido', 'director')).status, 400);
     const aula = catalogo.aulas.find(a => a.nivel === 'primaria' && Number(a.grado) === 5);
     assert.ok(aula?.id);
     const resultado = await datos(`incidencias/personas?id_aula=${aula.id}`, 'director');

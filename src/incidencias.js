@@ -403,9 +403,13 @@ export function rutasIncidencias(pool) {
     const id = req.query.id === undefined ? undefined : validarIdentificador(req.query.id);
     const idAula = req.query.id_aula === undefined
       ? undefined : validarIdentificador(req.query.id_aula);
+    const perfil = req.query.perfil;
+    if (perfil !== undefined && !['usuarios', 'estudiantes', 'otras'].includes(perfil)) {
+      rechazar(400, 'Selecciona un tipo de persona válido.');
+    }
     res.json(
       await consultas.buscarPersonas(pool, req.usuario, {
-        buscar, pagina: Number(pagina), id, idAula
+        buscar, pagina: Number(pagina), id, idAula, perfil
       })
     );
   });

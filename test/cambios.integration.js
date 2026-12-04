@@ -779,6 +779,9 @@ export async function verificarRegresiones({ t, pool, datos, peticion, claves, c
   await caso('Catalogo institucional permite seleccionar personas despues de 250',async()=>{
     await pool.execute("INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-CAT-',ROW_NUMBER() OVER(ORDER BY object_id)),N'Mateo',N'Auditoria Catalogo',0,1 FROM (SELECT TOP (260) object_id FROM sys.all_objects ORDER BY object_id) origen");
     await pool.execute("INSERT INTO estudiantes(id_persona,codigo_estudiante,activo) SELECT id,codigo_interno,1 FROM personas WHERE codigo_interno LIKE 'AUD-CAT-%'");
+    const [[aulaCatalogo]] = await pool.execute("SELECT TOP (1) id FROM aulas WHERE nivel='primaria' AND grado=5 AND activo=1 ORDER BY id");
+    await pool.execute("INSERT INTO matriculas(id_estudiante,id_aula,fecha_inicio) SELECT id,?,'2026-03-02' FROM personas WHERE codigo_interno LIKE 'AUD-CAT-%'", [aulaCatalogo.id]);
+    escenarios.aulaCatalogo = aulaCatalogo.id;
     await pool.execute("INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-PER-',ROW_NUMBER() OVER(ORDER BY object_id)),N'Personal',N'Prueba Catalogo',1,1 FROM (SELECT TOP (260) object_id FROM sys.all_objects ORDER BY object_id) origen");
     const r=await datos('incidencias/catalogos','director');
     const [[ultimo]]=await pool.execute("SELECT id FROM personas WHERE codigo_interno='AUD-CAT-260'");

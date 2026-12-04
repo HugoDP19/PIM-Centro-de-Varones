@@ -1,5 +1,15 @@
 # Contexto de SICE-Local
 
+## Separación de usuarios y alumnos — 3 de diciembre de 2026
+
+Reportante comienza con usuarios activos del sistema, sin listar todos los alumnos. El tipo Estudiante exige nivel/grado/sección antes de buscar o elegir. Involucrados comienza en Estudiante y conserva usuarios y otros adultos registrados para testigos. No aparece «Todas las personas». Filtrado por perfil parametrizado en el servidor, manteniendo el ámbito de reserva; la lista inicial de usuarios tiene paginación propia. Edición conserva personas guardadas incluso fuera de la primera página o sin aula actual.
+
+Oculta únicamente la opción interna duplicada «Otro hecho de la categoría», conservando su ID en SQL y representándola como «Otro hecho: describir con mis palabras» al editar. El botón Describir otro hecho se mantiene. No se modifican alumnos, códigos, matrículas, cuentas ni datos de SICE.
+
+Pruebas de regresión adaptadas: la paginación de más de 250 personas se verifica en alumnos matriculados de la base temporal, sin convertirlos en cuentas de usuario. Se comprueba filtrado de usuarios/otras personas, rechazo de perfil inválido y selección de estudiante reportante.
+
+Validación: 7/7 pruebas básicas y 78/78 integración/Chrome. Comparación de SICE sin cambios durante la suite; recursos temporales retirados. Servidor reiniciado, salud HTTP 200.
+
 ## Alumnos por nivel, grado y sección — 3 de diciembre de 2026
 
 El usuario autorizó específicamente cargar alumnos ficticios en la instalación principal de prueba ya promovida (SICE, database_id 7), que tenía siete personas/cuentas ficticias y cero estudiantes. Carga inicial transaccional: 99 alumnos varones, códigos `DEMO-*`, 33 aulas de 2026 (primaria 1–6 y secundaria 1–5, secciones A/B/C) y 99 matrículas desde el 2 de marzo. Se reutilizó el aula existente; no se modificaron cuentas, identidades anteriores ni SICE_Anterior_20261203. Sin DNI inventados, cuentas estudiantiles ni carga al arrancar. Auditoría explícita de carga técnica ficticia, sin simular decisiones institucionales. Esta autorización no permite mezclar datos ficticios con una instalación real.

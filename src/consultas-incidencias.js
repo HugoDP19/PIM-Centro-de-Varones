@@ -394,10 +394,19 @@ export async function personaVisible(db, usuario, id) {
   return fila;
 }
 
-export async function buscarPersonas(db, usuario, { buscar = '', pagina = 1, id, idAula } = {}) {
+export async function buscarPersonas(db, usuario, { buscar = '', pagina = 1, id, idAula, perfil } = {}) {
   const filtro = filtroPersonas(usuario);
   const condiciones = [filtro.sql];
   const valores = [...filtro.valores];
+  const tieneCuenta = 'EXISTS (SELECT 1 FROM usuarios u WHERE u.id_persona = p.id AND u.activo = 1)';
+  const esEstudiante = 'EXISTS (SELECT 1 FROM estudiantes e WHERE e.id_persona = p.id AND e.activo = 1)';
+  if (perfil === 'usuarios') {
+    condiciones.push(tieneCuenta);
+  } else if (perfil === 'estudiantes') {
+    condiciones.push(esEstudiante);
+  } else if (perfil === 'otras') {
+    condiciones.push(`NOT ${tieneCuenta} AND NOT ${esEstudiante}`);
+  }
   if (idAula) {
     condiciones.push(`EXISTS (
       SELECT 1 FROM estudiantes e
@@ -475,7 +484,9 @@ export async function catalogos(db, usuario) {
   const [aulas] = await db.execute(
     'SELECT id, anio_lectivo, nivel, grado, seccion FROM aulas WHERE activo = 1 ORDER BY anio_lectivo DESC, nivel, grado, seccion'
   );
-  return { tipos, aulas, ...(await buscarPersonas(db, usuario)) };
+  const usuarios = await buscarPersonas(db, usuario, { perfil: 'usuarios' });
+  return { tipos, aulas, usuarios: usuarios.personas,
+    paginacionUsuarios: usuarios.paginacion, ...(await buscarPersonas(db, usuario)) };
 }
 
 // Usa una clasificación general sin convertir el texto libre en un catálogo de tipos.

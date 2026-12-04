@@ -62,7 +62,7 @@ La base principal tiene las siete cuentas activas indicadas arriba. Los registro
 
 ## Completar una incidencia
 
-Un estudiante puede comunicar el hecho, pero el personal inicia sesión y registra el reporte. Tanto en reportante como en involucrados, elige **Nivel → Grado → Sección → Alumno**. Al seleccionar el alumno involucrado se vincula su matrícula del aula elegida cuando es única. «Todas las personas» conserva la búsqueda de personal, apoderados y otros participantes. Ser reportante no añade automáticamente a una persona como involucrada ni concede acceso al expediente.
+Un estudiante puede comunicar el hecho, pero el personal inicia sesión y registra el reporte. En reportante elige **Usuario del sistema** o **Estudiante**. Para estudiantes, continúa con **Nivel → Grado → Sección → Alumno**; no se mezclan con las cuentas en la lista inicial. Involucrados comienza en Estudiante y permite elegir usuarios u otras personas registradas como testigos. Al seleccionar el alumno involucrado se vincula su matrícula del aula elegida cuando es única. Ser reportante no añade automáticamente a una persona como involucrada ni concede acceso al expediente.
 
 Filtros y datos verificados: 7/7 pruebas básicas y 78/78 de integración/Chrome; los 33 filtros de la instalación ficticia devuelven 3 alumnos cada uno. La prueba de integración usa su propia base temporal; la carga solicitada se realizó después en la instalación ficticia identificada.
 
@@ -71,6 +71,8 @@ El selector de personas muestra el cargo o perfil junto al nombre. La relación 
 El formulario ofrece lugares generales, incluido «Patio del colegio», y conserva ubicaciones antiguas al editar. La relación del reportante solo se pregunta si tiene varios perfiles. La reserva se determina por categoría y la respuesta sobre atención reservada, sin pedir elegir permisos. La búsqueda filtra automáticamente y exige seleccionar un resultado; muestra cuántos estudiantes se han vinculado al hecho.
 
 Si el tipo no describe lo ocurrido, selecciona la categoría y pulsa **Describir otro hecho**. Redacta el título y la descripción libremente; se mantienen los campos de esa categoría, los mínimos de estudiantes y las restricciones de acceso. El texto no se convierte en un nuevo tipo del catálogo.
+
+La clasificación interna «Otro hecho de la categoría» no se repite en el selector: solo se muestra «Otro hecho: describir con mis palabras». Los borradores que ya la usaban siguen siendo editables. Los códigos `DEMO-*` identifican alumnos ficticios; sus nombres están en `personas` y se muestran en el formulario.
 
 La regla del colegio es opcional: puede ser una norma de convivencia y quedar vacía si se desconoce. Interna no significa pública; los casos restringidos requieren acceso autorizado de Director/Subdirector. La matrícula opcional identifica el aula del estudiante cuando ocurrió el hecho. Solo aparecen aulas existentes; «Otro lugar» permite escribir una ubicación sin crear una matrícula.
 

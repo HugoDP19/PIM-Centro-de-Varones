@@ -247,25 +247,20 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
     await esperar("document.querySelector('#incident-rows').children.length === 20");
     await evaluar("document.querySelector('#nav-new').click()");
     await esperar("document.querySelector('#form-view').hidden === false");
-    await evaluar("(() => { const nivel = document.querySelector('#reporter').parentElement.querySelector('[data-nivel]'); nivel.value='primaria'; nivel.dispatchEvent(new Event('change')); const grado=nivel.closest('[data-person-search]').querySelector('[data-grado]'); grado.value='5'; grado.dispatchEvent(new Event('change')); const aula=nivel.closest('[data-person-search]').querySelector('[data-aula]'); aula.selectedIndex=1; aula.dispatchEvent(new Event('change')); })()");
+    await evaluar("(() => { const perfil=document.querySelector('#reporter').parentElement.querySelector('[data-perfil]'); perfil.value='estudiantes'; perfil.dispatchEvent(new Event('change')); const nivel = document.querySelector('#reporter').parentElement.querySelector('[data-nivel]'); nivel.value='primaria'; nivel.dispatchEvent(new Event('change')); const grado=nivel.closest('[data-person-search]').querySelector('[data-grado]'); grado.value='5'; grado.dispatchEvent(new Event('change')); const aula=nivel.closest('[data-person-search]').querySelector('[data-aula]'); aula.selectedIndex=1; aula.dispatchEvent(new Event('change')); })()");
     await esperar("document.querySelector('#reporter').options.length > 1");
     assert.equal(await evaluar("[...document.querySelector('#reporter').options].slice(1).every(o => o.textContent.includes('Estudiante'))"), true);
-    await evaluar("(() => {const nivel=document.querySelector('#reporter').parentElement.querySelector('[data-nivel]'); nivel.value=''; nivel.dispatchEvent(new Event('change')); })()");
-    await esperar("[...document.querySelector('#reporter').options].some(o => o.textContent.includes('Director'))");
     assert.equal(await evaluar("document.querySelector('#confidentiality').parentElement.hidden"), true);
-    await evaluar(`(async () => {
-      const catalogo = await (await fetch('/api/incidencias/catalogos')).json();
-      const persona = catalogo.personas.find(p => p.es_estudiante && !p.es_personal && !p.es_apoderado);
-      const select = document.querySelector('#reporter');
-      select.value = persona.id;
-      select.dispatchEvent(new Event('change'));
-    })()`);
+    await evaluar("document.querySelector('#reporter').selectedIndex=1;document.querySelector('#reporter').dispatchEvent(new Event('change'))");
     assert.equal(await evaluar("document.querySelector('#reporter-condition-group').hidden && document.querySelector('#reporter-condition').value === 'estudiante'"), true);
     await evaluar("(() => { const buscador = document.querySelector('#reporter').parentElement.querySelector('input[type=search]'); buscador.value = 'ZZZ_SIN_PERSONA_123'; buscador.dispatchEvent(new Event('input')); })()");
     await esperar("document.querySelector('#reporter').options[0].textContent === 'No se encontró a esa persona'");
     assert.equal(await evaluar("document.querySelector('#reporter').value"), '');
     await evaluar("(() => { const buscador = document.querySelector('#reporter').parentElement.querySelector('input[type=search]'); buscador.value = ''; buscador.dispatchEvent(new Event('input')); })()");
     await esperar("document.querySelector('#reporter').options.length > 1");
+    await evaluar("(() => {const perfil=document.querySelector('#reporter').parentElement.querySelector('[data-perfil]');perfil.value='usuarios';perfil.dispatchEvent(new Event('change'));})()");
+    await esperar("[...document.querySelector('#reporter').options].some(o => o.textContent.includes('Director'))");
+    assert.equal(await evaluar("[...document.querySelector('#reporter').options].slice(1).every(o => !o.textContent.includes('Estudiante'))"), true);
     assert.equal(await evaluar("[...document.querySelector('#reporter').options].some(o => o.textContent.includes('Director'))"), true);
     await evaluar("document.querySelector('#category').value = 'disciplina'; document.querySelector('#category').dispatchEvent(new Event('change')); document.querySelector('#other-incident').click()");
     assert.equal(await evaluar("document.querySelector('#incident-type').value === 'otro' && document.activeElement.id === 'incident-title' && document.querySelector('#rule-help').textContent.includes('reglamento')"), true);
@@ -751,7 +746,7 @@ async function verificarRegresionesInterfaz({ base, credenciales, enviar, evalua
       await evaluar("document.querySelector('#reporter').parentElement.querySelector('[data-person-search] input').value='Salazar';document.querySelector('#reporter').parentElement.querySelector('[data-person-search] button').click()");
       await esperar("[...document.querySelector('#reporter').options].some(o=>o.value==="+JSON.stringify(String(escenarios.personaDirector))+")");
       await evaluar("document.querySelector('#incident-type').selectedIndex=1;document.querySelector('#incident-type').dispatchEvent(new Event('change'));document.querySelector('#incident-title').value='AUDITORIA_DOBLE_ENTER';document.querySelector('#description').value='Se verifica el ingreso durante el recreo.';document.querySelector('#reporter').value="+JSON.stringify(String(escenarios.personaDirector))+";document.querySelector('#reporter').dispatchEvent(new Event('change'));document.querySelector('#reporter-condition').value='personal';document.querySelector('#sensitive').value='false';");
-      await evaluar("document.querySelector('#add-person').click();const controles=document.querySelector('#involved-rows [data-person-search]');controles.querySelector('input').value='AUD-CAT-260';controles.querySelector('button').click()");
+      await evaluar("document.querySelector('#add-person').click();const controles=document.querySelector('#involved-rows [data-person-search]'); const perfil=controles.querySelector('[data-perfil]');perfil.value='estudiantes';perfil.dispatchEvent(new Event('change'));const nivel=controles.querySelector('[data-nivel]');nivel.value='primaria';nivel.dispatchEvent(new Event('change'));const grado=controles.querySelector('[data-grado]');grado.value='5';grado.dispatchEvent(new Event('change'));const aula=controles.querySelector('[data-aula]');aula.value="+JSON.stringify(String(escenarios.aulaCatalogo))+";aula.dispatchEvent(new Event('change'));controles.querySelector('input').value='AUD-CAT-260';controles.querySelector('button').click()");
       await esperar("[...document.querySelector('#involved-rows [data-persona]').options].some(o=>o.value==="+JSON.stringify(String(escenarios.personaPagina))+")");
       await evaluar("document.querySelector('#involved-rows [data-persona]').value="+JSON.stringify(String(escenarios.personaPagina))+";document.querySelector('#involved-rows [data-participacion]').value='testigo';");
       await evaluar("window.__fetchOriginal=window.fetch;let perderRespuesta=true;window.fetch=async(...args)=>{const r=await window.__fetchOriginal(...args);if(perderRespuesta&&args[0]==='/api/incidencias'&&args[1]?.method==='POST'){perderRespuesta=false;throw Error('Respuesta perdida en prueba');}return r;};");
@@ -763,10 +758,11 @@ async function verificarRegresionesInterfaz({ base, credenciales, enviar, evalua
       assert.equal(await evaluar("(async()=> (await (await fetch('/api/incidencias?buscar=AUDITORIA_DOBLE_ENTER')).json()).paginacion.total)()"),1);
       await evaluar("window.fetch=window.__fetchOriginal;[...document.querySelectorAll('#detail-view button')].find(b=>b.textContent==='Editar borrador').click()");
       await esperar("document.querySelector('#form-view').hidden===false && document.querySelector('#involved-rows [data-persona]')?.value==="+JSON.stringify(String(escenarios.personaPagina)));
-      const control = "document.querySelector('#reporter').parentElement.querySelector('[data-person-search]')";
+      const control = "document.querySelector('#involved-rows [data-person-search]')";
+      await esperar(control+".textContent.includes('Página 1')");
       await evaluar("[..."+control+".querySelectorAll('button')].find(b=>b.textContent==='Siguiente').click()");
       await esperar(control+".textContent.includes('Página 2')");
-      assert.equal(await evaluar("document.querySelector('#reporter').value"),String(escenarios.personaDirector));
+      assert.equal(await evaluar("document.querySelector('#involved-rows [data-persona]').value"),String(escenarios.personaPagina));
     });
     await auditarCaso('Chrome: escritorio y laptop sin errores de consola',async()=>{
       for(const ancho of [1280,1024,768]){
