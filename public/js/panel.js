@@ -77,26 +77,9 @@ let rectificacionId = null;
 let actualizandoSolicitudes = false;
 let registroEnviado = null;
 const lugares = [
-  'Aula',
-  'Patio de formación',
-  'Patio de primaria',
-  'Patio de secundaria',
-  'Pasillo',
-  'Pasillo de primaria',
-  'Servicios higiénicos',
-  'Biblioteca',
-  'Sala de cómputo',
-  'Losa deportiva',
-  'Escaleras',
-  'Ingreso',
-  'Ingreso de secundaria',
-  'Acceso al patio',
-  'Acceso de secundaria',
-  'Portería',
-  'Dirección',
-  'Atención a familias',
-  'Espacio de orientación',
-  'Espacio de atención reservada'
+  'Aula', 'Patio del colegio', 'Pasillo', 'Servicios higiénicos',
+  'Biblioteca', 'Sala de cómputo', 'Losa deportiva', 'Escaleras',
+  'Ingreso', 'Portería', 'Dirección'
 ];
 const puede = (permiso) => usuario.permisos.includes(permiso);
 const fecha = (valor) =>
@@ -226,7 +209,7 @@ function selectorPersonas(select) {
   const busqueda = elemento('input', undefined, 'form-control form-control-sm');
   busqueda.type = 'search';
   busqueda.maxLength = 100;
-  busqueda.placeholder = 'Buscar por nombre o código';
+  busqueda.placeholder = 'Escribe para buscar una persona registrada';
   busqueda.setAttribute('aria-label', 'Buscar personas por nombre o código');
   const pagina = elemento('span', undefined, 'small text-secondary');
   pagina.setAttribute('aria-live', 'polite');
@@ -257,6 +240,9 @@ function selectorPersonas(select) {
       seleccionado
     );
     termino = buscar;
+    select.options[0].textContent = resultado.personas.length
+      ? 'Selecciona un resultado de la búsqueda'
+      : 'No se encontró a esa persona';
     actualizar(resultado.paginacion);
   }
   function botonSelector(texto, tarea) {
@@ -276,12 +262,27 @@ function selectorPersonas(select) {
     return boton;
   }
   const buscar = botonSelector('Buscar', () => cargar(1, busqueda.value.trim()));
+  let esperaBusqueda;
+  busqueda.addEventListener('input', () => {
+    clearTimeout(esperaBusqueda);
+    revision++;
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    esperaBusqueda = setTimeout(() => {
+      cargar(1, busqueda.value.trim()).catch((error) => aviso(error.message, true));
+    }, 300);
+  });
   const anterior = botonSelector('Anterior', () => cargar(actual - 1));
   const siguiente = botonSelector('Siguiente', () => cargar(actual + 1));
   function actualizar(datos) {
     paginacion = datos;
     actual = datos.pagina;
-    pagina.textContent = `Página ${actual} de ${datos.paginas} · ${datos.total} personas`;
+    pagina.textContent = datos.total
+      ? `Página ${actual} de ${datos.paginas} · ${datos.total} personas`
+      : 'No hay coincidencias. Revisa el nombre o registra primero su ficha ' +
+        'en Estudiantes y apoderados, si tienes acceso.';
+    anterior.hidden = datos.paginas <= 1;
+    siguiente.hidden = datos.paginas <= 1;
     anterior.disabled = actual <= 1;
     siguiente.disabled = actual >= datos.paginas;
   }
@@ -294,7 +295,7 @@ function selectorPersonas(select) {
   const botones = elemento('div', undefined, 'd-flex gap-2 flex-wrap my-2');
   botones.append(buscar, anterior, siguiente);
   controles.append(busqueda, botones, pagina);
-  grupo.append(controles);
+  grupo.prepend(controles);
   actualizar(catalogo.paginacion);
 }
 
@@ -438,6 +439,7 @@ function tipos(id) {
 }
 
 function minimo() {
+  actualizarParticipantes();
   const tipo = catalogo.tipos.find((t) => String(t.id) === porId('incident-type').value);
   if (porId('incident-type').value === 'otro') {
     const minimos = catalogo.tipos
@@ -451,6 +453,21 @@ function minimo() {
   porId('minimum').textContent = tipo
     ? `Al confirmar: mínimo ${tipo.minimo_estudiantes} estudiante(s).`
     : '';
+}
+
+function actualizarParticipantes() {
+  const tipo = catalogo.tipos.find((t) => String(t.id) === porId('incident-type').value);
+  const otros = catalogo.tipos.filter((t) => t.categoria === porId('category').value);
+  const minimo = porId('incident-type').value === 'otro'
+    ? Math.max(porId('category').value === 'seguridad' ? 0 : 1,
+      ...otros.map((t) => Number(t.minimo_estudiantes)))
+    : Number(tipo?.minimo_estudiantes || 0);
+  const estudiantes = new Set([...porId('involved-rows').querySelectorAll('[data-persona]')]
+    .map((select) => select.value)
+    .filter((id) => catalogo.personas.some((p) => String(p.id) === id && p.es_estudiante)));
+  porId('involved-help').textContent = minimo
+    ? `Estudiantes seleccionados: ${estudiantes.size}. Para confirmar necesitas al menos ${minimo}. Puedes guardar un borrador mientras completas los datos.`
+    : 'Agrega a las personas que participaron, si las hubo.';
 }
 
 function nombrePersona(persona) {
@@ -480,6 +497,7 @@ function condicion(valor = '') {
     apoderado: 'Madre, padre o apoderado',
     externo: 'Persona externa'
   };
+  porId('reporter-condition-group').hidden = lista.length <= 1;
   opciones(
     porId('reporter-condition'), lista, (v) => v, (v) => etiquetas[v],
     valor || (lista.length === 1 ? lista[0] : '')
@@ -488,7 +506,7 @@ function condicion(valor = '') {
 
 function involucrado(valores = {}) {
   // Relaciona a cada participante con su identidad y, si es estudiante, su matrícula.
-  const fila = elemento('div', undefined, 'row g-2 involved-row align-items-end');
+  const fila = elemento('div', undefined, 'row g-2 involved-row align-items-start');
   function selector(etiqueta, clase) {
     const grupo = elemento('div', undefined, clase);
     const label = elemento('label', etiqueta, 'form-label');
@@ -498,9 +516,9 @@ function involucrado(valores = {}) {
     fila.append(grupo);
     return select;
   }
-  const persona = selector('Persona', 'col-md-4');
-  const participacion = selector('Participación', 'col-md-3');
-  const matricula = selector('Aula del estudiante en la fecha del hecho (opcional)', 'col-md-4');
+  const persona = selector('Selecciona a la persona', 'col-md-5');
+  const participacion = selector('¿Cómo participó?', 'col-md-3');
+  const matricula = selector('Aula en la fecha del hecho (opcional)', 'col-md-3');
   persona.dataset.persona = '';
   participacion.dataset.participacion = '';
   matricula.dataset.matricula = '';
@@ -541,9 +559,11 @@ function involucrado(valores = {}) {
   persona.required = true;
   participacion.required = true;
   const quitar = elemento('div', undefined, 'col-md-1');
-  quitar.append(accion('Quitar', () => fila.remove()));
+  quitar.append(accion('Quitar', () => { fila.remove(); actualizarParticipantes(); }));
   fila.append(quitar);
   porId('involved-rows').append(fila);
+  persona.addEventListener('change', actualizarParticipantes);
+  actualizarParticipantes();
 }
 
 async function formulario(datos) {

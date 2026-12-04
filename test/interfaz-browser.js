@@ -247,6 +247,20 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
     await esperar("document.querySelector('#incident-rows').children.length === 20");
     await evaluar("document.querySelector('#nav-new').click()");
     await esperar("document.querySelector('#form-view').hidden === false");
+    assert.equal(await evaluar("document.querySelector('#confidentiality').parentElement.hidden"), true);
+    await evaluar(`(async () => {
+      const catalogo = await (await fetch('/api/incidencias/catalogos')).json();
+      const persona = catalogo.personas.find(p => p.es_estudiante && !p.es_personal && !p.es_apoderado);
+      const select = document.querySelector('#reporter');
+      select.value = persona.id;
+      select.dispatchEvent(new Event('change'));
+    })()`);
+    assert.equal(await evaluar("document.querySelector('#reporter-condition-group').hidden && document.querySelector('#reporter-condition').value === 'estudiante'"), true);
+    await evaluar("(() => { const buscador = document.querySelector('#reporter').parentElement.querySelector('input[type=search]'); buscador.value = 'ZZZ_SIN_PERSONA_123'; buscador.dispatchEvent(new Event('input')); })()");
+    await esperar("document.querySelector('#reporter').options[0].textContent === 'No se encontró a esa persona'");
+    assert.equal(await evaluar("document.querySelector('#reporter').value"), '');
+    await evaluar("(() => { const buscador = document.querySelector('#reporter').parentElement.querySelector('input[type=search]'); buscador.value = ''; buscador.dispatchEvent(new Event('input')); })()");
+    await esperar("document.querySelector('#reporter').options.length > 1");
     assert.equal(await evaluar("[...document.querySelector('#reporter').options].some(o => o.textContent.includes('Director'))"), true);
     await evaluar("document.querySelector('#category').value = 'disciplina'; document.querySelector('#category').dispatchEvent(new Event('change')); document.querySelector('#other-incident').click()");
     assert.equal(await evaluar("document.querySelector('#incident-type').value === 'otro' && document.activeElement.id === 'incident-title' && document.querySelector('#rule-help').textContent.includes('reglamento')"), true);
@@ -259,7 +273,7 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
       document.querySelector('#incident-type').value = catalogo.tipos.find(t => t.categoria === 'seguridad' && Number(t.minimo_estudiantes) === 0).id;
       document.querySelector('#incident-title').value = 'Agua acumulada advertida antes del paso del grupo';
       document.querySelector('#description').value = 'Durante la revisión del pasillo antes del recreo se observó agua acumulada junto al lavadero. Se mantuvo al grupo alejado del sector y se solicitó apoyo para secarlo. No hubo caídas ni estudiantes afectados. Se registran las medidas preventivas y queda pendiente revisar si la acumulación se repite.';
-      document.querySelector('#place').value = 'Pasillo de primaria';
+      document.querySelector('#place').value = 'Pasillo';
       document.querySelector('#sensitive').value = 'false';
       document.querySelector('#field-riesgo_identificado').value = 'Superficie mojada en una ruta de circulación.';
       document.querySelector('#field-riesgo_persistente').value = 'false';
@@ -288,7 +302,7 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
     }
     await editarLugar('Aula');
     await editarLugar('otro', 'Zona de reunión temporal junto a portería');
-    await editarLugar('Patio de primaria');
+    await editarLugar('Patio del colegio');
     await evaluar("[...document.querySelectorAll('#detail-content button')].find(b => b.textContent === 'Confirmar incidencia').click()");
     await esperar("document.querySelector('#detail-content > .eyebrow').textContent.includes('confirmada')");
     assert.equal(await evaluar("[...document.querySelectorAll('#detail-content button')].some(b => b.textContent === 'Editar borrador')"), false);

@@ -46,6 +46,8 @@ La base local conserva seis cuentas activas, tres estudiantes y seis borradores 
 
 El selector de personas muestra el cargo o perfil junto al nombre. La relación con el colegio indica si reporta como personal, estudiante, apoderado o persona externa. «Agregar estudiante o testigo» vincula una persona existente al hecho; no registra una ficha nueva.
 
+El formulario ofrece lugares generales, incluido «Patio del colegio», y conserva ubicaciones antiguas al editar. La relación del reportante solo se pregunta si tiene varios perfiles. La reserva se determina por categoría y la respuesta sobre atención reservada, sin pedir elegir permisos. La búsqueda filtra automáticamente y exige seleccionar un resultado; muestra cuántos estudiantes se han vinculado al hecho.
+
 Si el tipo no describe lo ocurrido, selecciona la categoría y pulsa **Describir otro hecho**. Redacta el título y la descripción libremente; se mantienen los campos de esa categoría, los mínimos de estudiantes y las restricciones de acceso. El texto no se convierte en un nuevo tipo del catálogo.
 
 La regla del colegio es opcional: puede ser una norma de convivencia y quedar vacía si se desconoce. Interna no significa pública; los casos restringidos requieren acceso autorizado de Director/Subdirector. La matrícula opcional identifica el aula del estudiante cuando ocurrió el hecho. Solo aparecen aulas existentes; «Otro lugar» permite escribir una ubicación sin crear una matrícula.

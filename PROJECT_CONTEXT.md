@@ -2,6 +2,10 @@
 
 ## Mejora del registro — 3 de diciembre de 2026
 
+Ajuste posterior solicitado: lugares generales con «Patio del colegio» y conservación de lugares históricos; selector de confidencialidad oculto, manteniendo reserva de categoría/contenido y la ya guardada. Relación del reportante visible solo para múltiples perfiles. Búsqueda automática antes del selector, limpieza de la selección al cambiar la búsqueda, mensaje sin coincidencias y contador de estudiantes participantes. No crea personas al escribir nombres ni considera al reportante participante automáticamente.
+
+Revalidación del ajuste: 7/7 pruebas básicas y 77/77 de integración/Chrome, incluida búsqueda sin coincidencias, limpieza de selección y perfil único oculto. SICE sin cambios durante la suite; base temporal retirada. Servidor actualizado para prueba local.
+
 Alcance actual autorizado: aclarar el formulario, mostrar cargo/perfil junto a la persona, describir otros hechos dentro de una categoría, simplificar la consulta de guardados anteriores, destacar el colegio y suavizar el guinda del PDF. Sustituye el alcance de comentarios de noviembre; no autoriza publicar ni cargar datos ficticios en SICE.
 
 - «Describir otro hecho» usa título y descripción libres. El servidor valida la categoría y conserva mínimos y reserva. Al guardar por primera vez crea una clasificación general por categoría en la tabla existente, dentro de la misma transacción; no crea un tipo por cada texto ni carga catálogos al iniciar. Conserva como mínimo el mayor requisito de los tipos activos de esa categoría, y al menos un estudiante salvo Seguridad.

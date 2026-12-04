@@ -359,7 +359,11 @@ async function validarConfirmacion(db, datos) {
     datos.involucrados.filter((p) => p.es_estudiante).length <
     Number(datos.version.minimo_estudiantes)
   ) {
-    rechazar(400, `Este tipo exige al menos ${datos.version.minimo_estudiantes} estudiante(s).`);
+    rechazar(
+      400,
+      `Agrega al menos ${datos.version.minimo_estudiantes} estudiante(s) en Personas involucradas ` +
+        'antes de confirmar. Seleccionar al reportante no lo añade como participante.'
+    );
   }
 }
 
