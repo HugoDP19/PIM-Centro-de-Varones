@@ -2,6 +2,8 @@
 
 Registro, seguimiento e informes de incidencias escolares de la **I.E.P. N.° 20874 Centro de Varones, San Vicente de Cañete**.
 
+Portada ajustada: ubicación una sola vez, escudo y número institucional agrupados, cabecera y pie simplificados. Mantiene el diseño blanco y guinda. Verificada en Chrome a 375, 768, 1024 y 1280 píxeles, sin desbordamiento horizontal.
+
 Node.js 24 o superior, Express, **SQL Server 2022** y mssql. Interfaz HTML/CSS, Bootstrap 5 y JavaScript vanilla; informes con PDFKit.
 
 ## Ejecución local

@@ -1,5 +1,11 @@
 # Contexto de SICE-Local
 
+## Ajuste visual de portada — 3 de diciembre de 2026
+
+Ubicación visible una sola vez en la identidad del colegio; pie con un único mensaje, cabecera «Portal del personal», escudo y número institucional agrupados y tarjeta con acento guinda discreto. CSS limitado a la portada; logo, colores, acceso y panel conservados. Sin cambios de servidor, SQL ni cuentas.
+
+Validación: `npm test` 7/7 y Chrome sin sesión a 375/768/1024/1280 px, sin desbordamiento y con ubicación única. Vista de escritorio inspeccionada; perfil y captura temporales fuera del proyecto retirados. No se repitió la integración SQL porque no cambió ningún flujo ni consulta.
+
 ## Instalación principal promovida — 3 de diciembre de 2026
 
 El usuario pidió convertir las siete cuentas solicitadas en principales. Se promovió la base aislada (database_id 7) al nombre **SICE**; la antigua SICE (database_id 5) se conserva como **SICE_Anterior_20261203**. Comparación de todas las filas de las 22 tablas de ambas bases antes/después: idénticas. No se reemplazaron identidades históricas, ejecutaron esquemas sobre tablas instaladas ni eliminaron bases.

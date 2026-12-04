@@ -105,3 +105,18 @@ h2 { font-size: 1.85rem; font-weight: 700; letter-spacing: -.04em; margin-bottom
 .school-number { font-size: 1.35rem; font-weight: 700; color: var(--school-red); }
 #school-title { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
 .identity .institution { font-size: 1.1rem; color: var(--ink); }
+.access-page .site-header { background: #ffffff80; }
+.access-page .header-note { padding: .35rem .7rem; border: 1px solid #e3ded7; border-radius: 2rem; }
+.school-signature { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.75rem; }
+.school-signature .school-logo { width: 88px; margin: 0; }
+.school-signature .school-number { margin: 0; font-size: 1.2rem; letter-spacing: .015em; }
+.access-page .identity .institution { margin-bottom: 1.5rem; }
+.access-page .identity-description { margin-bottom: 0; }
+.access-page .access-card { border-top: 3px solid var(--school-red); box-shadow: 0 12px 36px #30251a0a; }
+.access-page .site-footer { justify-content: center; letter-spacing: .025em; }
+@media (max-width: 991.98px) {
+  .school-signature { justify-content: center; gap: 1rem; margin-bottom: 1.25rem; }
+  .school-signature .school-logo { width: 65px; }
+  .school-signature .school-number { font-size: 1.05rem; }
+  .access-page .identity .institution { margin-bottom: .75rem; }
+}
