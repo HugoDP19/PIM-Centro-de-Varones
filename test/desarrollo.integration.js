@@ -5,17 +5,18 @@ import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
-import { administrar } from '../database/administrar.js';
+import { administrar } from '../scripts/administrar.js';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { createDatabasePool } from '../src/database.js';
 import { createApp } from '../src/app.js';
-import { verificarEsquema, leerSentencias } from '../database/preparar.js';
+import { verificarEsquema, leerSentencias } from '../scripts/preparar.js';
 import { personalEscolar, cargarColeccion } from './datos.js';
 import { generarContrasena, resumir } from '../src/seguridad.js';
 import { detalleIncidencia, buscarIncidencia, auditar } from '../src/consultas-incidencias.js';
 import { generarInforme } from '../src/informes.js';
 import { cargarPermisos } from '../src/consultas-auth.js';
 import { verificarGestionCuentas } from './cuentas.integration.js';
+import { verificarInstalacion } from './instalacion.integration.js';
 import {
   verificarCambios,
   verificarRegresiones,
@@ -1415,5 +1416,6 @@ test(
       assert.equal(detalle.version.condicion_reportante, 'estudiante');
       assert.equal(String(detalle.version.id_reportante), String(reportante.id));
     });
+    await verificarInstalacion(t);
   }
 );

@@ -39,7 +39,7 @@ Esquema técnico con SQL Server 2022: **22 tablas, 225 columnas, 76 claves forá
 
 ## Instalación y límites
 
-`crear-base.sql` crea SICE solo si no existe; `schema.sql` instala las 22 tablas sobre una base vacía. `preparar.js` verifica columnas, claves, índices y restricciones existentes, sin crear tablas ni cargar datos. `administrar.js` ejecuta sqlcmd con autenticación de Windows para las pruebas aisladas; no forma parte del servidor. Las instrucciones y privilegios están en [README.md](../README.md).
+`database/schema.sql` crea SICE si no existe e instala estructura y datos ficticios de exposición únicamente en una base sin tablas. Se detiene ante una instalación existente. `scripts/inicializar-salon.js` genera claves privadas y la cuenta SQL limitada una sola vez. `scripts/preparar.js` verifica la estructura sin cargar los datos del salón; las pruebas extraen solo el bloque DDL. `scripts/administrar.js` ejecuta sqlcmd con autenticación de Windows para instalación y pruebas. Las instrucciones están en [README.md](../README.md).
 
 La ampliación de expedientes y creación de estudiantes reutiliza las 22 tablas sin modificar el esquema. Ediciones de borrador y propuestas añaden versiones/participantes, cierre y reapertura añaden actuaciones e historial y las decisiones se guardan en solicitudes_cambio. Las sesiones y cuentas se revalidan dentro de las transacciones.
 

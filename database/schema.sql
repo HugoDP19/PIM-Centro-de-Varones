@@ -1,3 +1,22 @@
+-- Instalación NUEVA para exposición en el salón. Todos los datos son ficticios.
+-- SQL Server 2022, SSMS: ejecutar el archivo completo. Nunca sobre una instalación en uso.
+-- Las cuentas quedan inactivas hasta ejecutar npm run db:initialize -- --salon.
+USE [master];
+GO
+IF DB_ID(N'SICE') IS NULL
+    EXEC(N'CREATE DATABASE [SICE] COLLATE Latin1_General_100_CI_AI_SC');
+GO
+USE [SICE];
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+IF CAST(SERVERPROPERTY('ProductMajorVersion') AS INT) < 16
+    THROW 51000, N'Se requiere SQL Server 2022 o superior.', 1;
+IF EXISTS (SELECT 1 FROM sys.tables WHERE is_ms_shipped = 0)
+    THROW 51000, N'Instalación detenida: la base ya contiene tablas. No se modificó.', 1;
+BEGIN TRY
+BEGIN TRANSACTION;
+
+-- INICIO_ESTRUCTURA
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_PADDING ON;
@@ -882,3 +901,312 @@ CREATE INDEX ix_fk_autcuenta_rol_solicitante ON autorizaciones_cuentas (id_rol_s
 CREATE INDEX ix_fk_autcuenta_decisor_d ON autorizaciones_cuentas (id_decisor_director);
 
 CREATE INDEX ix_fk_autcuenta_decisor_sd ON autorizaciones_cuentas (id_decisor_subdirector);
+
+-- FIN_ESTRUCTURA
+
+-- Catálogos y permisos iniciales, con los límites aplicados también por el servidor.
+INSERT INTO roles (codigo, nombre) VALUES
+    (N'director', N'Director'),
+    (N'subdirector', N'Subdirector'),
+    (N'coordinador_tutoria', N'Coordinador de Tutoría'),
+    (N'docente', N'Docente'),
+    (N'auxiliar', N'Auxiliar'),
+    (N'administrador', N'Administrador');
+INSERT INTO permisos (codigo, descripcion) VALUES
+    (N'sesion.consultar', N'Acción institucional: sesion.consultar'),
+    (N'cuentas.consultar', N'Acción institucional: cuentas.consultar'),
+    (N'cuentas.administrar', N'Acción institucional: cuentas.administrar'),
+    (N'cuentas.autorizar', N'Acción institucional: cuentas.autorizar'),
+    (N'cuentas.solicitar', N'Acción institucional: cuentas.solicitar'),
+    (N'cuentas.ejecutar', N'Acción institucional: cuentas.ejecutar'),
+    (N'incidencias.registrar', N'Acción institucional: incidencias.registrar'),
+    (N'incidencias.consultar', N'Acción institucional: incidencias.consultar'),
+    (N'incidencias.seguimiento', N'Acción institucional: incidencias.seguimiento'),
+    (N'incidencias.solicitar', N'Acción institucional: incidencias.solicitar'),
+    (N'incidencias.resolver', N'Acción institucional: incidencias.resolver'),
+    (N'incidencias.cerrar', N'Acción institucional: incidencias.cerrar'),
+    (N'estudiantes.crear', N'Acción institucional: estudiantes.crear'),
+    (N'incidencias.exportar', N'Acción institucional: incidencias.exportar'),
+    (N'incidencias.restringidas', N'Acción institucional: incidencias.restringidas');
+INSERT INTO roles_permisos (id_rol, id_permiso)
+SELECT r.id, p.id FROM (VALUES
+    (N'director', N'sesion.consultar'),
+    (N'subdirector', N'sesion.consultar'),
+    (N'coordinador_tutoria', N'sesion.consultar'),
+    (N'docente', N'sesion.consultar'),
+    (N'auxiliar', N'sesion.consultar'),
+    (N'administrador', N'sesion.consultar'),
+    (N'director', N'cuentas.consultar'),
+    (N'subdirector', N'cuentas.consultar'),
+    (N'administrador', N'cuentas.consultar'),
+    (N'administrador', N'cuentas.administrar'),
+    (N'director', N'cuentas.autorizar'),
+    (N'subdirector', N'cuentas.autorizar'),
+    (N'director', N'cuentas.solicitar'),
+    (N'subdirector', N'cuentas.solicitar'),
+    (N'administrador', N'cuentas.solicitar'),
+    (N'director', N'cuentas.ejecutar'),
+    (N'subdirector', N'cuentas.ejecutar'),
+    (N'administrador', N'cuentas.ejecutar'),
+    (N'director', N'incidencias.registrar'),
+    (N'subdirector', N'incidencias.registrar'),
+    (N'coordinador_tutoria', N'incidencias.registrar'),
+    (N'docente', N'incidencias.registrar'),
+    (N'auxiliar', N'incidencias.registrar'),
+    (N'director', N'incidencias.consultar'),
+    (N'subdirector', N'incidencias.consultar'),
+    (N'coordinador_tutoria', N'incidencias.consultar'),
+    (N'docente', N'incidencias.consultar'),
+    (N'auxiliar', N'incidencias.consultar'),
+    (N'director', N'incidencias.seguimiento'),
+    (N'subdirector', N'incidencias.seguimiento'),
+    (N'coordinador_tutoria', N'incidencias.seguimiento'),
+    (N'docente', N'incidencias.seguimiento'),
+    (N'auxiliar', N'incidencias.seguimiento'),
+    (N'director', N'incidencias.solicitar'),
+    (N'subdirector', N'incidencias.solicitar'),
+    (N'coordinador_tutoria', N'incidencias.solicitar'),
+    (N'docente', N'incidencias.solicitar'),
+    (N'auxiliar', N'incidencias.solicitar'),
+    (N'director', N'incidencias.resolver'),
+    (N'subdirector', N'incidencias.resolver'),
+    (N'director', N'incidencias.cerrar'),
+    (N'subdirector', N'incidencias.cerrar'),
+    (N'coordinador_tutoria', N'incidencias.cerrar'),
+    (N'director', N'estudiantes.crear'),
+    (N'subdirector', N'estudiantes.crear'),
+    (N'coordinador_tutoria', N'estudiantes.crear'),
+    (N'director', N'incidencias.exportar'),
+    (N'subdirector', N'incidencias.exportar'),
+    (N'coordinador_tutoria', N'incidencias.exportar'),
+    (N'docente', N'incidencias.exportar'),
+    (N'auxiliar', N'incidencias.exportar'),
+    (N'director', N'incidencias.restringidas'),
+    (N'subdirector', N'incidencias.restringidas')
+) AS autorizados(rol, permiso)
+JOIN roles r ON r.codigo = autorizados.rol
+JOIN permisos p ON p.codigo = autorizados.permiso;
+
+INSERT INTO tipos_incidencia (categoria, nombre, minimo_estudiantes, activo)
+SELECT categoria, nombre, minimo, 1 FROM (VALUES
+    (N'convivencia', N'Desacuerdo durante una actividad grupal', 1),
+    (N'disciplina', N'Interrupción durante la lectura', 1),
+    (N'salud', N'Malestar durante la jornada', 1),
+    (N'seguridad', N'Riesgo en un espacio del colegio', 0),
+    (N'bienes', N'Daño o pérdida de material escolar', 1),
+    (N'proteccion_estudiantil', N'Solicitud de apoyo reservado', 1)
+) AS tipos(categoria, nombre, minimo);
+
+-- Personal ficticio de la exposición. No se almacenan claves predeterminadas.
+DECLARE @personal TABLE (usuario NVARCHAR(60), nombres NVARCHAR(100), apellidos NVARCHAR(150), rol NVARCHAR(30));
+INSERT INTO @personal VALUES
+    (N'rsalazar', N'Ricardo Alberto', N'Salazar Mendoza', N'director'),
+    (N'mhuaman', N'María Elena', N'Huamán Rojas', N'subdirector'),
+    (N'jparedes', N'José Luis', N'Paredes Díaz', N'coordinador_tutoria'),
+    (N'lramos', N'Lucía Patricia', N'Ramos Vega', N'docente'),
+    (N'ctorres', N'Carlos Enrique', N'Torres Castillo', N'auxiliar'),
+    (N'hugodp19', N'Hugo', N'Vargas', N'administrador'),
+    (N'rvega', N'Roberto Andrés', N'Vega López', N'docente');
+INSERT INTO personas (codigo_interno, nombres, apellidos, es_personal, activo)
+SELECT N'DEMO-PER-' + usuario, nombres, apellidos, 1, 1 FROM @personal;
+INSERT INTO usuarios (id_persona, id_rol, nombre_usuario, contrasena_hash, activo, creado_en)
+SELECT p.id, r.id, inicial.usuario, N'PENDIENTE_INICIALIZACION_SALON', 0, SYSUTCDATETIME()
+FROM @personal inicial
+JOIN personas p ON p.codigo_interno = N'DEMO-PER-' + inicial.usuario
+JOIN roles r ON r.codigo = inicial.rol;
+
+-- Primaria 1–6 y secundaria 1–5, secciones A/B/C, tres alumnos por aula.
+DECLARE @anio INT = 2026;
+INSERT INTO aulas (anio_lectivo, nivel, grado, seccion, activo)
+SELECT @anio, n.nivel, g.grado, s.seccion, 1
+FROM (VALUES (N'primaria', 6), (N'secundaria', 5)) n(nivel, maximo)
+CROSS JOIN (VALUES (1), (2), (3), (4), (5), (6)) g(grado)
+CROSS JOIN (VALUES (N'A'), (N'B'), (N'C')) s(seccion)
+WHERE g.grado <= n.maximo;
+DECLARE @alumnos TABLE (codigo NVARCHAR(30), nombres NVARCHAR(100), apellidos NVARCHAR(150), nivel NVARCHAR(20), grado TINYINT, seccion NVARCHAR(20));
+INSERT INTO @alumnos VALUES
+    (N'DEMO-P1A-1', N'Diego Alonso', N'Quispe Flores', N'primaria', 1, N'A'),
+    (N'DEMO-P1A-2', N'Mateo Andrés', N'Quispe Flores', N'primaria', 1, N'A'),
+    (N'DEMO-P1A-3', N'Lucas Martín', N'Quispe Flores', N'primaria', 1, N'A'),
+    (N'DEMO-P1B-1', N'Adrián Sebastián', N'Quispe Flores', N'primaria', 1, N'B'),
+    (N'DEMO-P1B-2', N'Nicolás Gabriel', N'Quispe Flores', N'primaria', 1, N'B'),
+    (N'DEMO-P1B-3', N'Joaquín Eduardo', N'Quispe Flores', N'primaria', 1, N'B'),
+    (N'DEMO-P1C-1', N'Samuel Ignacio', N'Quispe Flores', N'primaria', 1, N'C'),
+    (N'DEMO-P1C-2', N'Leonardo Rafael', N'Quispe Flores', N'primaria', 1, N'C'),
+    (N'DEMO-P1C-3', N'Thiago Daniel', N'Quispe Flores', N'primaria', 1, N'C'),
+    (N'DEMO-P2A-1', N'Pablo', N'Quispe Flores', N'primaria', 2, N'A'),
+    (N'DEMO-P2A-2', N'Denilson', N'Quispe Flores', N'primaria', 2, N'A'),
+    (N'DEMO-P2A-3', N'Diego Alonso', N'Torres Salazar', N'primaria', 2, N'A'),
+    (N'DEMO-P2B-1', N'Mateo Andrés', N'Torres Salazar', N'primaria', 2, N'B'),
+    (N'DEMO-P2B-2', N'Lucas Martín', N'Torres Salazar', N'primaria', 2, N'B'),
+    (N'DEMO-P2B-3', N'Adrián Sebastián', N'Torres Salazar', N'primaria', 2, N'B'),
+    (N'DEMO-P2C-1', N'Nicolás Gabriel', N'Torres Salazar', N'primaria', 2, N'C'),
+    (N'DEMO-P2C-2', N'Joaquín Eduardo', N'Torres Salazar', N'primaria', 2, N'C'),
+    (N'DEMO-P2C-3', N'Samuel Ignacio', N'Torres Salazar', N'primaria', 2, N'C'),
+    (N'DEMO-P3A-1', N'Leonardo Rafael', N'Torres Salazar', N'primaria', 3, N'A'),
+    (N'DEMO-P3A-2', N'Thiago Daniel', N'Torres Salazar', N'primaria', 3, N'A'),
+    (N'DEMO-P3A-3', N'Pablo', N'Torres Salazar', N'primaria', 3, N'A'),
+    (N'DEMO-P3B-1', N'Denilson', N'Torres Salazar', N'primaria', 3, N'B'),
+    (N'DEMO-P3B-2', N'Diego Alonso', N'Vargas Mendoza', N'primaria', 3, N'B'),
+    (N'DEMO-P3B-3', N'Mateo Andrés', N'Vargas Mendoza', N'primaria', 3, N'B'),
+    (N'DEMO-P3C-1', N'Lucas Martín', N'Vargas Mendoza', N'primaria', 3, N'C'),
+    (N'DEMO-P3C-2', N'Adrián Sebastián', N'Vargas Mendoza', N'primaria', 3, N'C'),
+    (N'DEMO-P3C-3', N'Nicolás Gabriel', N'Vargas Mendoza', N'primaria', 3, N'C'),
+    (N'DEMO-P4A-1', N'Joaquín Eduardo', N'Vargas Mendoza', N'primaria', 4, N'A'),
+    (N'DEMO-P4A-2', N'Samuel Ignacio', N'Vargas Mendoza', N'primaria', 4, N'A'),
+    (N'DEMO-P4A-3', N'Leonardo Rafael', N'Vargas Mendoza', N'primaria', 4, N'A'),
+    (N'DEMO-P4B-1', N'Thiago Daniel', N'Vargas Mendoza', N'primaria', 4, N'B'),
+    (N'DEMO-P4B-2', N'Pablo', N'Vargas Mendoza', N'primaria', 4, N'B'),
+    (N'DEMO-P4B-3', N'Denilson', N'Vargas Mendoza', N'primaria', 4, N'B'),
+    (N'DEMO-P4C-1', N'Diego Alonso', N'Cárdenas Vega', N'primaria', 4, N'C'),
+    (N'DEMO-P4C-2', N'Mateo Andrés', N'Cárdenas Vega', N'primaria', 4, N'C'),
+    (N'DEMO-P4C-3', N'Lucas Martín', N'Cárdenas Vega', N'primaria', 4, N'C'),
+    (N'DEMO-P5A-1', N'Adrián Sebastián', N'Cárdenas Vega', N'primaria', 5, N'A'),
+    (N'DEMO-P5A-2', N'Nicolás Gabriel', N'Cárdenas Vega', N'primaria', 5, N'A'),
+    (N'DEMO-P5A-3', N'Joaquín Eduardo', N'Cárdenas Vega', N'primaria', 5, N'A'),
+    (N'DEMO-P5B-1', N'Samuel Ignacio', N'Cárdenas Vega', N'primaria', 5, N'B'),
+    (N'DEMO-P5B-2', N'Leonardo Rafael', N'Cárdenas Vega', N'primaria', 5, N'B'),
+    (N'DEMO-P5B-3', N'Thiago Daniel', N'Cárdenas Vega', N'primaria', 5, N'B'),
+    (N'DEMO-P5C-1', N'Pablo', N'Cárdenas Vega', N'primaria', 5, N'C'),
+    (N'DEMO-P5C-2', N'Denilson', N'Cárdenas Vega', N'primaria', 5, N'C'),
+    (N'DEMO-P5C-3', N'Diego Alonso', N'Chávez Huamán', N'primaria', 5, N'C'),
+    (N'DEMO-P6A-1', N'Mateo Andrés', N'Chávez Huamán', N'primaria', 6, N'A'),
+    (N'DEMO-P6A-2', N'Lucas Martín', N'Chávez Huamán', N'primaria', 6, N'A'),
+    (N'DEMO-P6A-3', N'Adrián Sebastián', N'Chávez Huamán', N'primaria', 6, N'A'),
+    (N'DEMO-P6B-1', N'Nicolás Gabriel', N'Chávez Huamán', N'primaria', 6, N'B'),
+    (N'DEMO-P6B-2', N'Joaquín Eduardo', N'Chávez Huamán', N'primaria', 6, N'B'),
+    (N'DEMO-P6B-3', N'Samuel Ignacio', N'Chávez Huamán', N'primaria', 6, N'B'),
+    (N'DEMO-P6C-1', N'Leonardo Rafael', N'Chávez Huamán', N'primaria', 6, N'C'),
+    (N'DEMO-P6C-2', N'Thiago Daniel', N'Chávez Huamán', N'primaria', 6, N'C'),
+    (N'DEMO-P6C-3', N'Pablo', N'Chávez Huamán', N'primaria', 6, N'C'),
+    (N'DEMO-S1A-1', N'Denilson', N'Chávez Huamán', N'secundaria', 1, N'A'),
+    (N'DEMO-S1A-2', N'Diego Alonso', N'Mendoza Paredes', N'secundaria', 1, N'A'),
+    (N'DEMO-S1A-3', N'Mateo Andrés', N'Mendoza Paredes', N'secundaria', 1, N'A'),
+    (N'DEMO-S1B-1', N'Lucas Martín', N'Mendoza Paredes', N'secundaria', 1, N'B'),
+    (N'DEMO-S1B-2', N'Adrián Sebastián', N'Mendoza Paredes', N'secundaria', 1, N'B'),
+    (N'DEMO-S1B-3', N'Nicolás Gabriel', N'Mendoza Paredes', N'secundaria', 1, N'B'),
+    (N'DEMO-S1C-1', N'Joaquín Eduardo', N'Mendoza Paredes', N'secundaria', 1, N'C'),
+    (N'DEMO-S1C-2', N'Samuel Ignacio', N'Mendoza Paredes', N'secundaria', 1, N'C'),
+    (N'DEMO-S1C-3', N'Leonardo Rafael', N'Mendoza Paredes', N'secundaria', 1, N'C'),
+    (N'DEMO-S2A-1', N'Thiago Daniel', N'Mendoza Paredes', N'secundaria', 2, N'A'),
+    (N'DEMO-S2A-2', N'Pablo', N'Mendoza Paredes', N'secundaria', 2, N'A'),
+    (N'DEMO-S2A-3', N'Denilson', N'Mendoza Paredes', N'secundaria', 2, N'A'),
+    (N'DEMO-S2B-1', N'Diego Alonso', N'Rojas Castillo', N'secundaria', 2, N'B'),
+    (N'DEMO-S2B-2', N'Mateo Andrés', N'Rojas Castillo', N'secundaria', 2, N'B'),
+    (N'DEMO-S2B-3', N'Lucas Martín', N'Rojas Castillo', N'secundaria', 2, N'B'),
+    (N'DEMO-S2C-1', N'Adrián Sebastián', N'Rojas Castillo', N'secundaria', 2, N'C'),
+    (N'DEMO-S2C-2', N'Nicolás Gabriel', N'Rojas Castillo', N'secundaria', 2, N'C'),
+    (N'DEMO-S2C-3', N'Joaquín Eduardo', N'Rojas Castillo', N'secundaria', 2, N'C'),
+    (N'DEMO-S3A-1', N'Samuel Ignacio', N'Rojas Castillo', N'secundaria', 3, N'A'),
+    (N'DEMO-S3A-2', N'Leonardo Rafael', N'Rojas Castillo', N'secundaria', 3, N'A'),
+    (N'DEMO-S3A-3', N'Thiago Daniel', N'Rojas Castillo', N'secundaria', 3, N'A'),
+    (N'DEMO-S3B-1', N'Pablo', N'Rojas Castillo', N'secundaria', 3, N'B'),
+    (N'DEMO-S3B-2', N'Denilson', N'Rojas Castillo', N'secundaria', 3, N'B'),
+    (N'DEMO-S3B-3', N'Diego Alonso', N'Soto Medina', N'secundaria', 3, N'B'),
+    (N'DEMO-S3C-1', N'Mateo Andrés', N'Soto Medina', N'secundaria', 3, N'C'),
+    (N'DEMO-S3C-2', N'Lucas Martín', N'Soto Medina', N'secundaria', 3, N'C'),
+    (N'DEMO-S3C-3', N'Adrián Sebastián', N'Soto Medina', N'secundaria', 3, N'C'),
+    (N'DEMO-S4A-1', N'Nicolás Gabriel', N'Soto Medina', N'secundaria', 4, N'A'),
+    (N'DEMO-S4A-2', N'Joaquín Eduardo', N'Soto Medina', N'secundaria', 4, N'A'),
+    (N'DEMO-S4A-3', N'Samuel Ignacio', N'Soto Medina', N'secundaria', 4, N'A'),
+    (N'DEMO-S4B-1', N'Leonardo Rafael', N'Soto Medina', N'secundaria', 4, N'B'),
+    (N'DEMO-S4B-2', N'Thiago Daniel', N'Soto Medina', N'secundaria', 4, N'B'),
+    (N'DEMO-S4B-3', N'Pablo', N'Soto Medina', N'secundaria', 4, N'B'),
+    (N'DEMO-S4C-1', N'Denilson', N'Soto Medina', N'secundaria', 4, N'C'),
+    (N'DEMO-S4C-2', N'Diego Alonso', N'Navarro López', N'secundaria', 4, N'C'),
+    (N'DEMO-S4C-3', N'Mateo Andrés', N'Navarro López', N'secundaria', 4, N'C'),
+    (N'DEMO-S5A-1', N'Lucas Martín', N'Navarro López', N'secundaria', 5, N'A'),
+    (N'DEMO-S5A-2', N'Adrián Sebastián', N'Navarro López', N'secundaria', 5, N'A'),
+    (N'DEMO-S5A-3', N'Nicolás Gabriel', N'Navarro López', N'secundaria', 5, N'A'),
+    (N'DEMO-S5B-1', N'Joaquín Eduardo', N'Navarro López', N'secundaria', 5, N'B'),
+    (N'DEMO-S5B-2', N'Samuel Ignacio', N'Navarro López', N'secundaria', 5, N'B'),
+    (N'DEMO-S5B-3', N'Leonardo Rafael', N'Navarro López', N'secundaria', 5, N'B'),
+    (N'DEMO-S5C-1', N'Thiago Daniel', N'Navarro López', N'secundaria', 5, N'C'),
+    (N'DEMO-S5C-2', N'Pablo', N'Navarro López', N'secundaria', 5, N'C'),
+    (N'DEMO-S5C-3', N'Denilson', N'Navarro López', N'secundaria', 5, N'C');
+INSERT INTO personas (codigo_interno, nombres, apellidos, es_personal, activo)
+SELECT codigo, nombres, apellidos, 0, 1 FROM @alumnos;
+INSERT INTO estudiantes (id_persona, codigo_estudiante, activo)
+SELECT p.id, a.codigo, 1 FROM @alumnos a JOIN personas p ON p.codigo_interno = a.codigo;
+INSERT INTO matriculas (id_estudiante, id_aula, fecha_inicio)
+SELECT p.id, aula.id, DATEFROMPARTS(@anio, 3, 2)
+FROM @alumnos a JOIN personas p ON p.codigo_interno = a.codigo
+JOIN aulas aula ON aula.nivel = a.nivel AND aula.grado = a.grado AND aula.seccion = a.seccion AND aula.anio_lectivo = @anio;
+
+-- Casos de práctica: seis categorías, tres borradores, seguimiento y cierre.
+DECLARE @casos TABLE (numero INT PRIMARY KEY, usuario NVARCHAR(60), categoria NVARCHAR(30), estado NVARCHAR(20), prioridad NVARCHAR(10), lugar NVARCHAR(255), alumno NVARCHAR(30), titulo NVARCHAR(200), descripcion NVARCHAR(MAX));
+INSERT INTO @casos VALUES
+    (1, N'lramos', N'convivencia', N'confirmada', N'normal', N'Patio del colegio', N'DEMO-P1A-1', N'Desacuerdo al organizar un juego', N'Dos estudiantes expresaron desacuerdo sobre el turno de participación. La docente separó las intervenciones y escuchó sus relatos.'),
+    (2, N'ctorres', N'disciplina', N'confirmada', N'baja', N'Aula', N'DEMO-P2B-1', N'Interrupciones durante la lectura', N'El auxiliar comunicó interrupciones reiteradas durante una actividad. Se recordaron los acuerdos del aula y se dejó constancia de lo observado.'),
+    (3, N'mhuaman', N'salud', N'confirmada', N'alta', N'Aula', N'DEMO-P3C-1', N'Malestar comunicado por un estudiante', N'El estudiante comunicó mareo durante la jornada. Se suspendió su actividad y se dispuso acompañamiento mientras se coordinaba la atención.'),
+    (4, N'jparedes', N'seguridad', N'en_seguimiento', N'alta', N'Patio del colegio', N'DEMO-P4A-1', N'Superficie húmeda junto al lavadero', N'Se observó agua en una zona de tránsito. Se delimitó el área y se solicitó verificar su limpieza antes de permitir el paso.'),
+    (5, N'rvega', N'bienes', N'confirmada', N'normal', N'Biblioteca', N'DEMO-S1B-1', N'Cuaderno no localizado al terminar la actividad', N'Un estudiante informó que no encontraba su cuaderno. Se inició una búsqueda en el aula y la biblioteca, sin atribuir responsabilidad.'),
+    (6, N'rsalazar', N'proteccion_estudiantil', N'confirmada', N'urgente', N'Dirección', N'DEMO-S2C-1', N'Solicitud de acompañamiento reservado', N'Un estudiante solicitó conversar de forma privada con la autoridad. Se dispuso un espacio reservado y acompañamiento, evitando divulgar detalles innecesarios.'),
+    (7, N'lramos', N'disciplina', N'borrador', N'normal', N'Aula', N'DEMO-P5A-1', N'Salida del aula durante el trabajo', N'La docente observó que un estudiante salió del aula durante una actividad. Queda pendiente completar la secuencia antes de confirmar el reporte.'),
+    (8, N'ctorres', N'seguridad', N'borrador', N'alta', N'Pasillo', N'DEMO-P6B-1', N'Objeto en una zona de paso', N'El auxiliar observó un objeto en el pasillo y señalizó el lugar. Queda pendiente comprobar el detalle de la atención.'),
+    (9, N'rvega', N'bienes', N'borrador', N'baja', N'Aula', N'DEMO-S3C-1', N'Material pendiente de ubicar', N'El docente recibió el aviso de un material no localizado. Se completará el registro después de revisar los ambientes utilizados.'),
+    (10, N'jparedes', N'convivencia', N'en_seguimiento', N'normal', N'Aula', N'DEMO-S4A-1', N'Acuerdos de participación en grupo', N'Se registraron desacuerdos sobre la distribución de tareas. Tutoría acordó revisar el cumplimiento de los turnos de participación.'),
+    (11, N'mhuaman', N'seguridad', N'cerrada', N'baja', N'Patio del colegio', N'DEMO-S5B-1', N'Zona de paso liberada', N'Se verificó un obstáculo en una zona de tránsito. Se retiró el elemento y se comprobó que el área quedara libre.'),
+    (12, N'rsalazar', N'disciplina', N'confirmada', N'normal', N'Aula', N'DEMO-P6C-1', N'Recordatorio de acuerdos durante la clase', N'La autoridad recibió un reporte sobre interrupciones en clase. Se registraron los hechos conocidos y se recordó el acuerdo de escuchar las intervenciones.');
+DECLARE @numero INT = 1, @incidencia BIGINT, @version BIGINT;
+DECLARE @fecha DATETIME2(6) = '2026-11-15T14:00:00';
+WHILE @numero <= 12
+BEGIN
+    INSERT INTO incidencias (id_registrador, id_rol_registrador, nombre_registrador, registrada_en, estado, prioridad, confidencialidad)
+    SELECT u.id, u.id_rol, CONCAT(p.nombres, N' ', p.apellidos), DATEADD(DAY, c.numero, @fecha), N'borrador', c.prioridad,
+        CASE WHEN c.categoria IN (N'salud', N'proteccion_estudiantil') THEN N'restringida' ELSE N'interna' END
+    FROM @casos c JOIN usuarios u ON u.nombre_usuario = c.usuario JOIN personas p ON p.id = u.id_persona
+    WHERE c.numero = @numero;
+    SET @incidencia = SCOPE_IDENTITY();
+    INSERT INTO versiones_incidencia (id_incidencia, numero_version, estado_version, id_autor, creada_en, id_tipo, titulo, descripcion,
+        ocurrida_en, lugar, id_reportante, condicion_reportante, nombre_reportante, gravedad_disciplinaria, ambito_convivencia,
+        requiere_mediacion, sintomas_observados, requiere_atencion_inmediata, riesgo_identificado, riesgo_persistente, descripcion_dano,
+        riesgo_inmediato, requiere_derivacion)
+    SELECT @incidencia, 1, CASE WHEN c.estado = N'borrador' THEN N'borrador' ELSE N'confirmada' END, u.id,
+        DATEADD(MINUTE, 5, DATEADD(DAY, c.numero, @fecha)), t.id, N'[PRÁCTICA] ' + c.titulo,
+        N'Caso ficticio para exposición. ' + c.descripcion, DATEADD(DAY, c.numero, @fecha), c.lugar, alumno.id,
+        N'estudiante', CONCAT(alumno.nombres, N' ', alumno.apellidos),
+        CASE WHEN c.categoria = N'disciplina' THEN N'por_evaluar' END,
+        CASE WHEN c.categoria = N'convivencia' THEN N'presencial' END,
+        CASE WHEN c.categoria = N'convivencia' THEN 1 END,
+        CASE WHEN c.categoria = N'salud' THEN N'Mareo referido por el estudiante, sin diagnóstico.' END,
+        CASE WHEN c.categoria = N'salud' THEN 1 END,
+        CASE WHEN c.categoria = N'seguridad' THEN c.descripcion END,
+        CASE WHEN c.categoria = N'seguridad' THEN 0 END,
+        CASE WHEN c.categoria = N'bienes' THEN c.descripcion END,
+        CASE WHEN c.categoria = N'proteccion_estudiantil' THEN 0 END,
+        CASE WHEN c.categoria = N'proteccion_estudiantil' THEN 1 END
+    FROM @casos c JOIN usuarios u ON u.nombre_usuario = c.usuario
+    JOIN tipos_incidencia t ON t.categoria = c.categoria
+    JOIN personas alumno ON alumno.codigo_interno = c.alumno WHERE c.numero = @numero;
+    SET @version = SCOPE_IDENTITY();
+    INSERT INTO involucrados (id_version, id_persona, id_matricula, participacion)
+    SELECT @version, p.id, m.id, N'afectado' FROM @casos c JOIN personas p ON p.codigo_interno = c.alumno
+    JOIN matriculas m ON m.id_estudiante = p.id WHERE c.numero = @numero;
+    UPDATE i SET id_version_vigente = @version, estado = c.estado,
+        confirmada_en = CASE WHEN c.estado <> N'borrador' THEN DATEADD(MINUTE, 5, i.registrada_en) END
+    FROM incidencias i JOIN @casos c ON c.numero = @numero WHERE i.id = @incidencia;
+    INSERT INTO actuaciones (id_incidencia, id_autor, id_rol_autor, tipo, detalle, realizada_en, registrada_en, id_responsable)
+    SELECT i.id, i.id_registrador, i.id_rol_registrador, N'actuacion',
+        CASE WHEN i.estado = N'cerrada' THEN N'Conclusión ficticia: se verificó la atención y se dejó el área libre.'
+             ELSE N'Seguimiento ficticio: se acordó verificar la atención y registrar los próximos avances.' END,
+        DATEADD(MINUTE, 30, i.registrada_en), DATEADD(MINUTE, 30, i.registrada_en), i.id_registrador
+    FROM incidencias i WHERE i.id = @incidencia AND i.estado IN (N'en_seguimiento', N'cerrada');
+    INSERT INTO historial (id_actor, id_rol_actor, ocurrido_en, accion, id_incidencia, id_version, motivo)
+    SELECT id_registrador, id_rol_registrador, SYSUTCDATETIME(), N'carga_ficticia_salon', id, @version,
+        N'Caso sintético instalado expresamente para exposición; no representa actuaciones reales.'
+    FROM incidencias WHERE id = @incidencia;
+    SET @numero += 1;
+END;
+
+-- La inicialización de claves solo se admite una vez sobre esta instalación nueva.
+INSERT INTO historial (id_actor, id_rol_actor, ocurrido_en, accion, motivo)
+SELECT id, id_rol, SYSUTCDATETIME(), N'instalacion_salon_pendiente',
+    N'Instalación de exposición: 7 cuentas inactivas, 99 alumnos, 33 aulas y 12 casos ficticios.'
+FROM usuarios WHERE nombre_usuario = N'hugodp19';
+COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;

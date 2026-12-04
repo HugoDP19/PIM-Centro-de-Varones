@@ -4,8 +4,13 @@ import assert from 'node:assert/strict';
 import { createDatabasePool } from '../src/database.js';
 
 export async function leerSentencias() {
-  const sql = await readFile(new URL('schema.sql', import.meta.url), 'utf8');
-  const sentencias = sql
+  const sql = await readFile(new URL('../database/schema.sql', import.meta.url), 'utf8');
+  const bloques = sql.split(/-- INICIO_ESTRUCTURA\r?\n/);
+  if (bloques.length !== 2 || bloques[1].split('-- FIN_ESTRUCTURA').length !== 2) {
+    throw new Error('No se encontró el bloque único de estructura.');
+  }
+  const estructura = bloques[1].split('-- FIN_ESTRUCTURA')[0];
+  const sentencias = estructura
     .split(';')
     .map((s) => s.trim())
     .filter(Boolean);

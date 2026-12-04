@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { personalEscolar } from './datos.js';
 import { resumir } from '../src/seguridad.js';
-import { administrar } from '../database/administrar.js';
+import { administrar } from '../scripts/administrar.js';
 
 // Comprueba por HTTP y SELECT versiones, decisiones y estudiantes usando la base temporal de la suite.
 export async function verificarCambios({ t, pool, datos, peticion, claves, cuerpo }) {

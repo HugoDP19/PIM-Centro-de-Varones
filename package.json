@@ -12,7 +12,8 @@
     "dev": "node --watch src/server.js",
     "test": "node --test test/server.test.js test/seguridad.test.js",
     "db:check": "node src/database.js",
-    "db:prepare": "node database/preparar.js",
+    "db:prepare": "node scripts/preparar.js",
+    "db:initialize": "node scripts/inicializar-salon.js",
     "test:sqlserver": "node --test test/desarrollo.integration.js"
   },
   "dependencies": {

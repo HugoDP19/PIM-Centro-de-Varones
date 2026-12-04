@@ -6,7 +6,7 @@
 - Interfaz en public/, servidor en src/, scripts SQL en database/ y pruebas en test/. Conservar image/ y el logo original, blanco y guinda.
 - Separar interfaz, lógica y consultas. Parametrizar valores, validar entradas y autorizar cada acción en el servidor. No simular la conexión ni sustituir SQL Server con memoria.
 - Conservar las 22 tablas, sus relaciones y los registros existentes. No ejecutar schema.sql sobre tablas instaladas ni eliminar bases existentes.
-- Las reglas de PROJECT_CONTEXT.md y database/REGLAS_FUNCIONALES.md prevalecen sobre permisos configurables. Sin autoaprobación ni eliminación física de incidencias; Administrador sin expedientes.
+- Las reglas de PROJECT_CONTEXT.md y docs/REGLAS_FUNCIONALES.md prevalecen sobre permisos configurables. Sin autoaprobación ni eliminación física de incidencias; Administrador sin expedientes.
 - Mantener scrypt, sesiones revocables, cookies httpOnly, protección de origen y auditoría. No exponer errores internos ni imprimir credenciales.
 - Datos sintéticos exclusivamente en pruebas aisladas; nunca cargarlos al iniciar ni mezclarlos con una instalación real. Verificar identidad antes de eliminar recursos temporales propios.
 - Pruebas con escrituras solo en la base temporal propia; comparar SICE antes/después. No guardar capturas, PDF ni resultados temporales en el proyecto.
