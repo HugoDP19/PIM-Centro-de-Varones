@@ -1398,12 +1398,24 @@ async function verificarEstudiantesInterfaz({ t, credenciales, enviar, evaluar, 
     async () => {
       await evaluar("document.querySelector('#guardian-new').click()");
       await comprobarNumericos('guardian');
+      assert.equal(
+        await evaluar(`(() => {
+          const celular = document.querySelector('#guardian-phone');
+          const correo = document.querySelector('#guardian-email');
+          celular.value = ''; correo.value = '';
+          return celular.required && celular.validity.valueMissing && !correo.required &&
+            correo.checkValidity() && celular.labels[0].textContent === 'Celular:' &&
+            correo.labels[0].textContent === 'Correo (opcional)';
+        })()`),
+        true
+      );
       await rellenar('guardian-form', {
         nombres: 'Laura Elena',
         apellidos: 'Navegador Apoderada',
         tipo_documento: 'DNI',
         numero_documento: '22334455',
-        correo: 'laura@example.test',
+        telefono: '999777665',
+        correo: '',
         contrasena: clave
       });
       await guardado('guardian-form', 'Apoderado guardado');
@@ -1423,6 +1435,7 @@ async function verificarEstudiantesInterfaz({ t, credenciales, enviar, evaluar, 
       const ficha = await evaluar(`(async () =>
       await (await fetch('/api/estudiantes/${estudianteId}')).json())()`);
       assert.equal(ficha.apoderados.length, 1);
+      assert.equal(ficha.apoderados[0].correo, null);
       assert.equal(ficha.apoderados[0].telefono, '999777666');
     }
   );

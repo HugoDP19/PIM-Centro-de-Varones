@@ -61,7 +61,7 @@ El Director verá nueve casos al instalar. Los tres borradores pertenecen a lram
 
 Un estudiante comunica hechos, pero el personal registra con su sesión. El reportante no se añade automáticamente como participante. «Describir otro hecho» permite texto libre dentro de la categoría; las versiones anteriores siguen disponibles en el detalle.
 
-En fichas de estudiantes y apoderados, el DNI exige exactamente 8 dígitos y el celular exactamente 9, sin letras, espacios internos ni prefijo. El formulario limita escritura y pegado; el servidor también rechaza valores inválidos. El celular sigue siendo opcional cuando se desconoce. Carnet de extranjería y pasaporte conservan su formato alfanumérico.
+En fichas de estudiantes y apoderados, el DNI exige exactamente 8 dígitos y el celular exactamente 9, sin letras, espacios internos ni prefijo. El formulario limita escritura y pegado; el servidor también rechaza valores inválidos. Al registrar o editar un apoderado, «Celular:» es obligatorio y «Correo (opcional)» puede quedar vacío. El celular propio del estudiante es opcional. Carnet de extranjería y pasaporte conservan su formato alfanumérico.
 
 ## Consultar nombres en SSMS
 

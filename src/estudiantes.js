@@ -99,9 +99,12 @@ function validarDocumento(cuerpo) {
   return { tipo_documento: tipo, numero_documento: numero, pais_documento: pais };
 }
 
-function validarPersona(cuerpo) {
+function validarPersona(cuerpo, { celularObligatorio = false } = {}) {
   const telefono = textoOpcional(cuerpo.telefono, 'celular', 9);
   const correo = textoOpcional(cuerpo.correo, 'correo', 254);
+  if (celularObligatorio && !telefono) {
+    rechazar(400, 'Ingresa el celular del apoderado: nueve dígitos.');
+  }
   if (telefono && !/^[0-9]{9}$/.test(telefono)) {
     rechazar(400, 'El celular debe contener exactamente nueve dígitos, sin letras ni prefijo.');
   }
@@ -324,7 +327,7 @@ export function rutasEstudiantes(pool) {
   });
   router.post('/apoderados', async (req, res) => {
     validarCampos(req.body, camposPersona);
-    const persona = validarPersona(req.body);
+    const persona = validarPersona(req.body, { celularObligatorio: true });
     await reautenticar(pool, req);
     const resultado = await operar(req, async (db, actor) => {
       const id = await consultas.insertar(db, 'personas', {
@@ -340,7 +343,7 @@ export function rutasEstudiantes(pool) {
   });
   router.put('/apoderados/:id', async (req, res) => {
     validarCampos(req.body, camposPersona);
-    const persona = validarPersona(req.body);
+    const persona = validarPersona(req.body, { celularObligatorio: true });
     const id = validarIdentificador(req.params.id);
     await reautenticar(pool, req);
     await operar(req, async (db, actor) => {

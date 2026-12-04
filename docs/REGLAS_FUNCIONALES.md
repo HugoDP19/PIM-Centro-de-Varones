@@ -10,6 +10,8 @@ Cerrar requiere D/SD o CT dentro del ámbito, motivo, declaración de revisión 
 
 El alcance autorizado el 27 de noviembre de 2026 comprende registro y edición de estudiantes y apoderados, búsqueda, matrículas y asociación del principal para Director, Subdirector y Coordinador de Tutoría, mediante el permiso existente `estudiantes.crear`. Se insertan identidad, perfil estudiantil, matrícula y auditoría atómicamente; código único y estable, aula activa y fecha correspondiente al año lectivo. Administrador, Docente y Auxiliar no acceden a esta gestión.
 
+Desde el 4 de diciembre, registrar o editar un apoderado requiere celular de nueve dígitos; el correo es opcional y se valida si se completa. La interfaz y el servidor rechazan celular vacío, ausente o inválido. El celular propio del estudiante sigue siendo opcional. No se inventan contactos ni se modifican fichas existentes al iniciar la aplicación.
+
 Documento opcional: DNI, carnet de extranjería o pasaporte con país emisor; sin documento se usa la identidad provisional y verificación humana. No hay fusión automática. Se conserva la identidad usada en expedientes, cuentas o revisiones; el contacto puede actualizarse. Las nuevas matrículas y sustituciones del principal conservan relaciones anteriores y añaden períodos sin superposición, con reautenticación y auditoría. Las fechas tienen precisión de día y no admiten dos sustituciones en el mismo día. No se habilitan gestión general de catálogos, DNI inventados ni corrección directa de identidades históricas. Las consultas y ediciones respetan la reserva escolar, incluidos apoderados compartidos con estudiantes protegidos.
 
 ## Gestión de cuentas autorizada — 17 de noviembre de 2026

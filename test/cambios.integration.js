@@ -554,6 +554,7 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
         201
       );
       const ficha = await datos(`estudiantes/apoderados/${apoderado.id}`, 'director');
+      assert.equal(ficha.correo, null);
       const editado = {
         nombres: ficha.nombres,
         apellidos: ficha.apellidos,
@@ -569,7 +570,17 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
         (await datos(`estudiantes/apoderados/${apoderado.id}`, 'director')).telefono,
         '999123457'
       );
-      for (const telefono of ['99912345', '9991234567', '99912345A', '+51999123456']) {
+      const [[antes]] = await pool.execute('SELECT COUNT(*) AS cantidad FROM personas');
+      for (const telefono of [
+        undefined,
+        null,
+        '',
+        '   ',
+        '99912345',
+        '9991234567',
+        '99912345A',
+        '+51999123456'
+      ]) {
         assert.equal(
           (
             await peticion('estudiantes/apoderados', 'director', 'POST', {
@@ -591,6 +602,8 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
           400
         );
       }
+      const [[despues]] = await pool.execute('SELECT COUNT(*) AS cantidad FROM personas');
+      assert.equal(despues.cantidad, antes.cantidad);
       assert.equal(
         (await datos(`estudiantes/apoderados/${apoderado.id}`, 'director')).telefono,
         '999123457'
@@ -640,6 +653,7 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
         {
           nombres: 'Juan Carlos',
           apellidos: 'Tutor Escolar',
+          telefono: '999333444',
           ...clave
         },
         201
@@ -895,6 +909,7 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
       {
         nombres: 'Rosa Isabel',
         apellidos: 'Otra Tutora',
+        telefono: '999444555',
         ...clave
       },
       201

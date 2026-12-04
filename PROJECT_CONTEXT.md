@@ -1,5 +1,11 @@
 # Contexto de SICE-Local
 
+## Celular obligatorio del apoderado — 4 de diciembre de 2026
+
+Registrar y editar un apoderado exige celular de nueve dígitos tanto en el formulario como en la API. Etiquetas «Celular:» y «Correo (opcional)», sin «si se conoce». El correo puede omitirse; el contacto propio del estudiante permanece opcional y se identifica como tal. Sin cambios de esquema ni relleno de contactos existentes; no se alteró el flujo de asociación de personas ya registradas.
+
+Validación: 7/7 básicas y 86/86 integración/Chrome aprobadas. Regresiones para celular ausente, nulo, vacío, espacios y formato inválido en creación/edición, sin inserciones parciales; correo omitido conservado como NULL. Chrome comprobó etiquetas, obligatoriedad y guardado/asociación sin correo. SICE intacta durante las pruebas, recursos temporales retirados y servidor reiniciado.
+
 ## Acceso superior a nuevo estudiante — 4 de diciembre de 2026
 
 «Nuevo estudiante» se trasladó junto al título del módulo, antes del buscador y los resultados. Conserva el diseño y los permisos; al pulsarlo reinicia el registro, desplaza la vista al formulario y enfoca Nombres. Comprobados posición única y controlador, sintaxis y 86/86 pruebas de integración/Chrome. SICE intacta durante la suite, recursos temporales retirados y servidor reiniciado. Sin cambios del servidor ni SQL.

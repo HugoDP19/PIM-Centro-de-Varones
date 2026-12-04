@@ -1974,17 +1974,18 @@ function prepararCamposPersona(prefijo) {
     contenedor,
     `${prefijo}-phone`,
     'telefono',
-    'Celular, si se conoce',
+    prefijo === 'guardian' ? 'Celular:' : 'Celular del estudiante (opcional)',
     'tel',
     9
   );
   celular.inputMode = 'numeric';
+  celular.required = prefijo === 'guardian';
   celular.minLength = 9;
   celular.pattern = '[0-9]{9}';
   celular.title = 'El celular debe contener exactamente nueve dígitos, sin letras ni prefijo.';
   celular.placeholder = '9 dígitos';
   limitarEntradaNumerica(celular);
-  campoEscolar(contenedor, `${prefijo}-email`, 'correo', 'Correo, si se conoce', 'email', 254);
+  campoEscolar(contenedor, `${prefijo}-email`, 'correo', 'Correo (opcional)', 'email', 254);
   tipo.addEventListener('change', () => actualizarDocumento(prefijo));
   actualizarDocumento(prefijo);
 }
