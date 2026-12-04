@@ -69,6 +69,15 @@ export async function verificarInstalacion(t) {
           borradores: 3,
           autorizaciones: 0
         });
+        const [estados] = await pool.execute(
+          'SELECT estado, COUNT(*) AS cantidad FROM incidencias GROUP BY estado'
+        );
+        assert.deepEqual(Object.fromEntries(estados.map((fila) => [fila.estado, fila.cantidad])), {
+          confirmada: 6,
+          borrador: 3,
+          en_seguimiento: 2,
+          cerrada: 1
+        });
         const [aulas] = await pool.execute(
           'SELECT id_aula,COUNT(*) AS cantidad FROM matriculas GROUP BY id_aula'
         );
@@ -131,6 +140,14 @@ export async function verificarInstalacion(t) {
         });
 
       await t.test('las siete cuentas entran y respetan los seis roles', async () => {
+        const casosVisibles = {
+          rsalazar: 9,
+          mhuaman: 9,
+          jparedes: 7,
+          lramos: 2,
+          ctorres: 2,
+          rvega: 2
+        };
         const roles = [
           'director',
           'subdirector',
@@ -151,7 +168,7 @@ export async function verificarInstalacion(t) {
           const lista = await peticion('incidencias', usuario);
           assert.equal(lista.status, usuario === 'hugodp19' ? 403 : 200);
           if (usuario !== 'hugodp19') {
-            assert.ok((await lista.json()).incidencias.length > 0, usuario);
+            assert.equal((await lista.json()).paginacion.total, casosVisibles[usuario], usuario);
           }
         }
       });
