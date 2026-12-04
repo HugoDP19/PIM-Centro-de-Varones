@@ -76,6 +76,13 @@ export async function verificarInstalacion(t) {
         assert.ok(aulas.every((a) => a.cantidad === 3));
         const [alumnos] = await pool.execute('SELECT * FROM dbo.v_estudiantes');
         assert.equal(alumnos.length, 99);
+        const alumno = alumnos.find((a) => a.codigo_estudiante === 'DEMO-P1B-2');
+        assert.equal(alumno.nombres, 'Nicolás Andrés');
+        assert.equal(alumno.apellidos, 'Chávez Castillo');
+        assert.equal(
+          await administrar("SELECT N'Nicolás Andrés Chávez';", nombre),
+          'Nicolás Andrés Chávez'
+        );
         assert.equal(new Set(alumnos.map((a) => a.nombres + ' ' + a.apellidos)).size, 99);
         assert.equal(new Set(alumnos.map((a) => a.apellidos)).size, 99);
         assert.equal(new Set(alumnos.map((a) => a.numero_documento)).size, 99);
