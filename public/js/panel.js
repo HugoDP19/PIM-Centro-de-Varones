@@ -188,6 +188,24 @@ function opciones(select, filas, valor, etiqueta, seleccionado = '') {
     select.add(new Option(etiqueta(fila), String(valor(fila))));
   }
   select.value = String(seleccionado ?? '');
+  if (select.hasAttribute('data-persona')) {
+    actualizarPersonasDisponibles();
+  }
+}
+
+function actualizarPersonasDisponibles() {
+  const selectores = [...porId('involved-rows').querySelectorAll('[data-persona]')];
+  for (const select of selectores) {
+    const elegidas = new Set(selectores.filter((otro) => otro !== select)
+      .map((otro) => otro.value).filter(Boolean));
+    for (const opcion of select.options) {
+      const repetida = Boolean(opcion.value) && elegidas.has(opcion.value);
+      opcion.disabled = repetida;
+      opcion.hidden = repetida;
+    }
+    select.setCustomValidity(elegidas.has(select.value)
+      ? 'Esta persona ya está añadida. Cambia su participación en la fila existente.' : '');
+  }
 }
 
 function incorporarPersonas(resultado) {
@@ -591,6 +609,7 @@ function minimo() {
 }
 
 function actualizarParticipantes() {
+  actualizarPersonasDisponibles();
   const tipo = catalogo.tipos.find((t) => String(t.id) === porId('incident-type').value);
   const otros = catalogo.tipos.filter((t) => t.categoria === porId('category').value);
   const minimo = porId('incident-type').value === 'otro'

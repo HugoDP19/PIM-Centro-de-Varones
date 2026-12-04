@@ -623,6 +623,14 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
     assert.equal((await peticion(`incidencias/personas?id_aula=${aula.id}`, 'administrador')).status, 403);
     assert.equal((await peticion('incidencias/personas?id_aula=1%20OR%201=1', 'director')).status, 400);
     const reportante = resultado.personas[0];
+    const duplicado = await peticion('incidencias', 'director', 'POST', {
+      ...cuerpo('seguridad'), involucrados: [
+        { id_persona: reportante.id, participacion: 'afectado' },
+        { id_persona: reportante.id, participacion: 'involucrado' }
+      ]
+    });
+    assert.equal(duplicado.status, 400);
+    assert.match((await duplicado.json()).error, /no puede repetirse/);
     const creado = await datos('incidencias', 'director', 'POST', {
       ...cuerpo('seguridad'), id_reportante: reportante.id, condicion_reportante: 'estudiante'
     }, 201);

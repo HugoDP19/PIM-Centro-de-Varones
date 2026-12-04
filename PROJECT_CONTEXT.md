@@ -1,5 +1,11 @@
 # Contexto de SICE-Local
 
+## Participantes sin duplicados — 3 de diciembre de 2026
+
+El formulario oculta y deshabilita en las demás filas a las personas ya añadidas, aunque cambie su participación. Mantiene la exclusión al buscar o paginar y vuelve a habilitar al quitar la fila. El reportante permanece independiente. La validación de duplicados del servidor ya existía y se conserva; sin cambios de SQL ni datos.
+
+Validación: 7/7 pruebas básicas; integración/Chrome 77/78. Pasaron las comprobaciones de exclusión, recarga de búsqueda, bloqueo de duplicado forzado, eliminación de fila y rechazo HTTP 400. La comprobación final de SICE falló únicamente por una huella distinta en sesiones, con el servidor principal activo; las otras 21 tablas coincidieron. La base temporal se retiró antes de esa comparación. No se declara la suite completa aprobada.
+
 ## Separación de usuarios y alumnos — 3 de diciembre de 2026
 
 Reportante comienza con usuarios activos del sistema, sin listar todos los alumnos. El tipo Estudiante exige nivel/grado/sección antes de buscar o elegir. Involucrados comienza en Estudiante y conserva usuarios y otros adultos registrados para testigos. No aparece «Todas las personas». Filtrado por perfil parametrizado en el servidor, manteniendo el ámbito de reserva; la lista inicial de usuarios tiene paginación propia. Edición conserva personas guardadas incluso fuera de la primera página o sin aula actual.

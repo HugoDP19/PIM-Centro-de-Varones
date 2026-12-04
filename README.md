@@ -62,6 +62,8 @@ La base principal tiene las siete cuentas activas indicadas arriba. Los registro
 
 ## Completar una incidencia
 
+Cada persona puede añadirse una sola vez a los involucrados. Para cambiar su participación, usa la misma fila; al quitarla vuelve a estar disponible. El reportante sí puede aparecer también como participante.
+
 Un estudiante puede comunicar el hecho, pero el personal inicia sesión y registra el reporte. En reportante elige **Usuario del sistema** o **Estudiante**. Para estudiantes, continúa con **Nivel → Grado → Sección → Alumno**; no se mezclan con las cuentas en la lista inicial. Involucrados comienza en Estudiante y permite elegir usuarios u otras personas registradas como testigos. Al seleccionar el alumno involucrado se vincula su matrícula del aula elegida cuando es única. Ser reportante no añade automáticamente a una persona como involucrada ni concede acceso al expediente.
 
 Filtros y datos verificados: 7/7 pruebas básicas y 78/78 de integración/Chrome; los 33 filtros de la instalación ficticia devuelven 3 alumnos cada uno. La prueba de integración usa su propia base temporal; la carga solicitada se realizó después en la instalación ficticia identificada.

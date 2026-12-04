@@ -253,6 +253,50 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
     assert.equal(await evaluar("document.querySelector('#confidentiality').parentElement.hidden"), true);
     await evaluar("document.querySelector('#reporter').selectedIndex=1;document.querySelector('#reporter').dispatchEvent(new Event('change'))");
     assert.equal(await evaluar("document.querySelector('#reporter-condition-group').hidden && document.querySelector('#reporter-condition').value === 'estudiante'"), true);
+    await evaluar(`(() => {
+      for (let i = 0; i < 2; i++) {
+        document.querySelector('#add-person').click();
+        const fila = document.querySelector('#involved-rows').lastElementChild;
+        const nivel = fila.querySelector('[data-nivel]');
+        nivel.value = 'primaria'; nivel.dispatchEvent(new Event('change'));
+        const grado = fila.querySelector('[data-grado]');
+        grado.value = '5'; grado.dispatchEvent(new Event('change'));
+        const aula = fila.querySelector('[data-aula]');
+        aula.selectedIndex = 1; aula.dispatchEvent(new Event('change'));
+      }
+    })()`);
+    await esperar("[...document.querySelectorAll('#involved-rows [data-persona]')].every(s => s.options.length > 1)");
+    await evaluar(`(() => {
+      const filas = document.querySelectorAll('#involved-rows .involved-row');
+      const persona = filas[0].querySelector('[data-persona]');
+      persona.value = document.querySelector('#reporter').value;
+      persona.dispatchEvent(new Event('change'));
+      filas[0].querySelector('[data-participacion]').value = 'afectado';
+      filas[1].querySelector('[data-participacion]').value = 'involucrado';
+    })()`);
+    assert.equal(await evaluar(`(() => {
+      const id = document.querySelector('#reporter').value;
+      const repetida = [...document.querySelectorAll('[data-persona]')[1].options].find(o => o.value === id);
+      return repetida.disabled && repetida.hidden && !document.querySelector('#reporter').selectedOptions[0].disabled;
+    })()`), true);
+    await evaluar("document.querySelectorAll('#involved-rows [data-person-search]')[1].querySelector('button').click()");
+    await esperar("!document.querySelectorAll('#involved-rows [data-person-search]')[1].querySelector('button').disabled");
+    assert.equal(await evaluar(`(() => {
+      const persona = document.querySelectorAll('[data-persona]')[1];
+      const id = document.querySelector('#reporter').value;
+      const bloqueada = [...persona.options].find(o => o.value === id).disabled;
+      persona.value = id; persona.dispatchEvent(new Event('change'));
+      const invalida = !persona.checkValidity();
+      persona.value = ''; persona.dispatchEvent(new Event('change'));
+      return bloqueada && invalida;
+    })()`), true);
+    await evaluar("[...document.querySelector('#involved-rows').firstElementChild.querySelectorAll('button')].find(b => b.textContent === 'Quitar').click()");
+    assert.equal(await evaluar(`(() => {
+      const persona = document.querySelector('[data-persona]');
+      const opcion = [...persona.options].find(o => o.value === document.querySelector('#reporter').value);
+      return !opcion.disabled && !opcion.hidden;
+    })()`), true);
+    await evaluar("[...document.querySelector('#involved-rows').firstElementChild.querySelectorAll('button')].find(b => b.textContent === 'Quitar').click()");
     await evaluar("(() => { const buscador = document.querySelector('#reporter').parentElement.querySelector('input[type=search]'); buscador.value = 'ZZZ_SIN_PERSONA_123'; buscador.dispatchEvent(new Event('input')); })()");
     await esperar("document.querySelector('#reporter').options[0].textContent === 'No se encontró a esa persona'");
     assert.equal(await evaluar("document.querySelector('#reporter').value"), '');
