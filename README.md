@@ -6,9 +6,11 @@ Node.js 24 o superior, Express, **SQL Server 2022** y mssql. Interfaz HTML/CSS, 
 
 ## Ejecución local
 
-La demostración ficticia solicitada usa una base SQL Server aislada y `http://127.0.0.1:3001`. Se inicia con `npm run start:demo`; requiere el archivo privado local `.env.demo.local`, que contiene conexión y contraseñas y no se versiona. `npm start` conserva la instalación SICE del puerto 3000. La demostración no incluye los expedientes ni personas de SICE y no carga datos al iniciar.
+La instalación principal usa **SICE en SQL Server** y `http://127.0.0.1:3000`. Se inicia con `npm start`. Por solicitud del usuario se promovió la base con las siete cuentas ficticias indicadas abajo; claves en `.env.escolar.local` y conexión en `.env`, ambos privados. Ya no se necesita el puerto 3001 ni `start:demo`.
 
-| Usuario de demostración | Persona ficticia | Rol |
+La base anterior permanece íntegra como `SICE_Anterior_20261203`, con su configuración en `.env.anterior.local`. Sus personas, estudiantes y expedientes no se trasladaron a las nuevas identidades. La principal conserva sus 22 tablas y comienza sin estudiantes ni incidencias. No hay carga de datos al iniciar.
+
+| Usuario principal | Persona ficticia | Rol |
 | --- | --- | --- |
 | rsalazar | Ricardo Alberto Salazar Mendoza | Director |
 | mhuaman | María Elena Huamán Rojas | Subdirector |
@@ -54,7 +56,7 @@ El esquema vacío no crea personal, cuentas ni catálogos. Su provisión inicial
 - Rectificación documental, anulación lógica por duplicado, cierre y reapertura motivados.
 - PDF autorizado con logo, autoría histórica, firma y sello. Administrador sin expedientes ni PDF escolares.
 
-La base local conserva seis cuentas activas, tres estudiantes y seis borradores sintéticos de presentación. Las claves permanecen en el archivo privado existente. Para exportar un borrador hay que completar sus campos y confirmarlo. No trasladar estos registros a una instalación con información real. El servidor nunca carga datos sintéticos.
+La base principal tiene las siete cuentas activas indicadas arriba. Los registros de la instalación anterior permanecen en su base conservada. Para exportar un borrador hay que completar sus campos y confirmarlo. No trasladar datos ficticios a una instalación con información real. El servidor nunca carga datos sintéticos.
 
 ## Completar una incidencia
 

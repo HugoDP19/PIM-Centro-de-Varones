@@ -1,5 +1,14 @@
 # Contexto de SICE-Local
 
+## Instalación principal promovida — 3 de diciembre de 2026
+
+El usuario pidió convertir las siete cuentas solicitadas en principales. Se promovió la base aislada (database_id 7) al nombre **SICE**; la antigua SICE (database_id 5) se conserva como **SICE_Anterior_20261203**. Comparación de todas las filas de las 22 tablas de ambas bases antes/después: idénticas. No se reemplazaron identidades históricas, ejecutaron esquemas sobre tablas instaladas ni eliminaron bases.
+
+- Principal en puerto 3000 mediante `npm start` y `.env`. Accesos: rsalazar, mhuaman, jparedes, lramos, ctorres, hugodp19 y rvega; claves en `.env.escolar.local`. Conexión técnica con permisos limitados conservados. Las cuentas y nombres son ficticios por autorización expresa.
+- La principal no contiene los estudiantes ni expedientes de la anterior. `.env.anterior.local` conserva la conexión anterior y `.env.escolar.anterior.local` sus claves. `.env.prepromocion.local` guarda la configuración previa. Todos ignorados por Git. La referencia `.env.demo.local` ya apunta a la misma SICE principal y no debe usarse para abrir otro servidor.
+- Retirado `start:demo`; detenido el servidor de puerto 3001. El cambio inicial de nombre fue bloqueado por SSMS; se cerraron únicamente cuatro sesiones verificadas como inactivas, sin consultas ni transacciones abiertas, y se completó el renombrado. Reconectar SSMS si conservaba una de esas sesiones.
+- Verificación posterior: esquema de 22 tablas/225 columnas/76 FK/148 CHECK, `npm test` 7/7. La suite de integración/Chrome 77/77 corresponde al mismo código probado antes de la promoción; no se repitió por el cambio de nombre/configuración. La promoción no habilita producción ni resuelve pendientes institucionales.
+
 ## Prioridades, PDF y cuentas ficticias — 3 de diciembre de 2026
 
 - Distintivos con símbolo, nombre y color en listado y detalle. PDF con fondo blanco, texto oscuro, títulos guinda y cabecera de tabla gris claro; cuadrícula continua fina, sin bandas oscuras ni texto blanco. Consumo de tinta no medido en impresora física.
