@@ -67,6 +67,8 @@ En fichas de estudiantes y apoderados, el DNI exige exactamente 8 dígitos y el 
 
 En la interfaz, los documentos peruanos se muestran sin el sufijo «(PE)»; el país emisor se conserva en la base.
 
+«Nuevo estudiante» está junto al título de Estudiantes y apoderados, antes del buscador; al pulsarlo, abre el registro y lleva al campo Nombres.
+
 Los nombres y documentos se guardan en `personas`; los identificadores mantienen las relaciones. En **SICE > Vistas > dbo.v_estudiantes** puedes ver código, nombres, apellidos y documento juntos, sin duplicarlos en las tablas. Actualiza el Explorador de objetos si la vista no aparece. Estas consultas son de solo lectura:
 
 ```sql

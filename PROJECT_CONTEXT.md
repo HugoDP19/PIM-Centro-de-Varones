@@ -1,5 +1,9 @@
 # Contexto de SICE-Local
 
+## Acceso superior a nuevo estudiante — 4 de diciembre de 2026
+
+«Nuevo estudiante» se trasladó junto al título del módulo, antes del buscador y los resultados. Conserva el diseño y los permisos; al pulsarlo reinicia el registro, desplaza la vista al formulario y enfoca Nombres. Comprobados posición única y controlador, sintaxis y 86/86 pruebas de integración/Chrome. SICE intacta durante la suite, recursos temporales retirados y servidor reiniciado. Sin cambios del servidor ni SQL.
+
 ## Presentación del DNI — 4 de diciembre de 2026
 
 Se omite «(PE)» al mostrar documentos peruanos en los listados de estudiantes y apoderados. Se conserva el país emisor en SQL y el sufijo de documentos extranjeros. Cambio solo de presentación: sintaxis y comprobación puntual del JavaScript servido verificadas; sin repetir la suite completa ni modificar datos.

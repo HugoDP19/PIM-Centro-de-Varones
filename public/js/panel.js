@@ -2361,7 +2361,11 @@ porId('nav-student').addEventListener('click', async () => {
     aviso(error.message, true);
   }
 });
-porId('student-new').addEventListener('click', nuevoEstudiante);
+porId('student-new').addEventListener('click', () => {
+  nuevoEstudiante();
+  porId('student-form-title').scrollIntoView({ block: 'start' });
+  porId('student-names').focus({ preventScroll: true });
+});
 porId('guardian-new').addEventListener('click', () => {
   apoderadoActual = null;
   porId('guardian-form').reset();
