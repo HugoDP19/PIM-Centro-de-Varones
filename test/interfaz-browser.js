@@ -1223,17 +1223,91 @@ async function verificarEstudiantesInterfaz({ t, credenciales, enviar, evaluar, 
     }
     formulario.requestSubmit();
   })()`);
-  const guardado = async (id, texto) =>
-    esperar(
-      `!document.getElementById(${JSON.stringify(id)}).dataset.enviando && ` +
-        `document.querySelector('#message').textContent.includes(${JSON.stringify(texto)})`
+  const guardado = async (id, texto) => {
+    try {
+      await esperar(
+        `!document.getElementById(${JSON.stringify(id)}).dataset.enviando && ` +
+          `document.querySelector('#message').textContent.includes(${JSON.stringify(texto)})`
+      );
+    } catch {
+      const estado = await evaluar(`(() => ({
+        mensaje: document.querySelector('#message').textContent,
+        invalidos: [...document.getElementById(${JSON.stringify(id)}).elements]
+          .filter(c => c.willValidate && !c.validity.valid)
+          .map(c => ({ id: c.id, motivo: c.validationMessage }))
+      }))()`);
+      throw new Error('El formulario no completó el guardado: ' + JSON.stringify(estado));
+    }
+  };
+  const comprobarNumericos = async (prefijo) => {
+    await evaluar(`(() => {
+      const tipo = document.getElementById('${prefijo}-document-type');
+      tipo.value = 'DNI'; tipo.dispatchEvent(new Event('change'));
+    })()`);
+    for (const [campo, longitud, valido] of [
+      ['document-number', 8, '01234567'],
+      ['phone', 9, '999123456']
+    ]) {
+      const id = `${prefijo}-${campo}`;
+      await evaluar(`(() => {
+        const control = document.getElementById('${id}');
+        control.value = ''; control.focus();
+      })()`);
+      await enviar('Input.insertText', { text: 'A' });
+      assert.equal(await evaluar(`document.getElementById('${id}').value`), '');
+      await enviar('Input.insertText', { text: valido });
+      assert.equal(await evaluar(`document.getElementById('${id}').value`), valido);
+      await enviar('Input.insertText', { text: '1' });
+      assert.equal(await evaluar(`document.getElementById('${id}').value`), valido);
+      assert.equal(
+        await evaluar(`(() => {
+        const control = document.getElementById('${id}');
+        const correcto = control.checkValidity() && control.maxLength === ${longitud} &&
+          control.inputMode === 'numeric';
+        control.value = '${valido.slice(1)}';
+        const corto = !control.checkValidity();
+        control.value = '${valido}1';
+        const largo = !control.checkValidity();
+        control.value = '${valido.slice(1)}A';
+        const letras = !control.checkValidity();
+        control.value = '';
+        const pegados = ['${valido}1', 'ABC'].every(texto => {
+          const datos = new DataTransfer(); datos.setData('text/plain', texto);
+          const evento = new ClipboardEvent('paste', { clipboardData: datos, cancelable: true });
+          control.dispatchEvent(evento);
+          return evento.defaultPrevented && control.value === '';
+        });
+        return correcto && corto && largo && letras && pegados;
+      })()`),
+        true
+      );
+    }
+    assert.equal(
+      await evaluar(`(() => {
+      const tipo = document.getElementById('${prefijo}-document-type');
+      const numero = document.getElementById('${prefijo}-document-number');
+      const pais = document.getElementById('${prefijo}-document-country');
+      tipo.value = 'PASAPORTE'; tipo.dispatchEvent(new Event('change'));
+      numero.value = 'AB123456789'; pais.value = 'VE';
+      const pasaporte = numero.checkValidity() && numero.inputMode === 'text' && numero.maxLength === 40;
+      tipo.value = 'CE'; tipo.dispatchEvent(new Event('change'));
+      numero.value = 'AB123456789';
+      const carnet = numero.checkValidity() && numero.maxLength === 12;
+      tipo.value = ''; tipo.dispatchEvent(new Event('change'));
+      return pasaporte && carnet;
+    })()`),
+      true
     );
+  };
+  await prueba('DNI y celular: solo dígitos, longitud exacta y pegado sin truncar', async () => {
+    await evaluar("document.querySelector('#nav-student').click()");
+    await esperar("document.querySelector('#student-view').hidden === false");
+    await comprobarNumericos('student');
+  });
   let estudianteId;
   await prueba(
     'registro extranjero y selección dependiente de nivel, grado y sección',
     async () => {
-      await evaluar("document.querySelector('#nav-student').click()");
-      await esperar("document.querySelector('#student-view').hidden === false");
       await evaluar(`(() => {
       const nivel = document.querySelector('#student-level');
       nivel.selectedIndex = nivel.options.length - 1;
@@ -1293,6 +1367,7 @@ async function verificarEstudiantesInterfaz({ t, credenciales, enviar, evaluar, 
     'apoderado registrado, editado y asociado como principal desde formularios',
     async () => {
       await evaluar("document.querySelector('#guardian-new').click()");
+      await comprobarNumericos('guardian');
       await rellenar('guardian-form', {
         nombres: 'Laura Elena',
         apellidos: 'Navegador Apoderada',

@@ -100,10 +100,10 @@ function validarDocumento(cuerpo) {
 }
 
 function validarPersona(cuerpo) {
-  const telefono = textoOpcional(cuerpo.telefono, 'teléfono', 30);
+  const telefono = textoOpcional(cuerpo.telefono, 'celular', 9);
   const correo = textoOpcional(cuerpo.correo, 'correo', 254);
-  if (telefono && (!/^\+?[0-9 ()-]{6,30}$/.test(telefono) || !/\d/.test(telefono))) {
-    rechazar(400, 'Revisa el teléfono: usa números y, si corresponde, prefijo internacional.');
+  if (telefono && !/^[0-9]{9}$/.test(telefono)) {
+    rechazar(400, 'El celular debe contener exactamente nueve dígitos, sin letras ni prefijo.');
   }
   if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
     rechazar(400, 'Introduce un correo válido.');

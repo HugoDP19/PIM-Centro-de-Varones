@@ -399,6 +399,10 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
       const [[antes]] = await pool.execute('SELECT COUNT(*) AS cantidad FROM personas');
       const invalidos = [
         { tipo_documento: 'DNI', numero_documento: '1234', pais_documento: 'PE' },
+        { tipo_documento: 'DNI', numero_documento: '1234567', pais_documento: 'PE' },
+        { tipo_documento: 'DNI', numero_documento: '123456789', pais_documento: 'PE' },
+        { tipo_documento: 'DNI', numero_documento: '1234567A', pais_documento: 'PE' },
+        { tipo_documento: 'DNI', numero_documento: '+1234567', pais_documento: 'PE' },
         { tipo_documento: 'DNI', numero_documento: '12345678', pais_documento: 'VE' },
         { tipo_documento: 'CE', numero_documento: '123', pais_documento: 'PE' },
         { tipo_documento: 'PASAPORTE', numero_documento: 'A<1234', pais_documento: 'VE' },
@@ -412,7 +416,13 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
         { fecha_nacimiento: '2026-05-01' },
         { id_aula: '9223372036854775807' },
         { correo: 'sin-arroba' },
-        { telefono: '<script>' }
+        { telefono: '<script>' },
+        { telefono: '99911122' },
+        { telefono: '9991112223' },
+        { telefono: '99911122A' },
+        { telefono: '999 11 22' },
+        { telefono: '+51 999 111 222' },
+        { telefono: 999111222 }
       ];
       for (const invalido of invalidos) {
         const respuesta = await peticion('estudiantes', 'director', 'POST', {
@@ -495,7 +505,7 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
         ...documento,
         nombres: 'Álvaro Andrés',
         fecha_nacimiento: '2014-06-03',
-        telefono: '+51 999 111 222',
+        telefono: '999111222',
         ...clave
       });
       const ficha = await datos(`estudiantes/${estudiante.id}`, 'director');
@@ -538,6 +548,7 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
           tipo_documento: 'DNI',
           numero_documento: '11234567',
           pais_documento: 'PE',
+          telefono: '999123456',
           ...clave
         },
         201
@@ -549,10 +560,41 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
         tipo_documento: ficha.tipo_documento,
         numero_documento: ficha.numero_documento,
         pais_documento: ficha.pais_documento,
+        telefono: '999123457',
         correo: 'apoderada@example.test',
         ...clave
       };
       await datos(`estudiantes/apoderados/${apoderado.id}`, 'director', 'PUT', editado);
+      assert.equal(
+        (await datos(`estudiantes/apoderados/${apoderado.id}`, 'director')).telefono,
+        '999123457'
+      );
+      for (const telefono of ['99912345', '9991234567', '99912345A', '+51999123456']) {
+        assert.equal(
+          (
+            await peticion('estudiantes/apoderados', 'director', 'POST', {
+              nombres: 'Prueba',
+              apellidos: 'Contacto Inválido',
+              telefono,
+              ...clave
+            })
+          ).status,
+          400
+        );
+        assert.equal(
+          (
+            await peticion(`estudiantes/apoderados/${apoderado.id}`, 'director', 'PUT', {
+              ...editado,
+              telefono
+            })
+          ).status,
+          400
+        );
+      }
+      assert.equal(
+        (await datos(`estudiantes/apoderados/${apoderado.id}`, 'director')).telefono,
+        '999123457'
+      );
       assert.equal(
         (await datos(`estudiantes/apoderados/${apoderado.id}`, 'director')).correo,
         'apoderada@example.test'

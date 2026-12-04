@@ -170,6 +170,8 @@ En los campos generales, son obligatorios al confirmar tipo, título, descripci�
 
 **Relaciones vigentes:** `involucrados.id_persona` permite estudiantes y testigos adultos; solo los estudiantes pueden tener matrícula. Se mantienen las FK compuestas de versión, solicitud y revisión. La confidencialidad cubre el expediente completo; ocultar un testigo a quien ve el resto del caso requeriría diseñar acceso parcial, que sigue fuera del alcance. No se usan participantes_revision ni texto narrativo para sustituir relaciones de testigos.
 
+Validación solicitada para las fichas: DNI de ocho dígitos y celular de nueve dígitos, sin letras ni prefijo. Documento desconocido y celular ausente siguen siendo opcionales; los formatos de carnet de extranjería y pasaporte no cambian. La validación se aplica en interfaz y servidor, sin modificar identidades históricas existentes.
+
 ## 5. Decisiones pendientes
 
 1. Aprobar la matriz: alcance de CT, límites de DO/AU, acceso restringido solo D/SD, PDF y recepción de reportes sensibles sin acceso posterior del registrador.

@@ -59,6 +59,8 @@ El Director verá nueve casos al instalar. Los tres borradores pertenecen a lram
 
 Un estudiante comunica hechos, pero el personal registra con su sesión. El reportante no se añade automáticamente como participante. «Describir otro hecho» permite texto libre dentro de la categoría; las versiones anteriores siguen disponibles en el detalle.
 
+En fichas de estudiantes y apoderados, el DNI exige exactamente 8 dígitos y el celular exactamente 9, sin letras, espacios internos ni prefijo. El formulario limita escritura y pegado; el servidor también rechaza valores inválidos. El celular sigue siendo opcional cuando se desconoce. Carnet de extranjería y pasaporte conservan su formato alfanumérico.
+
 ## Consultar nombres en SSMS
 
 Los nombres y documentos se guardan en `personas`; los identificadores mantienen las relaciones. En **SICE > Vistas > dbo.v_estudiantes** puedes ver código, nombres, apellidos y documento juntos, sin duplicarlos en las tablas. Actualiza el Explorador de objetos si la vista no aparece. Estas consultas son de solo lectura:
@@ -109,7 +111,7 @@ node test/interfaz-browser.js
 
 La última orden incluye SQL Server, Chrome y la instalación desde cero. Requiere permisos de Windows para crear y retirar bases temporales propias. Compara SICE antes/después: pausar el servidor principal durante esa suite y volver a iniciarlo al terminar. No guarda capturas ni PDF. `npm run test:sqlserver` ejecuta la variante sin navegador.
 
-Entrega verificada: **7/7 pruebas básicas y 85/85 de integración/Chrome aprobadas**. La instalación nueva valida datos, siete accesos, permisos SQL, PDF y borradores; repetir el esquema o la inicialización se rechaza sin alterar los datos. SICE local permaneció intacta y el servidor quedó funcionando.
+Entrega verificada: **7/7 pruebas básicas y 86/86 de integración/Chrome aprobadas**. Incluye DNI/celular en formularios y servidor. La instalación nueva valida datos, siete accesos, permisos SQL, PDF y borradores; repetir el esquema o la inicialización se rechaza sin alterar los datos. SICE local permaneció intacta y el servidor quedó funcionando.
 
 ## Límites de entrega
 

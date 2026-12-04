@@ -1,5 +1,13 @@
 # Contexto de SICE-Local
 
+## DNI y celular — 4 de diciembre de 2026
+
+Solicitud del usuario: DNI de exactamente 8 dígitos y celular de exactamente 9, sin letras ni exceso de longitud. El servidor ya exigía DNI válido; se restringió el celular de las fichas de estudiantes/apoderados y se ajustaron los controles de ambos formularios: teclado numérico, longitud, patrón y rechazo de escritura/pegado inválidos sin truncar identificadores. Celular desconocido sigue siendo opcional; carnet y pasaporte mantienen sus formatos alfanuméricos. Sin cambios de SQL ni datos existentes.
+
+Las regresiones cubren longitudes menores/mayores, letras, signos, prefijo, creación y edición de apoderados, ceros iniciales del DNI y escritura/pegado en Chrome. Se eliminó una apertura duplicada del módulo escolar introducida en la secuencia nueva de pruebas; los errores de espera ahora muestran únicamente controles inválidos y mensajes, sin valores privados.
+
+Resultado final: 7/7 pruebas básicas y 86/86 integración/Chrome aprobadas, incluidos los seis roles y la instalación nueva. SICE sin cambios durante la suite, recursos temporales retirados y servidor actualizado reiniciado. El primer intento detectó la doble navegación de la prueba; la repetición completa pasó sin omitir comprobaciones. Esquema de 22 tablas y salud HTTP verificados.
+
 ## Alumnos variados y DNI ficticios — 4 de diciembre de 2026
 
 El usuario autorizó cambiar los nombres repetidos de los estudiantes de demostración y añadir DNI ficticios. Actualizado el lote de 99 alumnos en `schema.sql`: 99 nombres completos y pares de apellidos distintos; documentos de ocho dígitos exclusivos de la demostración, sin afirmar que correspondan a un rango oficial reservado. Se mantienen códigos y aulas. La vista `dbo.v_estudiantes` muestra código, nombres, apellidos y documento juntos, usando `personas` como fuente; las 22 tablas y sus columnas se conservan.

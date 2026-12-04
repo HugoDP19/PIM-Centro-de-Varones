@@ -1905,6 +1905,32 @@ function campoEscolar(contenedor, id, nombre, titulo, tipo = 'text', longitud = 
   return control;
 }
 
+function limitarEntradaNumerica(control) {
+  const permiteInsertar = (texto) => {
+    if (control.inputMode !== 'numeric') {
+      return true;
+    }
+    const resultado =
+      control.value.slice(0, control.selectionStart) + texto +
+      control.value.slice(control.selectionEnd);
+    return /^[0-9]*$/.test(resultado) && resultado.length <= control.maxLength;
+  };
+  control.addEventListener('beforeinput', (evento) => {
+    if (
+      evento.inputType.startsWith('insert') && evento.data !== null &&
+      !permiteInsertar(evento.data)
+    ) {
+      evento.preventDefault();
+    }
+  });
+  control.addEventListener('paste', (evento) => {
+    if (!permiteInsertar(evento.clipboardData.getData('text'))) {
+      evento.preventDefault();
+      aviso(control.title, true);
+    }
+  });
+}
+
 function prepararCamposPersona(prefijo) {
   const contenedor = porId(`${prefijo}-person-fields`);
   const tipo = campoEscolar(
@@ -1920,7 +1946,13 @@ function prepararCamposPersona(prefijo) {
     new Option('Carnet de extranjería', 'CE'),
     new Option('Pasaporte', 'PASAPORTE')
   );
-  campoEscolar(contenedor, `${prefijo}-document-number`, 'numero_documento', 'Número de documento');
+  const documento = campoEscolar(
+    contenedor,
+    `${prefijo}-document-number`,
+    'numero_documento',
+    'Número de documento'
+  );
+  limitarEntradaNumerica(documento);
   const pais = campoEscolar(
     contenedor,
     `${prefijo}-document-country`,
@@ -1929,7 +1961,20 @@ function prepararCamposPersona(prefijo) {
     'select'
   );
   pais.add(new Option('Seleccionar', ''));
-  campoEscolar(contenedor, `${prefijo}-phone`, 'telefono', 'Teléfono, si se conoce', 'tel', 30);
+  const celular = campoEscolar(
+    contenedor,
+    `${prefijo}-phone`,
+    'telefono',
+    'Celular, si se conoce',
+    'tel',
+    9
+  );
+  celular.inputMode = 'numeric';
+  celular.minLength = 9;
+  celular.pattern = '[0-9]{9}';
+  celular.title = 'El celular debe contener exactamente nueve dígitos, sin letras ni prefijo.';
+  celular.placeholder = '9 dígitos';
+  limitarEntradaNumerica(celular);
   campoEscolar(contenedor, `${prefijo}-email`, 'correo', 'Correo, si se conoce', 'email', 254);
   tipo.addEventListener('change', () => actualizarDocumento(prefijo));
   actualizarDocumento(prefijo);
@@ -1945,18 +1990,26 @@ function actualizarDocumento(prefijo) {
   numero.readOnly = !tipo;
   pais.disabled = !tipo || tipo === 'DNI' || tipo === 'CE';
   numero.removeAttribute('pattern');
+  numero.inputMode = tipo === 'DNI' ? 'numeric' : 'text';
+  numero.maxLength = 40;
+  numero.minLength = 0;
   if (!tipo) {
     numero.value = '';
     pais.value = '';
   } else if (tipo === 'DNI') {
     pais.value = 'PE';
+    numero.maxLength = 8;
+    numero.minLength = 8;
     numero.pattern = '[0-9]{8}';
     numero.title = 'Ocho dígitos.';
   } else if (tipo === 'CE') {
     pais.value = 'PE';
+    numero.maxLength = 12;
+    numero.minLength = 9;
     numero.pattern = '[A-Za-z0-9]{9,12}';
     numero.title = 'De 9 a 12 letras o números.';
   } else {
+    numero.minLength = 3;
     numero.pattern = '[A-Za-z0-9]{3,40}';
     numero.title = 'De 3 a 40 letras o números, sin espacios.';
   }
