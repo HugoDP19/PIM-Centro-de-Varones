@@ -1,5 +1,9 @@
 # Contexto de SICE-Local
 
+## Preparación de publicación en main — 4 de diciembre de 2026
+
+El usuario autorizó subir el trabajo para probarlo en el instituto. El remoto contenía tres commits antiguos de demostración SQLite, divergentes de los 19 commits locales. Revisados sus cambios, se concilió el historial conservando íntegra la implementación SQL Server actual, conforme al alcance vigente y AGENTS.md; sin force push ni reescritura del historial remoto. La implementación resultante coincide con la ya validada (7/7 básicas y 86/86 integración/Chrome); solo se añade esta constancia. Archivos privados excluidos y credenciales locales contrastadas con las 113 versiones de archivos salientes sin coincidencias. README conserva la instalación nueva mediante schema.sql e inicialización local; las bases y claves de esta computadora no se trasladan por Git.
+
 ## Celular obligatorio del apoderado — 4 de diciembre de 2026
 
 Registrar y editar un apoderado exige celular de nueve dígitos tanto en el formulario como en la API. Etiquetas «Celular:» y «Correo (opcional)», sin «si se conoce». El correo puede omitirse; el contacto propio del estudiante permanece opcional y se identifica como tal. Sin cambios de esquema ni relleno de contactos existentes; no se alteró el flujo de asociación de personas ya registradas.
