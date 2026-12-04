@@ -1,5 +1,16 @@
 # Contexto de SICE-Local
 
+## Mejora del registro — 3 de diciembre de 2026
+
+Alcance actual autorizado: aclarar el formulario, mostrar cargo/perfil junto a la persona, describir otros hechos dentro de una categoría, simplificar la consulta de guardados anteriores, destacar el colegio y suavizar el guinda del PDF. Sustituye el alcance de comentarios de noviembre; no autoriza publicar ni cargar datos ficticios en SICE.
+
+- «Describir otro hecho» usa título y descripción libres. El servidor valida la categoría y conserva mínimos y reserva. Al guardar por primera vez crea una clasificación general por categoría en la tabla existente, dentro de la misma transacción; no crea un tipo por cada texto ni carga catálogos al iniciar. Conserva como mínimo el mayor requisito de los tipos activos de esa categoría, y al menos un estudiante salvo Seguridad.
+- El selector identifica cargo y perfiles; la relación con el colegio se selecciona automáticamente cuando solo existe una. La matrícula opcional se presenta como aula del estudiante en la fecha del hecho y se oculta para adultos.
+- Las copias anteriores permanecen en «Ver guardados anteriores», cerrado inicialmente, con fecha, título, descripción, lugar y reportante. Sin eliminación del historial.
+- SICE contiene una sola aula (5.º primaria A). En la comprobación inicial había seis borradores del docente y una incidencia confirmada del director. Los borradores ajenos no se comparten; no se inventan aulas ni expedientes para llenar las listas.
+- SQL Server, las 22 tablas, cuentas, permisos y registros conservados. Las actualizaciones remotas de `main` con SQLite no se incorporaron.
+- Validación final: `npm test` 7/7 y `node test/interfaz-browser.js` 77/77, sin fallos. Incluye cargos en selector, opción de texto libre, rechazo de categorías inválidas/ambiguas, acceso del Administrador bloqueado, mínimos, reserva y reutilización de clasificación. Comparación de SICE sin cambios durante la suite y recursos temporales retirados. Servidor reiniciado con la versión actual; salud y portada HTTP 200.
+
 ## Estado vigente — 27 de noviembre de 2026
 
 Proyecto de la I.E.P. N.° 20874 Centro de Varones, San Vicente de Cañete. Los estudiantes son varones; personal y reportantes pueden ser hombres o mujeres. Conservar el logo original de image/, el diseño blanco y guinda y la interfaz responsive.

@@ -96,3 +96,7 @@ h2 { font-size: 1.85rem; font-weight: 700; letter-spacing: -.04em; margin-bottom
   h1 { font-size: 2rem; }
   h2 { font-size: 1.6rem; }
 }
+
+.school-number { font-size: 1.35rem; font-weight: 700; color: var(--school-red); }
+#school-title { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+.identity .institution { font-size: 1.1rem; color: var(--ink); }

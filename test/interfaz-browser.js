@@ -247,6 +247,9 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
     await esperar("document.querySelector('#incident-rows').children.length === 20");
     await evaluar("document.querySelector('#nav-new').click()");
     await esperar("document.querySelector('#form-view').hidden === false");
+    assert.equal(await evaluar("[...document.querySelector('#reporter').options].some(o => o.textContent.includes('Director'))"), true);
+    await evaluar("document.querySelector('#category').value = 'disciplina'; document.querySelector('#category').dispatchEvent(new Event('change')); document.querySelector('#other-incident').click()");
+    assert.equal(await evaluar("document.querySelector('#incident-type').value === 'otro' && document.activeElement.id === 'incident-title' && document.querySelector('#rule-help').textContent.includes('reglamento')"), true);
     await evaluar("document.querySelector('#category').value = 'salud'; document.querySelector('#category').dispatchEvent(new Event('change'))");
     assert.equal(await evaluar("Boolean(document.querySelector('#field-sintomas_observados')) && !document.querySelector('#field-gravedad_disciplinaria') && document.querySelector('#confidentiality').value === 'restringida'"), true);
     await verificarPanel('formulario-salud');

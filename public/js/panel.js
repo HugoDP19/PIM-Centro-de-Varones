@@ -40,7 +40,7 @@ const campos = {
       'Gravedad disciplinaria',
       ['por_evaluar', 'leve', 'grave', 'muy_grave']
     ],
-    ['norma_referida', 'Norma referida, si se conoce', 'texto']
+    ['norma_referida', 'Regla del colegio relacionada (opcional)', 'texto']
   ],
   salud: [
     ['sintomas_observados', 'Síntomas u observaciones, sin diagnóstico', 'area'],
@@ -253,7 +253,7 @@ function selectorPersonas(select) {
       select,
       filas,
       (p) => p.id,
-      (p) => `${p.nombres} ${p.apellidos}`,
+      nombrePersona,
       seleccionado
     );
     termino = buscar;
@@ -402,6 +402,18 @@ function camposCategoria(valores = {}) {
       input.value = valor;
     }
     grupo.append(label, input);
+    if (nombre === 'norma_referida') {
+      input.placeholder = 'Ejemplo: respetar los turnos para hablar';
+      const ayuda = elemento(
+        'div',
+        'Escribe la regla de convivencia o del reglamento relacionada con el hecho. ' +
+          'Si no la conoces, deja este campo vacío.',
+        'form-text'
+      );
+      ayuda.id = 'rule-help';
+      input.setAttribute('aria-describedby', ayuda.id);
+      grupo.append(ayuda);
+    }
     porId('specific-fields').append(grupo);
   }
   const reserva = ['salud', 'proteccion_estudiantil'].includes(porId('category').value);
@@ -419,14 +431,35 @@ function tipos(id) {
     (t) => t.nombre,
     id
   );
+  if (porId('category').value) {
+    porId('incident-type').add(new Option('Otro hecho: describir con mis palabras', 'otro'));
+  }
   minimo();
 }
 
 function minimo() {
   const tipo = catalogo.tipos.find((t) => String(t.id) === porId('incident-type').value);
+  if (porId('incident-type').value === 'otro') {
+    const minimos = catalogo.tipos
+      .filter((t) => t.categoria === porId('category').value)
+      .map((t) => Number(t.minimo_estudiantes));
+    const minimo = Math.max(porId('category').value === 'seguridad' ? 0 : 1, ...minimos);
+    porId('minimum').textContent = 'Escribe qué ocurrió en el título y la descripción. ' +
+      `Para confirmar: al menos ${minimo} estudiante(s).`;
+    return;
+  }
   porId('minimum').textContent = tipo
     ? `Al confirmar: mínimo ${tipo.minimo_estudiantes} estudiante(s).`
     : '';
+}
+
+function nombrePersona(persona) {
+  const perfiles = [
+    persona.es_personal ? (cargos[persona.rol] || 'Personal del colegio') : null,
+    persona.es_estudiante ? 'Estudiante' : null,
+    persona.es_apoderado ? 'Apoderado' : null
+  ].filter(Boolean);
+  return `${persona.nombres} ${persona.apellidos} · ${perfiles.join(' / ') || 'Persona externa'}`;
 }
 
 function condicion(valor = '') {
@@ -441,7 +474,16 @@ function condicion(valor = '') {
   if (p && !lista.length) {
     lista.push('externo');
   }
-  opciones(porId('reporter-condition'), lista, (v) => v, estado, valor);
+  const etiquetas = {
+    personal: 'Personal del colegio',
+    estudiante: 'Estudiante',
+    apoderado: 'Madre, padre o apoderado',
+    externo: 'Persona externa'
+  };
+  opciones(
+    porId('reporter-condition'), lista, (v) => v, (v) => etiquetas[v],
+    valor || (lista.length === 1 ? lista[0] : '')
+  );
 }
 
 function involucrado(valores = {}) {
@@ -458,7 +500,7 @@ function involucrado(valores = {}) {
   }
   const persona = selector('Persona', 'col-md-4');
   const participacion = selector('Participación', 'col-md-3');
-  const matricula = selector('Matrícula, si corresponde', 'col-md-4');
+  const matricula = selector('Aula del estudiante en la fecha del hecho (opcional)', 'col-md-4');
   persona.dataset.persona = '';
   participacion.dataset.participacion = '';
   matricula.dataset.matricula = '';
@@ -466,7 +508,7 @@ function involucrado(valores = {}) {
     persona,
     catalogo.personas,
     (p) => p.id,
-    (p) => `${p.nombres} ${p.apellidos}`,
+    nombrePersona,
     valores.id_persona
   );
   opciones(
@@ -476,7 +518,11 @@ function involucrado(valores = {}) {
     estado,
     valores.participacion
   );
+  const ayudaMatricula = elemento('div', '', 'form-text');
+  matricula.parentElement.parentElement.append(ayudaMatricula);
   function cargarMatricula(id) {
+    const seleccionada = catalogo.personas.find((p) => String(p.id) === persona.value);
+    matricula.parentElement.parentElement.hidden = !seleccionada?.es_estudiante;
     opciones(
       matricula,
       catalogo.matriculas.filter((m) => String(m.id_persona) === persona.value),
@@ -484,6 +530,10 @@ function involucrado(valores = {}) {
       (m) => `${m.nivel} · ${m.grado}.º ${m.seccion} · ${m.anio_lectivo}`,
       id
     );
+    matricula.options[0].textContent = 'Sin vincular a un aula';
+    ayudaMatricula.textContent = matricula.options.length > 1
+      ? 'Selecciona el aula a la que pertenecía cuando ocurrió el hecho. No se crea ni cambia su matrícula.'
+      : 'Este estudiante no tiene matrículas registradas. Puedes continuar sin seleccionar un aula.';
   }
   cargarMatricula(valores.id_matricula);
   persona.addEventListener('change', () => cargarMatricula());
@@ -531,7 +581,7 @@ async function formulario(datos) {
     porId('reporter'),
     catalogo.personas,
     (p) => p.id,
-    (p) => `${p.nombres} ${p.apellidos}`,
+    nombrePersona,
     datos?.version.id_reportante
   );
   selectorPersonas(porId('reporter'));
@@ -614,7 +664,9 @@ function contenidoFormulario() {
     lugar = porId('place-other').value.trim();
   }
   const cuerpo = {
-    id_tipo: porId('incident-type').value,
+    ...(porId('incident-type').value === 'otro'
+      ? { categoria_otro: porId('category').value }
+      : { id_tipo: porId('incident-type').value }),
     titulo: porId('incident-title').value.trim(),
     descripcion: porId('description').value.trim(),
     lugar,
@@ -1051,13 +1103,29 @@ function mostrarDocumentos(datos, destino) {
     );
   }
   if (datos.versiones.length > 1) {
-    const seccion = bloque('Versiones conservadas', destino);
+    const seccion = elemento('details', undefined, 'record-block');
+    seccion.append(elemento('summary', 'Ver guardados anteriores'));
+    seccion.append(elemento(
+      'p',
+      'Cada vez que guardas se conserva una copia. El contenido actual aparece arriba; ' +
+        'estas copias permiten consultar los cambios anteriores.',
+      'small text-secondary'
+    ));
+    destino.append(seccion);
     for (const version of datos.versiones) {
       const contenido = elemento('details');
       contenido.append(
-        elemento('summary', 'Versión ' + version.numero_version + ' → ' + version.estado_version)
+        elemento('summary', `Guardado ${version.numero_version} · ` +
+          `${fecha(version.creada_en)} · ${estado(version.estado_version)}`)
       );
+      contenido.append(elemento('h4', version.titulo, 'h6 mt-2'));
       contenido.append(elemento('p', version.descripcion, 'record-text'));
+      contenido.append(elemento(
+        'p',
+        `Lugar: ${version.lugar || 'Sin precisar'} · ` +
+          `Reportó: ${version.nombre_reportante || 'Sin precisar'}`,
+        'small text-secondary'
+      ));
       seccion.append(contenido);
     }
   }
@@ -1562,6 +1630,15 @@ porId('category').addEventListener('change', () => {
   camposCategoria();
 });
 porId('incident-type').addEventListener('change', minimo);
+porId('other-incident').addEventListener('click', () => {
+  if (!porId('category').value) {
+    porId('category').reportValidity();
+    return;
+  }
+  porId('incident-type').value = 'otro';
+  minimo();
+  porId('incident-title').focus();
+});
 porId('reporter').addEventListener('change', () => condicion());
 porId('add-person').addEventListener('click', () => involucrado());
 porId('account-action').addEventListener('change', camposAutorizacion);

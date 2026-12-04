@@ -17,7 +17,10 @@ test('servidor, portada y recursos locales', async (t) => {
   assert.equal(health.headers.get('x-powered-by'), null);
   const page = await fetch(base);
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /I.E.P. N.° 20874 Centro de Varones, San Vicente de Cañete\./);
+  const portada = await page.text();
+  assert.match(portada, /I\.E\.P\. N\.° 20874<\/p>/);
+  assert.match(portada, /<h1 id="school-title">Centro de Varones<\/h1>/);
+  assert.match(portada, /<p class="institution">San Vicente de Cañete<\/p>/);
   for (const path of ['/image/images.jpg', '/vendor/bootstrap.min.css', '/css/styles.css', '/js/main.js']) {
     const response = await fetch(`${base}${path}`);
     assert.equal(response.status, 200, path);

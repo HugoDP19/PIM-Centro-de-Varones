@@ -368,7 +368,10 @@ export async function cerrarVinculo(db, id, fecha) {
 }
 
 const identidadPersona = `
-    p.id, p.nombres, p.apellidos, p.es_personal, CASE
+    p.id, p.nombres, p.apellidos, p.es_personal,
+    (SELECT TOP (1) r.codigo FROM usuarios u JOIN roles r ON r.id = u.id_rol
+      WHERE u.id_persona = p.id AND u.activo = 1 ORDER BY u.id) AS rol,
+    CASE
     WHEN EXISTS(SELECT 1
     FROM estudiantes e
     WHERE e.id_persona = p.id
@@ -463,6 +466,27 @@ export async function catalogos(db, usuario) {
     'SELECT DISTINCT nivel, grado, seccion FROM aulas ORDER BY nivel, grado, seccion'
   );
   return { tipos, aulas, ...(await buscarPersonas(db, usuario)) };
+}
+
+// Usa una clasificación general sin convertir el texto libre en un catálogo de tipos.
+export async function tipoGeneral(db, categoria) {
+  const nombre = 'Otro hecho de la categoría';
+  const [[existente]] = await db.execute(
+    'SELECT * FROM tipos_incidencia WITH (UPDLOCK, HOLDLOCK) WHERE categoria = ? AND nombre = ?',
+    [categoria, nombre]
+  );
+  if (existente) {
+    return existente.activo ? existente : null;
+  }
+  const [[limite]] = await db.execute(
+    'SELECT MAX(minimo_estudiantes) AS minimo FROM tipos_incidencia WHERE categoria = ? AND activo = 1',
+    [categoria]
+  );
+  const minimo = Math.max(categoria === 'seguridad' ? 0 : 1, Number(limite.minimo || 0));
+  const id = await insertar(db, 'tipos_incidencia', {
+    categoria, nombre, minimo_estudiantes: minimo, activo: 1
+  });
+  return { id, categoria, minimo_estudiantes: minimo };
 }
 
 export async function persona(db, id) {

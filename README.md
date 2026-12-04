@@ -42,6 +42,18 @@ El esquema vacío no crea personal, cuentas ni catálogos. Su provisión inicial
 
 La base local conserva seis cuentas activas, tres estudiantes y seis borradores sintéticos de presentación. Las claves permanecen en el archivo privado existente. Para exportar un borrador hay que completar sus campos y confirmarlo. No trasladar estos registros a una instalación con información real. El servidor nunca carga datos sintéticos.
 
+## Completar una incidencia
+
+El selector de personas muestra el cargo o perfil junto al nombre. La relación con el colegio indica si reporta como personal, estudiante, apoderado o persona externa. «Agregar estudiante o testigo» vincula una persona existente al hecho; no registra una ficha nueva.
+
+Si el tipo no describe lo ocurrido, selecciona la categoría y pulsa **Describir otro hecho**. Redacta el título y la descripción libremente; se mantienen los campos de esa categoría, los mínimos de estudiantes y las restricciones de acceso. El texto no se convierte en un nuevo tipo del catálogo.
+
+La regla del colegio es opcional: puede ser una norma de convivencia y quedar vacía si se desconoce. Interna no significa pública; los casos restringidos requieren acceso autorizado de Director/Subdirector. La matrícula opcional identifica el aula del estudiante cuando ocurrió el hecho. Solo aparecen aulas existentes; «Otro lugar» permite escribir una ubicación sin crear una matrícula.
+
+Los borradores solo son visibles para quien los registró. Tras confirmar, la consulta depende del ámbito y los permisos. **Ver guardados anteriores** permite consultar las copias conservadas sin ocupar la vista principal.
+
+Validación del 3 de diciembre de 2026: 7/7 pruebas básicas y 77/77 de integración/Chrome. La suite comprobó SICE antes/después sin cambios; las escrituras se hicieron en una base temporal. Portada con identidad institucional destacada y PDF con guinda más discreto.
+
 ## Estudiantes y apoderados
 
 1. Entra con un rol autorizado y abre **Estudiantes y apoderados**. Busca por nombre, documento o código; el filtro de grado corresponde a la matrícula vigente.

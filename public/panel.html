@@ -33,7 +33,7 @@
       </div>
       <p class="small text-secondary">Solo aparecen los expedientes incluidos en tu permiso y ámbito de consulta.</p>
       <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Código</th><th>Fecha de registro</th><th>Categoría y título</th><th>Estado</th><th>Prioridad</th><th><span class="visually-hidden">Acción</span></th></tr></thead><tbody id="incident-rows"></tbody></table></div>
-      <p id="list-empty" hidden>No hay expedientes disponibles con estos filtros.</p>
+      <p id="list-empty" hidden>No hay incidencias disponibles con estos filtros. Los borradores solo los ve quien los registró; al confirmarlos se comparten según los permisos del caso.</p>
       <p id="page-summary" class="small text-secondary mt-3" role="status"></p>
       <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="Páginas de incidencias">
         <button id="previous-page" class="btn btn-sm btn-outline-primary" disabled>Anterior</button>
@@ -47,24 +47,24 @@
       <form id="incident-form">
         <fieldset class="mb-4"><legend class="section-legend">Datos generales</legend><div class="row g-3">
           <div class="col-md-6"><label class="form-label" for="category">Categoría</label><select id="category" class="form-select" required></select></div>
-          <div class="col-md-6"><label class="form-label" for="incident-type">Tipo de incidencia</label><select id="incident-type" class="form-select" required></select><div id="minimum" class="form-text"></div></div>
-          <div class="col-12"><label class="form-label" for="incident-title">Título</label><input id="incident-title" class="form-control" maxlength="200" required></div>
+          <div class="col-md-6"><label class="form-label" for="incident-type">Tipo de incidencia</label><select id="incident-type" class="form-select" required></select><button id="other-incident" class="btn btn-sm btn-outline-primary mt-2" type="button">Describir otro hecho</button><div id="minimum" class="form-text" aria-live="polite"></div></div>
+          <div class="col-12"><label class="form-label" for="incident-title">¿Qué ocurrió? Resume el hecho en una frase</label><input id="incident-title" class="form-control" maxlength="200" required></div>
           <div class="col-md-6"><label class="form-label" for="occurred">Fecha y hora del hecho (Lima)</label><input id="occurred" class="form-control" type="datetime-local"><div class="form-text">Puede quedar sin precisar si se desconoce.</div></div>
           <div class="col-md-6"><label class="form-label" for="place">Lugar</label><select id="place" class="form-select"></select></div>
-          <div id="place-classroom-group" class="col-md-6" hidden><label class="form-label" for="place-classroom">Aula: nivel, grado y sección</label><select id="place-classroom" class="form-select"></select></div>
+          <div id="place-classroom-group" class="col-md-6" hidden><label class="form-label" for="place-classroom">Aula: nivel, grado y sección</label><select id="place-classroom" class="form-select"></select><div class="form-text">Solo aparecen las aulas registradas. Si falta el lugar, selecciona «Otro lugar» y escríbelo; esto no crea una matrícula.</div></div>
           <div id="place-other-group" class="col-md-6" hidden><label class="form-label" for="place-other">Especifica el otro lugar</label><input id="place-other" class="form-control" maxlength="255"></div>
           <div class="col-12"><label class="form-label" for="description">Descripción objetiva de los hechos</label><textarea id="description" class="form-control" rows="5" maxlength="20000" required></textarea><div class="form-text">Diferencia lo observado de lo reportado. Evita diagnósticos o atribuir responsabilidad sin verificación.</div></div>
           <div class="col-md-4"><label class="form-label" for="priority">Prioridad de atención</label><select id="priority" class="form-select"><option value="normal">Normal</option><option value="baja">Baja</option><option value="alta">Alta</option><option value="urgente">Urgente</option></select></div>
-          <div class="col-md-4"><label class="form-label" for="confidentiality">Confidencialidad</label><select id="confidentiality" class="form-select"><option value="interna">Interna</option><option value="restringida">Restringida</option></select></div>
+          <div class="col-md-4"><label class="form-label" for="confidentiality">¿Quién puede consultar este caso?</label><select id="confidentiality" class="form-select"><option value="interna">Interna: según los permisos del personal</option><option value="restringida">Restringida: Director y Subdirector autorizados</option></select><div class="form-text">Interna no significa visible para todos. Salud, protección estudiantil y datos sensibles siempre tienen acceso restringido.</div></div>
           <div class="col-md-4"><label class="form-label" for="sensitive">¿Contiene información sensible?</label><select id="sensitive" class="form-select" required><option value="">Seleccionar</option><option value="true">Sí</option><option value="false">No</option></select><div class="form-text">Incluye testigos confidenciales, presunta violencia o vulneración de derechos.</div></div>
         </div></fieldset>
         <fieldset class="mb-4"><legend class="section-legend">Datos de la categoría</legend><div id="specific-fields" class="row g-3"></div></fieldset>
-        <fieldset class="mb-4"><legend class="section-legend">Reportante y registrador</legend><div class="row g-3">
+        <fieldset class="mb-4"><legend class="section-legend">¿Quién comunica el hecho?</legend><div class="row g-3">
           <div class="col-md-6"><label class="form-label" for="reporter">Persona que reporta el hecho</label><select id="reporter" class="form-select" required></select></div>
-          <div class="col-md-6"><label class="form-label" for="reporter-condition">Condición del reportante</label><select id="reporter-condition" class="form-select" required></select></div>
-          <div class="col-12"><label class="form-label" for="registrar">Registrador (de tu sesión)</label><input id="registrar" class="form-control" readonly disabled></div>
+          <div class="col-md-6"><label class="form-label" for="reporter-condition">Relación de esta persona con el colegio</label><select id="reporter-condition" class="form-select" required></select><div class="form-text">Se completa según la persona seleccionada. Si tiene más de una relación, elige en calidad de qué comunica el hecho.</div></div>
+          <div class="col-12"><label class="form-label" for="registrar">Tú registras este reporte</label><input id="registrar" class="form-control" readonly disabled></div>
         </div></fieldset>
-        <fieldset class="mb-4"><legend class="section-legend">Personas involucradas</legend><p class="small text-secondary">El mínimo de estudiantes depende del tipo. Una persona adulta puede figurar como testigo sin matrícula. Las identidades reservadas no se ofrecen en catálogos de accesos sin permiso.</p><div id="involved-rows"></div><button id="add-person" class="btn btn-sm btn-outline-primary mt-2" type="button">Añadir persona</button></fieldset>
+        <fieldset class="mb-4"><legend class="section-legend">Personas involucradas</legend><p class="small text-secondary">Selecciona a quienes participaron en el hecho y señala si fueron afectados, testigos u otros involucrados. Este botón vincula personas ya registradas; no crea una ficha nueva.</p><div id="involved-rows"></div><button id="add-person" class="btn btn-sm btn-outline-primary mt-2" type="button">Agregar estudiante o testigo</button></fieldset>
         <div class="d-flex flex-wrap gap-2"><button id="save-draft" class="btn btn-primary" type="submit">Guardar borrador y revisar</button><button id="cancel-form" class="btn btn-outline-primary" type="button">Volver al listado</button></div>
       </form>
     </section>

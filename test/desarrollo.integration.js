@@ -579,4 +579,27 @@ test('Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento 
   );
   await renovarSesiones();
   await verificarEstudiantes({ t, pool, datos, peticion, claves, cuerpo });
+  await t.test('texto libre por categoría conserva mínimos, reserva, auditoría y clasificación', async () => {
+    const catalogo = await datos(`incidencias/personas?id=${usuarios.director.id_persona}`, 'director');
+    assert.ok(catalogo.personas.some(p => p.rol === 'director'));
+    const libre = { ...cuerpo('disciplina'), categoria_otro: 'disciplina' };
+    delete libre.id_tipo;
+    assert.equal((await peticion('incidencias', 'administrador', 'POST', libre)).status, 403);
+    assert.equal((await peticion('incidencias', 'director', 'POST', { ...libre, categoria_otro: 'invalida' })).status, 400);
+    assert.equal((await peticion('incidencias', 'director', 'POST', { ...libre, id_tipo: cuerpo('disciplina').id_tipo })).status, 400);
+    const creado = await datos('incidencias', 'director', 'POST', libre, 201);
+    const detalle = await datos(`incidencias/${creado.id}`, 'director');
+    assert.equal(detalle.version.categoria, 'disciplina');
+    assert.equal(detalle.version.descripcion, libre.descripcion);
+    assert.ok(Number(detalle.version.minimo_estudiantes) >= 1);
+    assert.ok(detalle.historial.some(h => h.accion === 'incidencia_creada'));
+    const sinAlumnos = await datos('incidencias', 'director', 'POST', { ...libre, involucrados: [] }, 201);
+    assert.equal((await peticion(`incidencias/${sinAlumnos.id}/confirmar`, 'director', 'POST')).status, 400);
+    const repetido = await datos(`incidencias/${sinAlumnos.id}`, 'director');
+    assert.equal(String(repetido.version.id_tipo), String(detalle.version.id_tipo));
+    const salud = { ...cuerpo('salud'), categoria_otro: 'salud' };
+    delete salud.id_tipo;
+    const sensible = await datos('incidencias', 'director', 'POST', salud, 201);
+    assert.equal((await datos(`incidencias/${sensible.id}`, 'director')).incidencia.confidencialidad, 'restringida');
+  });
 });

@@ -259,6 +259,7 @@ async function validarInvolucrados(conexion, filas, usuario, ocurridaEn) {
 export async function validarRegistro(conexion, usuario, cuerpo) {
   const permitidos = [
     'id_tipo',
+    'categoria_otro',
     'titulo',
     'descripcion',
     'ocurrida_en',
@@ -277,7 +278,16 @@ export async function validarRegistro(conexion, usuario, cuerpo) {
       'La solicitud contiene campos no permitidos; la autoría se obtiene de la sesión.'
     );
   }
-  const tipo = await consultas.tipoIncidencia(conexion, validarIdentificador(cuerpo.id_tipo));
+  if (
+    cuerpo.categoria_otro !== undefined &&
+    (cuerpo.id_tipo !== undefined || typeof cuerpo.categoria_otro !== 'string' ||
+      !Object.hasOwn(camposCategoria, cuerpo.categoria_otro))
+  ) {
+    rechazar(400, 'Selecciona una categoría válida para describir otro hecho.');
+  }
+  const tipo = cuerpo.categoria_otro !== undefined
+    ? await consultas.tipoGeneral(conexion, cuerpo.categoria_otro)
+    : await consultas.tipoIncidencia(conexion, validarIdentificador(cuerpo.id_tipo));
   if (!tipo) {
     rechazar(400, 'Selecciona un tipo de incidencia activo.');
   }

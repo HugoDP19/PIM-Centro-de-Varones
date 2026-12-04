@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdfkit';
 import { fileURLToPath } from 'node:url';
 
-const guinda = '#881d32';
+const guinda = '#654b52';
 const fecha = (valor) =>
   valor
     ? new Intl.DateTimeFormat('es-PE', {
