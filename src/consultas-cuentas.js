@@ -6,6 +6,10 @@ export async function catalogosCuentas(db) {
       u.id_rol,
       u.nombre_usuario,
       u.activo,
+      p.codigo_interno,
+      p.tipo_documento,
+      p.numero_documento,
+      p.pais_documento,
       CONCAT(p.nombres, ' ', p.apellidos) AS nombre,
       r.codigo AS rol
     FROM usuarios u
@@ -16,6 +20,9 @@ export async function catalogosCuentas(db) {
   `);
   const [personas] = await db.execute(`
     SELECT p.id,
+      p.tipo_documento,
+      p.numero_documento,
+      p.pais_documento,
       CONCAT(p.nombres, ' ', p.apellidos) AS nombre
     FROM personas p
     WHERE p.es_personal = 1

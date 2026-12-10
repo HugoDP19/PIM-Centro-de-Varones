@@ -630,7 +630,7 @@ function nombrePersona(persona) {
     persona.es_estudiante ? 'Estudiante' : null,
     persona.es_apoderado ? 'Apoderado' : null
   ].filter(Boolean);
-  return `${persona.nombres} ${persona.apellidos} · ${perfiles.join(' / ') || 'Persona externa'}`;
+  return `${persona.nombres} ${persona.apellidos} · ${perfiles.join(' / ') || 'Persona externa'} · ${documentoPersona(persona)}`;
 }
 
 function condicion(valor = '') {
@@ -1421,7 +1421,8 @@ function camposAutorizacion() {
   porId('authorization-fields').replaceChildren();
   const tipo = porId('account-action').value;
   if (tipo === 'crear_cuenta') {
-    campoCuenta('id_persona', 'Personal sin cuenta', cuentaCatalogo.personas);
+    campoCuenta('id_persona', 'Personal sin cuenta', cuentaCatalogo.personas, undefined,
+      (persona) => `${persona.nombre} · ${documentoPersona(persona)}`);
   }
   if (
     [
@@ -1563,6 +1564,11 @@ function mostrarCuentas() {
         );
       } else {
         celda.textContent = valor;
+        if (indice === 0) {
+          celda.append(elemento('small',
+            `Persona ${String(cuenta.id_persona).padStart(3, '0')} · ${documentoPersona(cuenta)}`,
+            'd-block text-secondary'));
+        }
       }
       fila.append(celda);
     });
@@ -2205,7 +2211,7 @@ async function abrirEstudiante(id) {
   porId('student-enrollment').hidden = true;
   porId('student-enrollment').disabled = true;
   porId('student-history').hidden = false;
-  porId('student-form-title').textContent = 'Editar estudiante';
+  porId('student-form-title').textContent = `Editar estudiante · Persona ${String(estudianteActual.id).padStart(3, '0')}`;
   porId('student-save').textContent = 'Guardar cambios del estudiante';
   porId('enrollment-form').reset();
   cargarNiveles('enrollment');
@@ -2213,7 +2219,7 @@ async function abrirEstudiante(id) {
     ...ficha.matriculas.map((matricula) =>
       elemento(
         'p',
-        `${matricula.anio_lectivo} · ${matricula.nivel} · ` +
+        `MAT-${String(matricula.id).padStart(6, '0')} · ${matricula.anio_lectivo} · ${matricula.nivel} · ` +
           `${matricula.grado}.º ${matricula.seccion}: ${fechaCivil(matricula.fecha_inicio)} — ` +
           (matricula.fecha_fin ? fechaCivil(matricula.fecha_fin) : 'vigente'),
         'small mb-1'

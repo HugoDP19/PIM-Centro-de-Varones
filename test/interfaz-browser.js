@@ -1,5 +1,5 @@
 // Prueba automatizada con Chrome local: node test/interfaz-browser.js
-// Usa la copia temporal de la suite SQL Server. No guarda capturas ni descarga navegadores.
+// Usa bases temporales; no guarda capturas ni PDF.
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, access, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -11,7 +11,7 @@ import { personalEscolar } from './datos.js';
 const pausa = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Abre Chrome con un perfil temporal y prepara la comunicación con DevTools.
-export async function verificarInterfaz(base, credenciales, expirarSesion, prepararRegresiones) {
+export async function verificarInterfaz(base, credenciales, expirarSesion, prepararRegresiones, opcionesPrueba = {}) {
   const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
   await access(chrome);
   const perfil = await mkdtemp(join(tmpdir(), 'sice-preview-'));
@@ -157,6 +157,45 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
       assert.equal(medidas.documento, medidas.disponible, `Desbordamiento a ${ancho}px`);
       assert.ok(medidas.logo && medidas.formulario && medidas.botonDentro);
       console.log(JSON.stringify({ ancho, ...medidas }));
+    }
+    if (opcionesPrueba.presentacion) {
+      await enviar('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+      assert.match(await evaluar('document.body.innerText'), /Entorno de demostración/);
+      if (!credenciales?.DIRECTOR_PASSWORD) return;
+      await evaluar(`document.querySelector('#username').value='rsalazar';
+        document.querySelector('#password').value=${JSON.stringify(credenciales.DIRECTOR_PASSWORD)};
+        document.querySelector('#login-form').requestSubmit();`);
+      await esperar("document.querySelectorAll('#incident-rows tr').length === 9");
+      const lista = await evaluar("document.querySelector('#incident-rows').innerText");
+      assert.match(lista, /INC-\d{6}/);
+      assert.doesNotMatch(lista, /\[PRÁCTICA\]|\bDEMO\b|\bTEST\b|fictici[oa]/i);
+      const inicioDetalle = performance.now();
+      await evaluar("document.querySelector('#incident-rows button').click()");
+      await esperar("document.querySelector('#detail-view')?.hidden === false");
+      const detalleMs = Math.round(performance.now() - inicioDetalle);
+      assert.doesNotMatch(await evaluar("document.querySelector('#detail-content').innerText"),
+        /\[PRÁCTICA\]|\bDEMO\b|Caso ficticio|Seguimiento ficticio/);
+      await evaluar("document.querySelector('#nav-student').click()");
+      await esperar("document.querySelector('#student-view')?.hidden === false");
+      const inicioBusqueda = performance.now();
+      await evaluar("document.querySelector('#student-search').value='EST-2026-00001'; document.querySelector('#student-search-form').requestSubmit()");
+      await esperar("document.querySelector('#student-results')?.innerText.includes('EST-2026-00001') && document.querySelectorAll('#student-results button').length === 1");
+      await evaluar("document.querySelector('#student-results button').click()");
+      await esperar("document.querySelector('#student-guardians')?.innerText.includes('Jorge Luis Quispe Palomino')");
+      const busquedaFichaMs = Math.round(performance.now() - inicioBusqueda);
+      assert.match(await evaluar("document.querySelector('#student-enrollments').innerText"), /MAT-\d{6}/);
+      assert.match(await evaluar("document.querySelector('#student-form-title').innerText"), /Persona \d{3,}/);
+      console.log('MEDICION_DIGITAL ' + JSON.stringify({ metodo: 'Chrome automatizado; espera de hasta 100 ms por sondeo', detalleMs, busquedaFichaMs }));
+      await evaluar("document.querySelector('#logout').click()");
+      await esperar("document.querySelector('#login-form')?.hidden === false");
+      await evaluar(`document.querySelector('#username').value='hugodp19';
+        document.querySelector('#password').value=${JSON.stringify(credenciales.ADMINISTRADOR_PASSWORD)};
+        document.querySelector('#login-form').requestSubmit();`);
+      await esperar("document.querySelectorAll('#account-rows tr').length === 7");
+      assert.match(await evaluar("document.querySelector('#account-rows').innerText"), /Persona \d{3,}/);
+      assert.equal(erroresJavaScript, 0);
+      console.log('Chrome: expedientes iniciales, estudiante, matrícula y apoderado verificados.');
+      return;
     }
     await evaluar(
       "document.querySelector('#username').value = 'lramos'; document.querySelector('#password').value = 'incorrecta-solo-local'; document.querySelector('#login-form').requestSubmit();"
@@ -1380,7 +1419,7 @@ async function verificarEstudiantesInterfaz({ t, credenciales, enviar, evaluar, 
     );
     await evaluar("document.querySelector('#student-results button').click()");
     await esperar(
-      "document.querySelector('#student-form-title').textContent === 'Editar estudiante'"
+      "document.querySelector('#student-form-title').textContent.startsWith('Editar estudiante · Persona ')"
     );
     await rellenar('student-form', {
       nombres: 'Mateo Alejandro',

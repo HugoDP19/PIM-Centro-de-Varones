@@ -383,7 +383,7 @@ export function rutasEstudiantes(pool) {
       }
       const id = await consultas.insertar(db, 'personas', {
         ...persona,
-        codigo_interno: `EST-${codigo}`,
+        codigo_interno: codigo.startsWith('EST-') ? codigo : `EST-${codigo}`,
         es_personal: 0,
         activo: 1
       });
