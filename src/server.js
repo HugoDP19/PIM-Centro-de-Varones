@@ -12,8 +12,15 @@ const origin = process.env.APP_ORIGIN || `http://${host}:${port}`;
 let pool;
 try {
   const url = new URL(origin);
-  if (url.origin !== origin || (produccion && url.protocol !== 'https:')) {
+  if (url.origin !== origin || !['http:', 'https:'].includes(url.protocol) ||
+      (produccion && url.protocol !== 'https:')) {
     throw new Error('APP_ORIGIN debe ser un origen válido; producción requiere HTTPS.');
+  }
+  // HTTP queda en la misma computadora; la red local requiere un proxy HTTPS local.
+  if (!['127.0.0.1', 'localhost', '::1'].includes(host) ||
+      (url.protocol === 'http:' && !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) ||
+      (url.protocol === 'https:' && process.env.TRUST_PROXY_LOCAL !== '1')) {
+    throw new Error('Usa HOST local; para la red configura APP_ORIGIN HTTPS y TRUST_PROXY_LOCAL=1.');
   }
   // Comprueba la conexión y las columnas técnicas necesarias antes de aceptar peticiones.
   pool = createDatabasePool();

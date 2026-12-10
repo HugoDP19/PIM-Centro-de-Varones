@@ -40,8 +40,9 @@ export async function reautenticar(pool, req) {
 
 // Exige JSON y un origen conocido para las escrituras; en producción también requiere HTTPS.
 export function protegerSolicitudes({ origin, produccion = false }) {
+  const requiereHttps = produccion || new URL(origin).protocol === 'https:';
   return (req, res, next) => {
-    if (produccion && !req.secure) {
+    if (requiereHttps && !req.secure) {
       return res.status(403).json({ error: 'Se requiere una conexión HTTPS.' });
     }
     if (!['GET', 'HEAD'].includes(req.method)) {
@@ -101,8 +102,9 @@ export function autorizar(permiso) {
 
 export function configurarAutenticacion({ pool, origin, produccion = false }) {
   const router = Router();
-  const cookie = produccion ? '__Host-sice_session' : 'sice_session';
-  const opciones = opcionesCookie(produccion);
+  const seguro = produccion || new URL(origin).protocol === 'https:';
+  const cookie = seguro ? '__Host-sice_session' : 'sice_session';
+  const opciones = opcionesCookie(seguro);
   const limpiar = (res) => res.clearCookie(cookie, opciones);
 
   // Revalida la sesión en SQL Server en cada petición antes de entregar el usuario a las rutas.
