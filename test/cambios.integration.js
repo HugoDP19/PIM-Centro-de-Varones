@@ -864,7 +864,7 @@ export async function verificarEstudiantes({ t, pool, datos, peticion, claves, c
     'personal existente se asocia sin duplicarlo ni editarlo antes del vínculo',
     async () => {
       const [[personal]] = await pool.execute(
-        "SELECT id, nombres, apellidos FROM personas WHERE codigo_interno = 'PER-2026-101'"
+        "SELECT id, nombres, apellidos FROM personas WHERE codigo_interno = 'CV-personal-101'"
       );
       const ruta = `estudiantes/apoderados/${personal.id}`;
       const cambios = {

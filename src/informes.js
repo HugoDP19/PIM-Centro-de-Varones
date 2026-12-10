@@ -49,7 +49,7 @@ export function generarInforme(datos) {
         .font('Helvetica')
         .fontSize(9)
         .fillColor('#444444')
-        .text('San Vicente de Cañete', 106, 57, { width: ancho - 58, lineBreak: false });
+        .text('San Vicente de Cañete · Entorno de demostración', 106, 57, { width: ancho - 58, lineBreak: false });
       doc.fontSize(8).text(`${codigo}  |  Emitido: ${emision}`, 106, 74, {
         width: ancho - 58,
         lineBreak: false

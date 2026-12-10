@@ -995,7 +995,7 @@ JOIN permisos p ON p.codigo = autorizados.permiso;
 INSERT INTO tipos_incidencia (categoria, nombre, minimo_estudiantes, activo)
 SELECT categoria, nombre, minimo, 1 FROM (VALUES
     (N'convivencia', N'Desacuerdo durante una actividad grupal', 1),
-    (N'disciplina', N'Interrupción durante la lectura', 1),
+    (N'disciplina', N'Incumplimiento de acuerdos durante una actividad escolar', 1),
     (N'salud', N'Malestar durante la jornada', 1),
     (N'seguridad', N'Riesgo en un espacio del colegio', 0),
     (N'bienes', N'Daño o pérdida de material escolar', 1),
@@ -1003,6 +1003,7 @@ SELECT categoria, nombre, minimo, 1 FROM (VALUES
 ) AS tipos(categoria, nombre, minimo);
 
 -- Personal ficticio de la exposición. No se almacenan claves predeterminadas.
+-- INICIO_PERSONAL
 DECLARE @personal TABLE (usuario NVARCHAR(60), nombres NVARCHAR(100), apellidos NVARCHAR(150), rol NVARCHAR(30));
 INSERT INTO @personal VALUES
     (N'rsalazar', N'Ricardo Alberto', N'Salazar Mendoza', N'director'),
@@ -1012,12 +1013,13 @@ INSERT INTO @personal VALUES
     (N'ctorres', N'Carlos Enrique', N'Torres Castillo', N'auxiliar'),
     (N'hugodp19', N'Hugo', N'Vargas', N'administrador'),
     (N'rvega', N'Roberto Andrés', N'Vega López', N'docente');
+-- FIN_PERSONAL
 INSERT INTO personas (codigo_interno, nombres, apellidos, es_personal, activo)
-SELECT N'DEMO-PER-' + usuario, nombres, apellidos, 1, 1 FROM @personal;
+SELECT N'CV-' + usuario, nombres, apellidos, 1, 1 FROM @personal;
 INSERT INTO usuarios (id_persona, id_rol, nombre_usuario, contrasena_hash, activo, creado_en)
 SELECT p.id, r.id, inicial.usuario, N'PENDIENTE_INICIALIZACION_SALON', 0, SYSUTCDATETIME()
 FROM @personal inicial
-JOIN personas p ON p.codigo_interno = N'DEMO-PER-' + inicial.usuario
+JOIN personas p ON p.codigo_interno = N'CV-' + inicial.usuario
 JOIN roles r ON r.codigo = inicial.rol;
 
 -- Primaria 1–6 y secundaria 1–5, secciones A/B/C, tres alumnos por aula.
@@ -1028,107 +1030,109 @@ FROM (VALUES (N'primaria', 6), (N'secundaria', 5)) n(nivel, maximo)
 CROSS JOIN (VALUES (1), (2), (3), (4), (5), (6)) g(grado)
 CROSS JOIN (VALUES (N'A'), (N'B'), (N'C')) s(seccion)
 WHERE g.grado <= n.maximo;
+-- INICIO_ALUMNOS
 DECLARE @alumnos TABLE (codigo NVARCHAR(30), nombres NVARCHAR(100), apellidos NVARCHAR(150), nivel NVARCHAR(20), grado TINYINT, seccion NVARCHAR(20), dni CHAR(8));
 INSERT INTO @alumnos VALUES
-    (N'DEMO-P1A-1', N'Diego Andrés', N'Quispe Soto', N'primaria', 1, N'A', N'90000001'),
-    (N'DEMO-P1A-2', N'Mateo Andrés', N'Torres Navarro', N'primaria', 1, N'A', N'90000002'),
-    (N'DEMO-P1A-3', N'Lucas Andrés', N'Vargas Flores', N'primaria', 1, N'A', N'90000003'),
-    (N'DEMO-P1B-1', N'Adrián Andrés', N'Cárdenas Salazar', N'primaria', 1, N'B', N'90000004'),
-    (N'DEMO-P1B-2', N'Nicolás Andrés', N'Chávez Castillo', N'primaria', 1, N'B', N'90000005'),
-    (N'DEMO-P1B-3', N'Joaquín Andrés', N'Mendoza Medina', N'primaria', 1, N'B', N'90000006'),
-    (N'DEMO-P1C-1', N'Samuel Andrés', N'Rojas López', N'primaria', 1, N'C', N'90000007'),
-    (N'DEMO-P1C-2', N'Leonardo Andrés', N'Soto Ramos', N'primaria', 1, N'C', N'90000008'),
-    (N'DEMO-P1C-3', N'Thiago Andrés', N'Navarro Díaz', N'primaria', 1, N'C', N'90000009'),
-    (N'DEMO-P2A-1', N'Pablo Andrés', N'Flores Huamán', N'primaria', 2, N'A', N'90000010'),
-    (N'DEMO-P2A-2', N'Denilson Andrés', N'Salazar Paredes', N'primaria', 2, N'A', N'90000011'),
-    (N'DEMO-P2A-3', N'Bruno Andrés', N'Castillo Vega', N'primaria', 2, N'A', N'90000012'),
-    (N'DEMO-P2B-1', N'Santiago Andrés', N'Medina Trillo', N'primaria', 2, N'B', N'90000013'),
-    (N'DEMO-P2B-2', N'Sebastián Andrés', N'López Barzola', N'primaria', 2, N'B', N'90000014'),
-    (N'DEMO-P2B-3', N'Alejandro Andrés', N'Ramos García', N'primaria', 2, N'B', N'90000015'),
-    (N'DEMO-P2C-1', N'Emiliano Andrés', N'Díaz Gutiérrez', N'primaria', 2, N'C', N'90000016'),
-    (N'DEMO-P2C-2', N'Tomás Andrés', N'Huamán Reyes', N'primaria', 2, N'C', N'90000017'),
-    (N'DEMO-P2C-3', N'Daniel Andrés', N'Paredes Morales', N'primaria', 2, N'C', N'90000018'),
-    (N'DEMO-P3A-1', N'Rafael Andrés', N'Vega Aguilar', N'primaria', 3, N'A', N'90000019'),
-    (N'DEMO-P3A-2', N'Benjamín Andrés', N'Trillo Romero', N'primaria', 3, N'A', N'90000020'),
-    (N'DEMO-P3A-3', N'Esteban Andrés', N'Barzola Cruz', N'primaria', 3, N'A', N'90000021'),
-    (N'DEMO-P3B-1', N'Ignacio Andrés', N'García Sánchez', N'primaria', 3, N'B', N'90000022'),
-    (N'DEMO-P3B-2', N'Felipe Andrés', N'Gutiérrez Herrera', N'primaria', 3, N'B', N'90000023'),
-    (N'DEMO-P3B-3', N'Franco Andrés', N'Reyes Espinoza', N'primaria', 3, N'B', N'90000024'),
-    (N'DEMO-P3C-1', N'Óscar Andrés', N'Morales Carrillo', N'primaria', 3, N'C', N'90000025'),
-    (N'DEMO-P3C-2', N'Ángel Andrés', N'Aguilar Valdez', N'primaria', 3, N'C', N'90000026'),
-    (N'DEMO-P3C-3', N'Iván Andrés', N'Romero Quispe', N'primaria', 3, N'C', N'90000027'),
-    (N'DEMO-P4A-1', N'Alonso Andrés', N'Cruz Torres', N'primaria', 4, N'A', N'90000028'),
-    (N'DEMO-P4A-2', N'José Andrés', N'Sánchez Vargas', N'primaria', 4, N'A', N'90000029'),
-    (N'DEMO-P4A-3', N'Luis Andrés', N'Herrera Cárdenas', N'primaria', 4, N'A', N'90000030'),
-    (N'DEMO-P4B-1', N'Carlos Andrés', N'Espinoza Chávez', N'primaria', 4, N'B', N'90000031'),
-    (N'DEMO-P4B-2', N'Juan Andrés', N'Carrillo Mendoza', N'primaria', 4, N'B', N'90000032'),
-    (N'DEMO-P4B-3', N'Pedro Andrés', N'Valdez Rojas', N'primaria', 4, N'B', N'90000033'),
-    (N'DEMO-P4C-1', N'Diego Gabriel', N'Quispe Huamán', N'primaria', 4, N'C', N'90000034'),
-    (N'DEMO-P4C-2', N'Mateo Gabriel', N'Torres Paredes', N'primaria', 4, N'C', N'90000035'),
-    (N'DEMO-P4C-3', N'Lucas Gabriel', N'Vargas Vega', N'primaria', 4, N'C', N'90000036'),
-    (N'DEMO-P5A-1', N'Adrián Gabriel', N'Cárdenas Trillo', N'primaria', 5, N'A', N'90000037'),
-    (N'DEMO-P5A-2', N'Nicolás Gabriel', N'Chávez Barzola', N'primaria', 5, N'A', N'90000038'),
-    (N'DEMO-P5A-3', N'Joaquín Gabriel', N'Mendoza García', N'primaria', 5, N'A', N'90000039'),
-    (N'DEMO-P5B-1', N'Samuel Gabriel', N'Rojas Gutiérrez', N'primaria', 5, N'B', N'90000040'),
-    (N'DEMO-P5B-2', N'Leonardo Gabriel', N'Soto Reyes', N'primaria', 5, N'B', N'90000041'),
-    (N'DEMO-P5B-3', N'Thiago Gabriel', N'Navarro Morales', N'primaria', 5, N'B', N'90000042'),
-    (N'DEMO-P5C-1', N'Pablo Gabriel', N'Flores Aguilar', N'primaria', 5, N'C', N'90000043'),
-    (N'DEMO-P5C-2', N'Denilson Gabriel', N'Salazar Romero', N'primaria', 5, N'C', N'90000044'),
-    (N'DEMO-P5C-3', N'Bruno Gabriel', N'Castillo Cruz', N'primaria', 5, N'C', N'90000045'),
-    (N'DEMO-P6A-1', N'Santiago Gabriel', N'Medina Sánchez', N'primaria', 6, N'A', N'90000046'),
-    (N'DEMO-P6A-2', N'Sebastián Gabriel', N'López Herrera', N'primaria', 6, N'A', N'90000047'),
-    (N'DEMO-P6A-3', N'Alejandro Gabriel', N'Ramos Espinoza', N'primaria', 6, N'A', N'90000048'),
-    (N'DEMO-P6B-1', N'Emiliano Gabriel', N'Díaz Carrillo', N'primaria', 6, N'B', N'90000049'),
-    (N'DEMO-P6B-2', N'Tomás Gabriel', N'Huamán Valdez', N'primaria', 6, N'B', N'90000050'),
-    (N'DEMO-P6B-3', N'Daniel Gabriel', N'Paredes Quispe', N'primaria', 6, N'B', N'90000051'),
-    (N'DEMO-P6C-1', N'Rafael Gabriel', N'Vega Torres', N'primaria', 6, N'C', N'90000052'),
-    (N'DEMO-P6C-2', N'Benjamín Gabriel', N'Trillo Vargas', N'primaria', 6, N'C', N'90000053'),
-    (N'DEMO-P6C-3', N'Esteban Gabriel', N'Barzola Cárdenas', N'primaria', 6, N'C', N'90000054'),
-    (N'DEMO-S1A-1', N'Ignacio Gabriel', N'García Chávez', N'secundaria', 1, N'A', N'90000055'),
-    (N'DEMO-S1A-2', N'Felipe Gabriel', N'Gutiérrez Mendoza', N'secundaria', 1, N'A', N'90000056'),
-    (N'DEMO-S1A-3', N'Franco Gabriel', N'Reyes Rojas', N'secundaria', 1, N'A', N'90000057'),
-    (N'DEMO-S1B-1', N'Óscar Gabriel', N'Morales Soto', N'secundaria', 1, N'B', N'90000058'),
-    (N'DEMO-S1B-2', N'Ángel Gabriel', N'Aguilar Navarro', N'secundaria', 1, N'B', N'90000059'),
-    (N'DEMO-S1B-3', N'Iván Gabriel', N'Romero Flores', N'secundaria', 1, N'B', N'90000060'),
-    (N'DEMO-S1C-1', N'Alonso Gabriel', N'Cruz Salazar', N'secundaria', 1, N'C', N'90000061'),
-    (N'DEMO-S1C-2', N'José Gabriel', N'Sánchez Castillo', N'secundaria', 1, N'C', N'90000062'),
-    (N'DEMO-S1C-3', N'Luis Gabriel', N'Herrera Medina', N'secundaria', 1, N'C', N'90000063'),
-    (N'DEMO-S2A-1', N'Carlos Gabriel', N'Espinoza López', N'secundaria', 2, N'A', N'90000064'),
-    (N'DEMO-S2A-2', N'Juan Gabriel', N'Carrillo Ramos', N'secundaria', 2, N'A', N'90000065'),
-    (N'DEMO-S2A-3', N'Pedro Gabriel', N'Valdez Díaz', N'secundaria', 2, N'A', N'90000066'),
-    (N'DEMO-S2B-1', N'Diego David', N'Quispe Aguilar', N'secundaria', 2, N'B', N'90000067'),
-    (N'DEMO-S2B-2', N'Mateo David', N'Torres Romero', N'secundaria', 2, N'B', N'90000068'),
-    (N'DEMO-S2B-3', N'Lucas David', N'Vargas Cruz', N'secundaria', 2, N'B', N'90000069'),
-    (N'DEMO-S2C-1', N'Adrián David', N'Cárdenas Sánchez', N'secundaria', 2, N'C', N'90000070'),
-    (N'DEMO-S2C-2', N'Nicolás David', N'Chávez Herrera', N'secundaria', 2, N'C', N'90000071'),
-    (N'DEMO-S2C-3', N'Joaquín David', N'Mendoza Espinoza', N'secundaria', 2, N'C', N'90000072'),
-    (N'DEMO-S3A-1', N'Samuel David', N'Rojas Carrillo', N'secundaria', 3, N'A', N'90000073'),
-    (N'DEMO-S3A-2', N'Leonardo David', N'Soto Valdez', N'secundaria', 3, N'A', N'90000074'),
-    (N'DEMO-S3A-3', N'Thiago David', N'Navarro Quispe', N'secundaria', 3, N'A', N'90000075'),
-    (N'DEMO-S3B-1', N'Pablo David', N'Flores Torres', N'secundaria', 3, N'B', N'90000076'),
-    (N'DEMO-S3B-2', N'Denilson David', N'Salazar Vargas', N'secundaria', 3, N'B', N'90000077'),
-    (N'DEMO-S3B-3', N'Bruno David', N'Castillo Cárdenas', N'secundaria', 3, N'B', N'90000078'),
-    (N'DEMO-S3C-1', N'Santiago David', N'Medina Chávez', N'secundaria', 3, N'C', N'90000079'),
-    (N'DEMO-S3C-2', N'Sebastián David', N'López Mendoza', N'secundaria', 3, N'C', N'90000080'),
-    (N'DEMO-S3C-3', N'Alejandro David', N'Ramos Rojas', N'secundaria', 3, N'C', N'90000081'),
-    (N'DEMO-S4A-1', N'Emiliano David', N'Díaz Soto', N'secundaria', 4, N'A', N'90000082'),
-    (N'DEMO-S4A-2', N'Tomás David', N'Huamán Navarro', N'secundaria', 4, N'A', N'90000083'),
-    (N'DEMO-S4A-3', N'Daniel David', N'Paredes Flores', N'secundaria', 4, N'A', N'90000084'),
-    (N'DEMO-S4B-1', N'Rafael David', N'Vega Salazar', N'secundaria', 4, N'B', N'90000085'),
-    (N'DEMO-S4B-2', N'Benjamín David', N'Trillo Castillo', N'secundaria', 4, N'B', N'90000086'),
-    (N'DEMO-S4B-3', N'Esteban David', N'Barzola Medina', N'secundaria', 4, N'B', N'90000087'),
-    (N'DEMO-S4C-1', N'Ignacio David', N'García López', N'secundaria', 4, N'C', N'90000088'),
-    (N'DEMO-S4C-2', N'Felipe David', N'Gutiérrez Ramos', N'secundaria', 4, N'C', N'90000089'),
-    (N'DEMO-S4C-3', N'Franco David', N'Reyes Díaz', N'secundaria', 4, N'C', N'90000090'),
-    (N'DEMO-S5A-1', N'Óscar David', N'Morales Huamán', N'secundaria', 5, N'A', N'90000091'),
-    (N'DEMO-S5A-2', N'Ángel David', N'Aguilar Paredes', N'secundaria', 5, N'A', N'90000092'),
-    (N'DEMO-S5A-3', N'Iván David', N'Romero Vega', N'secundaria', 5, N'A', N'90000093'),
-    (N'DEMO-S5B-1', N'Alonso David', N'Cruz Trillo', N'secundaria', 5, N'B', N'90000094'),
-    (N'DEMO-S5B-2', N'José David', N'Sánchez Barzola', N'secundaria', 5, N'B', N'90000095'),
-    (N'DEMO-S5B-3', N'Luis David', N'Herrera García', N'secundaria', 5, N'B', N'90000096'),
-    (N'DEMO-S5C-1', N'Carlos David', N'Espinoza Gutiérrez', N'secundaria', 5, N'C', N'90000097'),
-    (N'DEMO-S5C-2', N'Juan David', N'Carrillo Reyes', N'secundaria', 5, N'C', N'90000098'),
-    (N'DEMO-S5C-3', N'Pedro David', N'Valdez Morales', N'secundaria', 5, N'C', N'90000099');
+    (N'EST-2026-00001', N'Diego Andrés', N'Quispe Soto', N'primaria', 1, N'A', N'90000001'),
+    (N'EST-2026-00002', N'Mateo Andrés', N'Torres Navarro', N'primaria', 1, N'A', N'90000002'),
+    (N'EST-2026-00003', N'Lucas Andrés', N'Vargas Flores', N'primaria', 1, N'A', N'90000003'),
+    (N'EST-2026-00004', N'Adrián Andrés', N'Cárdenas Salazar', N'primaria', 1, N'B', N'90000004'),
+    (N'EST-2026-00005', N'Nicolás Andrés', N'Chávez Castillo', N'primaria', 1, N'B', N'90000005'),
+    (N'EST-2026-00006', N'Joaquín Andrés', N'Mendoza Medina', N'primaria', 1, N'B', N'90000006'),
+    (N'EST-2026-00007', N'Samuel Andrés', N'Rojas López', N'primaria', 1, N'C', N'90000007'),
+    (N'EST-2026-00008', N'Leonardo Andrés', N'Soto Ramos', N'primaria', 1, N'C', N'90000008'),
+    (N'EST-2026-00009', N'Thiago Andrés', N'Navarro Díaz', N'primaria', 1, N'C', N'90000009'),
+    (N'EST-2026-00010', N'Pablo Andrés', N'Flores Huamán', N'primaria', 2, N'A', N'90000010'),
+    (N'EST-2026-00011', N'Denilson Andrés', N'Salazar Paredes', N'primaria', 2, N'A', N'90000011'),
+    (N'EST-2026-00012', N'Bruno Andrés', N'Castillo Vega', N'primaria', 2, N'A', N'90000012'),
+    (N'EST-2026-00013', N'Santiago Andrés', N'Medina Trillo', N'primaria', 2, N'B', N'90000013'),
+    (N'EST-2026-00014', N'Sebastián Andrés', N'López Barzola', N'primaria', 2, N'B', N'90000014'),
+    (N'EST-2026-00015', N'Alejandro Andrés', N'Ramos García', N'primaria', 2, N'B', N'90000015'),
+    (N'EST-2026-00016', N'Emiliano Andrés', N'Díaz Gutiérrez', N'primaria', 2, N'C', N'90000016'),
+    (N'EST-2026-00017', N'Tomás Andrés', N'Huamán Reyes', N'primaria', 2, N'C', N'90000017'),
+    (N'EST-2026-00018', N'Daniel Andrés', N'Paredes Morales', N'primaria', 2, N'C', N'90000018'),
+    (N'EST-2026-00019', N'Rafael Andrés', N'Vega Aguilar', N'primaria', 3, N'A', N'90000019'),
+    (N'EST-2026-00020', N'Benjamín Andrés', N'Trillo Romero', N'primaria', 3, N'A', N'90000020'),
+    (N'EST-2026-00021', N'Esteban Andrés', N'Barzola Cruz', N'primaria', 3, N'A', N'90000021'),
+    (N'EST-2026-00022', N'Ignacio Andrés', N'García Sánchez', N'primaria', 3, N'B', N'90000022'),
+    (N'EST-2026-00023', N'Felipe Andrés', N'Gutiérrez Herrera', N'primaria', 3, N'B', N'90000023'),
+    (N'EST-2026-00024', N'Franco Andrés', N'Reyes Espinoza', N'primaria', 3, N'B', N'90000024'),
+    (N'EST-2026-00025', N'Óscar Andrés', N'Morales Carrillo', N'primaria', 3, N'C', N'90000025'),
+    (N'EST-2026-00026', N'Ángel Andrés', N'Aguilar Valdez', N'primaria', 3, N'C', N'90000026'),
+    (N'EST-2026-00027', N'Iván Andrés', N'Romero Quispe', N'primaria', 3, N'C', N'90000027'),
+    (N'EST-2026-00028', N'Alonso Andrés', N'Cruz Torres', N'primaria', 4, N'A', N'90000028'),
+    (N'EST-2026-00029', N'José Andrés', N'Sánchez Vargas', N'primaria', 4, N'A', N'90000029'),
+    (N'EST-2026-00030', N'Luis Andrés', N'Herrera Cárdenas', N'primaria', 4, N'A', N'90000030'),
+    (N'EST-2026-00031', N'Carlos Andrés', N'Espinoza Chávez', N'primaria', 4, N'B', N'90000031'),
+    (N'EST-2026-00032', N'Juan Andrés', N'Carrillo Mendoza', N'primaria', 4, N'B', N'90000032'),
+    (N'EST-2026-00033', N'Pedro Andrés', N'Valdez Rojas', N'primaria', 4, N'B', N'90000033'),
+    (N'EST-2026-00034', N'Diego Gabriel', N'Quispe Huamán', N'primaria', 4, N'C', N'90000034'),
+    (N'EST-2026-00035', N'Mateo Gabriel', N'Torres Paredes', N'primaria', 4, N'C', N'90000035'),
+    (N'EST-2026-00036', N'Lucas Gabriel', N'Vargas Vega', N'primaria', 4, N'C', N'90000036'),
+    (N'EST-2026-00037', N'Adrián Gabriel', N'Cárdenas Trillo', N'primaria', 5, N'A', N'90000037'),
+    (N'EST-2026-00038', N'Nicolás Gabriel', N'Chávez Barzola', N'primaria', 5, N'A', N'90000038'),
+    (N'EST-2026-00039', N'Joaquín Gabriel', N'Mendoza García', N'primaria', 5, N'A', N'90000039'),
+    (N'EST-2026-00040', N'Samuel Gabriel', N'Rojas Gutiérrez', N'primaria', 5, N'B', N'90000040'),
+    (N'EST-2026-00041', N'Leonardo Gabriel', N'Soto Reyes', N'primaria', 5, N'B', N'90000041'),
+    (N'EST-2026-00042', N'Thiago Gabriel', N'Navarro Morales', N'primaria', 5, N'B', N'90000042'),
+    (N'EST-2026-00043', N'Pablo Gabriel', N'Flores Aguilar', N'primaria', 5, N'C', N'90000043'),
+    (N'EST-2026-00044', N'Denilson Gabriel', N'Salazar Romero', N'primaria', 5, N'C', N'90000044'),
+    (N'EST-2026-00045', N'Bruno Gabriel', N'Castillo Cruz', N'primaria', 5, N'C', N'90000045'),
+    (N'EST-2026-00046', N'Santiago Gabriel', N'Medina Sánchez', N'primaria', 6, N'A', N'90000046'),
+    (N'EST-2026-00047', N'Sebastián Gabriel', N'López Herrera', N'primaria', 6, N'A', N'90000047'),
+    (N'EST-2026-00048', N'Alejandro Gabriel', N'Ramos Espinoza', N'primaria', 6, N'A', N'90000048'),
+    (N'EST-2026-00049', N'Emiliano Gabriel', N'Díaz Carrillo', N'primaria', 6, N'B', N'90000049'),
+    (N'EST-2026-00050', N'Tomás Gabriel', N'Huamán Valdez', N'primaria', 6, N'B', N'90000050'),
+    (N'EST-2026-00051', N'Daniel Gabriel', N'Paredes Quispe', N'primaria', 6, N'B', N'90000051'),
+    (N'EST-2026-00052', N'Rafael Gabriel', N'Vega Torres', N'primaria', 6, N'C', N'90000052'),
+    (N'EST-2026-00053', N'Benjamín Gabriel', N'Trillo Vargas', N'primaria', 6, N'C', N'90000053'),
+    (N'EST-2026-00054', N'Esteban Gabriel', N'Barzola Cárdenas', N'primaria', 6, N'C', N'90000054'),
+    (N'EST-2026-00055', N'Ignacio Gabriel', N'García Chávez', N'secundaria', 1, N'A', N'90000055'),
+    (N'EST-2026-00056', N'Felipe Gabriel', N'Gutiérrez Mendoza', N'secundaria', 1, N'A', N'90000056'),
+    (N'EST-2026-00057', N'Franco Gabriel', N'Reyes Rojas', N'secundaria', 1, N'A', N'90000057'),
+    (N'EST-2026-00058', N'Óscar Gabriel', N'Morales Soto', N'secundaria', 1, N'B', N'90000058'),
+    (N'EST-2026-00059', N'Ángel Gabriel', N'Aguilar Navarro', N'secundaria', 1, N'B', N'90000059'),
+    (N'EST-2026-00060', N'Iván Gabriel', N'Romero Flores', N'secundaria', 1, N'B', N'90000060'),
+    (N'EST-2026-00061', N'Alonso Gabriel', N'Cruz Salazar', N'secundaria', 1, N'C', N'90000061'),
+    (N'EST-2026-00062', N'José Gabriel', N'Sánchez Castillo', N'secundaria', 1, N'C', N'90000062'),
+    (N'EST-2026-00063', N'Luis Gabriel', N'Herrera Medina', N'secundaria', 1, N'C', N'90000063'),
+    (N'EST-2026-00064', N'Carlos Gabriel', N'Espinoza López', N'secundaria', 2, N'A', N'90000064'),
+    (N'EST-2026-00065', N'Juan Gabriel', N'Carrillo Ramos', N'secundaria', 2, N'A', N'90000065'),
+    (N'EST-2026-00066', N'Pedro Gabriel', N'Valdez Díaz', N'secundaria', 2, N'A', N'90000066'),
+    (N'EST-2026-00067', N'Diego David', N'Quispe Aguilar', N'secundaria', 2, N'B', N'90000067'),
+    (N'EST-2026-00068', N'Mateo David', N'Torres Romero', N'secundaria', 2, N'B', N'90000068'),
+    (N'EST-2026-00069', N'Lucas David', N'Vargas Cruz', N'secundaria', 2, N'B', N'90000069'),
+    (N'EST-2026-00070', N'Adrián David', N'Cárdenas Sánchez', N'secundaria', 2, N'C', N'90000070'),
+    (N'EST-2026-00071', N'Nicolás David', N'Chávez Herrera', N'secundaria', 2, N'C', N'90000071'),
+    (N'EST-2026-00072', N'Joaquín David', N'Mendoza Espinoza', N'secundaria', 2, N'C', N'90000072'),
+    (N'EST-2026-00073', N'Samuel David', N'Rojas Carrillo', N'secundaria', 3, N'A', N'90000073'),
+    (N'EST-2026-00074', N'Leonardo David', N'Soto Valdez', N'secundaria', 3, N'A', N'90000074'),
+    (N'EST-2026-00075', N'Thiago David', N'Navarro Quispe', N'secundaria', 3, N'A', N'90000075'),
+    (N'EST-2026-00076', N'Pablo David', N'Flores Torres', N'secundaria', 3, N'B', N'90000076'),
+    (N'EST-2026-00077', N'Denilson David', N'Salazar Vargas', N'secundaria', 3, N'B', N'90000077'),
+    (N'EST-2026-00078', N'Bruno David', N'Castillo Cárdenas', N'secundaria', 3, N'B', N'90000078'),
+    (N'EST-2026-00079', N'Santiago David', N'Medina Chávez', N'secundaria', 3, N'C', N'90000079'),
+    (N'EST-2026-00080', N'Sebastián David', N'López Mendoza', N'secundaria', 3, N'C', N'90000080'),
+    (N'EST-2026-00081', N'Alejandro David', N'Ramos Rojas', N'secundaria', 3, N'C', N'90000081'),
+    (N'EST-2026-00082', N'Emiliano David', N'Díaz Soto', N'secundaria', 4, N'A', N'90000082'),
+    (N'EST-2026-00083', N'Tomás David', N'Huamán Navarro', N'secundaria', 4, N'A', N'90000083'),
+    (N'EST-2026-00084', N'Daniel David', N'Paredes Flores', N'secundaria', 4, N'A', N'90000084'),
+    (N'EST-2026-00085', N'Rafael David', N'Vega Salazar', N'secundaria', 4, N'B', N'90000085'),
+    (N'EST-2026-00086', N'Benjamín David', N'Trillo Castillo', N'secundaria', 4, N'B', N'90000086'),
+    (N'EST-2026-00087', N'Esteban David', N'Barzola Medina', N'secundaria', 4, N'B', N'90000087'),
+    (N'EST-2026-00088', N'Ignacio David', N'García López', N'secundaria', 4, N'C', N'90000088'),
+    (N'EST-2026-00089', N'Felipe David', N'Gutiérrez Ramos', N'secundaria', 4, N'C', N'90000089'),
+    (N'EST-2026-00090', N'Franco David', N'Reyes Díaz', N'secundaria', 4, N'C', N'90000090'),
+    (N'EST-2026-00091', N'Óscar David', N'Morales Huamán', N'secundaria', 5, N'A', N'90000091'),
+    (N'EST-2026-00092', N'Ángel David', N'Aguilar Paredes', N'secundaria', 5, N'A', N'90000092'),
+    (N'EST-2026-00093', N'Iván David', N'Romero Vega', N'secundaria', 5, N'A', N'90000093'),
+    (N'EST-2026-00094', N'Alonso David', N'Cruz Trillo', N'secundaria', 5, N'B', N'90000094'),
+    (N'EST-2026-00095', N'José David', N'Sánchez Barzola', N'secundaria', 5, N'B', N'90000095'),
+    (N'EST-2026-00096', N'Luis David', N'Herrera García', N'secundaria', 5, N'B', N'90000096'),
+    (N'EST-2026-00097', N'Carlos David', N'Espinoza Gutiérrez', N'secundaria', 5, N'C', N'90000097'),
+    (N'EST-2026-00098', N'Juan David', N'Carrillo Reyes', N'secundaria', 5, N'C', N'90000098'),
+    (N'EST-2026-00099', N'Pedro David', N'Valdez Morales', N'secundaria', 5, N'C', N'90000099');
+-- FIN_ALUMNOS
 -- DNI inventados para la demostración; no son documentos verificados ni un rango reservado.
 INSERT INTO personas (codigo_interno, nombres, apellidos, es_personal, activo, tipo_documento, numero_documento, pais_documento)
 SELECT codigo, nombres, apellidos, 0, 1, N'DNI', dni, 'PE' FROM @alumnos;
@@ -1139,27 +1143,59 @@ SELECT p.id, aula.id, DATEFROMPARTS(@anio, 3, 2)
 FROM @alumnos a JOIN personas p ON p.codigo_interno = a.codigo
 JOIN aulas aula ON aula.nivel = a.nivel AND aula.grado = a.grado AND aula.seccion = a.seccion AND aula.anio_lectivo = @anio;
 
+-- INICIO_APODERADOS
+-- Identidades inventadas; se omiten documentos y contactos para evitar datos reales.
+INSERT INTO personas (codigo_interno, nombres, apellidos, es_personal, activo)
+SELECT REPLACE(a.codigo, N'EST-', N'APO-'),
+    CASE (CONVERT(INT, RIGHT(a.codigo, 5)) - 1) % 11
+        WHEN 0 THEN N'Jorge Luis' WHEN 1 THEN N'Miguel Ángel' WHEN 2 THEN N'Luis Alberto'
+        WHEN 3 THEN N'César Augusto' WHEN 4 THEN N'Víctor Manuel' WHEN 5 THEN N'Julio César'
+        WHEN 6 THEN N'Óscar Eduardo' WHEN 7 THEN N'Edgar Raúl' WHEN 8 THEN N'Fernando José'
+        WHEN 9 THEN N'Rubén Darío' ELSE N'Manuel Antonio' END,
+    LEFT(a.apellidos, CHARINDEX(N' ', a.apellidos) - 1) + N' ' +
+    CASE (CONVERT(INT, RIGHT(a.codigo, 5)) - 1) / 11
+        WHEN 0 THEN N'Palomino' WHEN 1 THEN N'Gutiérrez' WHEN 2 THEN N'Carrasco'
+        WHEN 3 THEN N'Villanueva' WHEN 4 THEN N'Benavides' WHEN 5 THEN N'Salcedo'
+        WHEN 6 THEN N'Zambrano' WHEN 7 THEN N'Escobar' ELSE N'León' END, 0, 1
+FROM @alumnos a;
+INSERT INTO estudiantes_apoderados (id_estudiante, id_apoderado, vinculo, es_principal, vigente_desde)
+SELECT estudiante.id, apoderado.id, N'padre', 1, m.fecha_inicio
+FROM @alumnos a JOIN personas estudiante ON estudiante.codigo_interno = a.codigo
+JOIN personas apoderado ON apoderado.codigo_interno = REPLACE(a.codigo, N'EST-', N'APO-')
+JOIN matriculas m ON m.id_estudiante = estudiante.id;
+-- FIN_APODERADOS
+
+-- INICIO_CASOS
 -- Casos de práctica: seis categorías, tres borradores, seguimiento y cierre.
 DECLARE @casos TABLE (numero INT PRIMARY KEY, usuario NVARCHAR(60), categoria NVARCHAR(30), estado NVARCHAR(20), prioridad NVARCHAR(10), lugar NVARCHAR(255), alumno NVARCHAR(30), titulo NVARCHAR(200), descripcion NVARCHAR(MAX));
 INSERT INTO @casos VALUES
-    (1, N'lramos', N'convivencia', N'confirmada', N'normal', N'Patio del colegio', N'DEMO-P1A-1', N'Desacuerdo al organizar un juego', N'Dos estudiantes expresaron desacuerdo sobre el turno de participación. La docente separó las intervenciones y escuchó sus relatos.'),
-    (2, N'ctorres', N'disciplina', N'confirmada', N'baja', N'Aula', N'DEMO-P2B-1', N'Interrupciones durante la lectura', N'El auxiliar comunicó interrupciones reiteradas durante una actividad. Se recordaron los acuerdos del aula y se dejó constancia de lo observado.'),
-    (3, N'mhuaman', N'salud', N'confirmada', N'alta', N'Aula', N'DEMO-P3C-1', N'Malestar comunicado por un estudiante', N'El estudiante comunicó mareo durante la jornada. Se suspendió su actividad y se dispuso acompañamiento mientras se coordinaba la atención.'),
-    (4, N'jparedes', N'seguridad', N'en_seguimiento', N'alta', N'Patio del colegio', N'DEMO-P4A-1', N'Superficie húmeda junto al lavadero', N'Se observó agua en una zona de tránsito. Se delimitó el área y se solicitó verificar su limpieza antes de permitir el paso.'),
-    (5, N'rvega', N'bienes', N'confirmada', N'normal', N'Biblioteca', N'DEMO-S1B-1', N'Cuaderno no localizado al terminar la actividad', N'Un estudiante informó que no encontraba su cuaderno. Se inició una búsqueda en el aula y la biblioteca, sin atribuir responsabilidad.'),
-    (6, N'rsalazar', N'proteccion_estudiantil', N'confirmada', N'urgente', N'Dirección', N'DEMO-S2C-1', N'Solicitud de acompañamiento reservado', N'Un estudiante solicitó conversar de forma privada con la autoridad. Se dispuso un espacio reservado y acompañamiento, evitando divulgar detalles innecesarios.'),
-    (7, N'lramos', N'disciplina', N'borrador', N'normal', N'Aula', N'DEMO-P5A-1', N'Salida del aula durante el trabajo', N'La docente observó que un estudiante salió del aula durante una actividad. Queda pendiente completar la secuencia antes de confirmar el reporte.'),
-    (8, N'ctorres', N'seguridad', N'borrador', N'alta', N'Pasillo', N'DEMO-P6B-1', N'Objeto en una zona de paso', N'El auxiliar observó un objeto en el pasillo y señalizó el lugar. Queda pendiente comprobar el detalle de la atención.'),
-    (9, N'rvega', N'bienes', N'borrador', N'baja', N'Aula', N'DEMO-S3C-1', N'Material pendiente de ubicar', N'El docente recibió el aviso de un material no localizado. Se completará el registro después de revisar los ambientes utilizados.'),
-    (10, N'jparedes', N'convivencia', N'en_seguimiento', N'normal', N'Aula', N'DEMO-S4A-1', N'Acuerdos de participación en grupo', N'Se registraron desacuerdos sobre la distribución de tareas. Tutoría acordó revisar el cumplimiento de los turnos de participación.'),
-    (11, N'mhuaman', N'seguridad', N'cerrada', N'baja', N'Patio del colegio', N'DEMO-S5B-1', N'Zona de paso liberada', N'Se verificó un obstáculo en una zona de tránsito. Se retiró el elemento y se comprobó que el área quedara libre.'),
-    (12, N'rsalazar', N'disciplina', N'confirmada', N'normal', N'Aula', N'DEMO-P6C-1', N'Recordatorio de acuerdos durante la clase', N'La autoridad recibió un reporte sobre interrupciones en clase. Se registraron los hechos conocidos y se recordó el acuerdo de escuchar las intervenciones.');
+    (1, N'lramos', N'convivencia', N'confirmada', N'normal', N'Patio del colegio', N'EST-2026-00001', N'Desacuerdo al organizar un juego', N'Dos estudiantes expresaron desacuerdo sobre el turno de participación. La docente separó las intervenciones y escuchó sus relatos.'),
+    (2, N'ctorres', N'disciplina', N'confirmada', N'baja', N'Aula', N'EST-2026-00013', N'Interrupciones durante la lectura', N'El auxiliar comunicó interrupciones reiteradas durante una actividad. Se recordaron los acuerdos del aula y se dejó constancia de lo observado.'),
+    (3, N'mhuaman', N'salud', N'confirmada', N'alta', N'Aula', N'EST-2026-00025', N'Malestar comunicado por un estudiante', N'El estudiante comunicó mareo durante la jornada. Se suspendió su actividad y se dispuso acompañamiento mientras se coordinaba la atención.'),
+    (4, N'jparedes', N'seguridad', N'en_seguimiento', N'alta', N'Patio del colegio', N'EST-2026-00028', N'Superficie húmeda junto al lavadero', N'Se observó agua en una zona de tránsito. Se delimitó el área y se solicitó verificar su limpieza antes de permitir el paso.'),
+    (5, N'rvega', N'bienes', N'confirmada', N'normal', N'Biblioteca', N'EST-2026-00058', N'Cuaderno no localizado al terminar la actividad', N'Un estudiante informó que no encontraba su cuaderno. Se inició una búsqueda en el aula y la biblioteca, sin atribuir responsabilidad.'),
+    (6, N'rsalazar', N'proteccion_estudiantil', N'confirmada', N'urgente', N'Dirección', N'EST-2026-00070', N'Solicitud de acompañamiento reservado', N'Un estudiante solicitó conversar de forma privada con la autoridad. Se dispuso un espacio reservado y acompañamiento, evitando divulgar detalles innecesarios.'),
+    (7, N'lramos', N'disciplina', N'borrador', N'normal', N'Aula', N'EST-2026-00037', N'Salida del aula durante el trabajo', N'La docente observó que un estudiante salió del aula durante una actividad. Queda pendiente completar la secuencia antes de confirmar el reporte.'),
+    (8, N'ctorres', N'seguridad', N'borrador', N'alta', N'Pasillo', N'EST-2026-00049', N'Objeto en una zona de paso', N'El auxiliar observó un objeto en el pasillo y señalizó el lugar. Queda pendiente comprobar el detalle de la atención.'),
+    (9, N'rvega', N'bienes', N'borrador', N'baja', N'Aula', N'EST-2026-00079', N'Material pendiente de ubicar', N'El docente recibió el aviso de un material no localizado. Se completará el registro después de revisar los ambientes utilizados.'),
+    (10, N'jparedes', N'convivencia', N'en_seguimiento', N'normal', N'Aula', N'EST-2026-00082', N'Acuerdos de participación en grupo', N'Se registraron desacuerdos sobre la distribución de tareas. Tutoría acordó revisar el cumplimiento de los turnos de participación.'),
+    (11, N'mhuaman', N'seguridad', N'cerrada', N'baja', N'Patio del colegio', N'EST-2026-00094', N'Zona de paso liberada', N'Se verificó un obstáculo en una zona de tránsito. Se retiró el elemento y se comprobó que el área quedara libre.'),
+    (12, N'rsalazar', N'disciplina', N'confirmada', N'normal', N'Aula', N'EST-2026-00052', N'Recordatorio de acuerdos durante la clase', N'La autoridad recibió un reporte sobre interrupciones en clase. Se registraron los hechos conocidos y se recordó el acuerdo de escuchar las intervenciones.');
 DECLARE @numero INT = 1, @incidencia BIGINT, @version BIGINT;
-DECLARE @fecha DATETIME2(6) = '2026-11-15T14:00:00';
+DECLARE @fecha DATETIME2(6);
+DECLARE @fechas TABLE (numero INT PRIMARY KEY, ocurrida DATETIME2(6));
+INSERT INTO @fechas VALUES
+    (1, '2026-11-16T15:30:00'), (2, '2026-11-16T14:10:00'),
+    (3, '2026-11-17T16:00:00'), (4, '2026-11-18T15:15:00'),
+    (5, '2026-11-19T16:20:00'), (6, '2026-11-20T14:00:00'),
+    (7, '2026-11-23T14:30:00'), (8, '2026-11-24T15:10:00'),
+    (9, '2026-11-25T17:00:00'), (10, '2026-11-26T14:45:00'),
+    (11, '2026-11-27T13:20:00'), (12, '2026-11-27T16:10:00');
 WHILE @numero <= 12
 BEGIN
+    SELECT @fecha = ocurrida FROM @fechas WHERE numero = @numero;
     INSERT INTO incidencias (id_registrador, id_rol_registrador, nombre_registrador, registrada_en, estado, prioridad, confidencialidad)
-    SELECT u.id, u.id_rol, CONCAT(p.nombres, N' ', p.apellidos), DATEADD(DAY, c.numero, @fecha), N'borrador', c.prioridad,
+    SELECT u.id, u.id_rol, CONCAT(p.nombres, N' ', p.apellidos), @fecha, N'borrador', c.prioridad,
         CASE WHEN c.categoria IN (N'salud', N'proteccion_estudiantil') THEN N'restringida' ELSE N'interna' END
     FROM @casos c JOIN usuarios u ON u.nombre_usuario = c.usuario JOIN personas p ON p.id = u.id_persona
     WHERE c.numero = @numero;
@@ -1169,9 +1205,12 @@ BEGIN
         requiere_mediacion, sintomas_observados, requiere_atencion_inmediata, riesgo_identificado, riesgo_persistente, descripcion_dano,
         riesgo_inmediato, requiere_derivacion)
     SELECT @incidencia, 1, CASE WHEN c.estado = N'borrador' THEN N'borrador' ELSE N'confirmada' END, u.id,
-        DATEADD(MINUTE, 5, DATEADD(DAY, c.numero, @fecha)), t.id, N'[PRÁCTICA] ' + c.titulo,
-        N'Caso ficticio para exposición. ' + c.descripcion, DATEADD(DAY, c.numero, @fecha), c.lugar, alumno.id,
-        N'estudiante', CONCAT(alumno.nombres, N' ', alumno.apellidos),
+        DATEADD(MINUTE, 5, @fecha), t.id, c.titulo,
+        c.descripcion, @fecha, c.lugar,
+        CASE WHEN c.categoria = N'seguridad' THEN personal.id ELSE alumno.id END,
+        CASE WHEN c.categoria = N'seguridad' THEN N'personal' ELSE N'estudiante' END,
+        CASE WHEN c.categoria = N'seguridad' THEN CONCAT(personal.nombres, N' ', personal.apellidos)
+            ELSE CONCAT(alumno.nombres, N' ', alumno.apellidos) END,
         CASE WHEN c.categoria = N'disciplina' THEN N'por_evaluar' END,
         CASE WHEN c.categoria = N'convivencia' THEN N'presencial' END,
         CASE WHEN c.categoria = N'convivencia' THEN 1 END,
@@ -1183,27 +1222,40 @@ BEGIN
         CASE WHEN c.categoria = N'proteccion_estudiantil' THEN 0 END,
         CASE WHEN c.categoria = N'proteccion_estudiantil' THEN 1 END
     FROM @casos c JOIN usuarios u ON u.nombre_usuario = c.usuario
-    JOIN tipos_incidencia t ON t.categoria = c.categoria
+    JOIN personas personal ON personal.id = u.id_persona
+    JOIN tipos_incidencia t ON t.categoria = c.categoria AND t.nombre <> N'Otro hecho de la categoría'
     JOIN personas alumno ON alumno.codigo_interno = c.alumno WHERE c.numero = @numero;
     SET @version = SCOPE_IDENTITY();
     INSERT INTO involucrados (id_version, id_persona, id_matricula, participacion)
-    SELECT @version, p.id, m.id, N'afectado' FROM @casos c JOIN personas p ON p.codigo_interno = c.alumno
-    JOIN matriculas m ON m.id_estudiante = p.id WHERE c.numero = @numero;
+    SELECT @version, p.id, m.id,
+        CASE WHEN c.categoria IN (N'convivencia', N'disciplina') THEN N'involucrado' ELSE N'afectado' END
+    FROM @casos c JOIN personas p ON p.codigo_interno = c.alumno
+    JOIN matriculas m ON m.id_estudiante = p.id WHERE c.numero = @numero AND c.categoria <> N'seguridad';
+    IF @numero IN (1, 10)
+        INSERT INTO involucrados (id_version, id_persona, id_matricula, participacion)
+        SELECT @version, p.id, m.id, N'involucrado' FROM personas p
+        JOIN matriculas m ON m.id_estudiante = p.id
+        WHERE p.codigo_interno = CASE @numero WHEN 1 THEN N'EST-2026-00002' ELSE N'EST-2026-00083' END;
     UPDATE i SET id_version_vigente = @version, estado = c.estado,
         confirmada_en = CASE WHEN c.estado <> N'borrador' THEN DATEADD(MINUTE, 5, i.registrada_en) END
     FROM incidencias i JOIN @casos c ON c.numero = @numero WHERE i.id = @incidencia;
-    INSERT INTO actuaciones (id_incidencia, id_autor, id_rol_autor, tipo, detalle, realizada_en, registrada_en, id_responsable)
+    INSERT INTO actuaciones (id_incidencia, id_autor, id_rol_autor, tipo, detalle, realizada_en, registrada_en, id_responsable, fecha_limite)
     SELECT i.id, i.id_registrador, i.id_rol_registrador, N'actuacion',
-        CASE WHEN i.estado = N'cerrada' THEN N'Conclusión ficticia: se verificó la atención y se dejó el área libre.'
-             ELSE N'Seguimiento ficticio: se acordó verificar la atención y registrar los próximos avances.' END,
-        DATEADD(MINUTE, 30, i.registrada_en), DATEADD(MINUTE, 30, i.registrada_en), i.id_registrador
+        CASE @numero
+            WHEN 4 THEN N'Tutoría coordinó la limpieza del lavadero y mantuvo la señalización. Revisará al día siguiente si reaparece agua en la zona de paso.'
+            WHEN 10 THEN N'Tutoría escuchó a los integrantes del grupo y acordó distribuir las tareas por turnos. Revisará con el docente el cumplimiento de los acuerdos el viernes 27 de noviembre.'
+            WHEN 11 THEN N'La subdirectora comprobó el retiro del obstáculo y recorrió la zona de paso. No quedaron riesgos ni actuaciones pendientes; se concluye el seguimiento.' END,
+        DATEADD(MINUTE, 30, i.registrada_en), DATEADD(MINUTE, 35, i.registrada_en), i.id_registrador,
+        CASE WHEN i.estado = N'en_seguimiento' THEN CONVERT(DATE, DATEADD(DAY, 1, i.registrada_en)) END
     FROM incidencias i WHERE i.id = @incidencia AND i.estado IN (N'en_seguimiento', N'cerrada');
     INSERT INTO historial (id_actor, id_rol_actor, ocurrido_en, accion, id_incidencia, id_version, motivo)
-    SELECT id_registrador, id_rol_registrador, SYSUTCDATETIME(), N'carga_ficticia_salon', id, @version,
-        N'Caso sintético instalado expresamente para exposición; no representa actuaciones reales.'
+    SELECT id_registrador, id_rol_registrador, SYSUTCDATETIME(), N'registro_inicial_incidencia', id, @version,
+        N'Registro inicial del expediente y su seguimiento.'
     FROM incidencias WHERE id = @incidencia;
     SET @numero += 1;
 END;
+
+-- FIN_CASOS
 
 -- La inicialización de claves solo se admite una vez sobre esta instalación nueva.
 INSERT INTO historial (id_actor, id_rol_actor, ocurrido_en, accion, motivo)

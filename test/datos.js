@@ -512,9 +512,12 @@ async function identidades(db, claves) {
     const idRol =
       r?.id || (await insertar(db, 'roles', { codigo: rol, nombre: nombresRoles[indice] }));
     const idPersona = await insertar(db, 'personas', {
-      codigo_interno: `PER-2026-${String(indice + 1).padStart(3, '0')}`,
+      codigo_interno: `CV-${nombreUsuario}`,
       nombres,
       apellidos,
+      tipo_documento: 'DNI',
+      numero_documento: String(81010001 + indice),
+      pais_documento: 'PE',
       es_personal: 1,
       activo: 1
     });
@@ -619,7 +622,7 @@ async function identidades(db, claves) {
     ['Luis Fernando', 'Navarro Espinoza']
   ].entries()) {
     await insertar(db, 'personas', {
-      codigo_interno: `PER-2026-10${indice + 1}`,
+      codigo_interno: `CV-personal-10${indice + 1}`,
       nombres,
       apellidos,
       es_personal: 1,
