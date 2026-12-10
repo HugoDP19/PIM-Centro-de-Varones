@@ -7,6 +7,7 @@ import { generarAccesos, sqlInicializarAccesos } from '../scripts/inicializar-sa
 import { verificarEsquema } from '../scripts/preparar.js';
 import { createDatabasePool } from '../src/database.js';
 import { createApp } from '../src/app.js';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 async function huellaDatos(pool) {
   const [tablas] = await pool.execute('SELECT name FROM sys.tables ORDER BY name');
@@ -85,7 +86,7 @@ export async function verificarInstalacion(t) {
         assert.ok(aulas.every((a) => a.cantidad === 3));
         const [alumnos] = await pool.execute('SELECT * FROM dbo.v_estudiantes');
         assert.equal(alumnos.length, 99);
-        const alumno = alumnos.find((a) => a.codigo_estudiante === 'DEMO-P1B-2');
+        const alumno = alumnos.find((a) => a.codigo_estudiante === 'EST-2026-00005');
         assert.equal(alumno.nombres, 'Nicolás Andrés');
         assert.equal(alumno.apellidos, 'Chávez Castillo');
         assert.equal(
@@ -103,6 +104,24 @@ export async function verificarInstalacion(t) {
               /^\d{8}$/.test(a.numero_documento)
           )
         );
+        const [[{ apoderados }]] = await pool.execute('SELECT COUNT(*) AS apoderados FROM estudiantes_apoderados');
+        assert.equal(apoderados, 99);
+        const [personas] = await pool.execute('SELECT codigo_interno,nombres,apellidos FROM personas');
+        const etiquetas = /\[PRÁCTICA\]|\bDEMO\b|\bTEST\b|Persona E\d|fictici[oa]/i;
+        assert.ok(personas.every((p) => !etiquetas.test(Object.values(p).join(' '))));
+        assert.ok(alumnos.every((a) => /^EST-2026-\d{5}$/.test(a.codigo_estudiante)));
+        const [hechos] = await pool.execute(`SELECT i.registrada_en,i.confirmada_en,v.ocurrida_en,v.creada_en,
+          v.titulo,v.descripcion FROM incidencias i JOIN versiones_incidencia v ON v.id=i.id_version_vigente`);
+        assert.ok(hechos.every((h) => !etiquetas.test(h.titulo + ' ' + h.descripcion) &&
+          h.ocurrida_en <= h.registrada_en && h.registrada_en <= h.creada_en &&
+          (!h.confirmada_en || h.creada_en <= h.confirmada_en) &&
+          ![0, 6].includes(h.ocurrida_en.getUTCDay())));
+        const [actuaciones] = await pool.execute(`SELECT a.*,i.confirmada_en,i.estado FROM actuaciones a
+          JOIN incidencias i ON i.id=a.id_incidencia`);
+        assert.equal(actuaciones.length, 3);
+        assert.ok(actuaciones.every((a) => !etiquetas.test(a.detalle) && a.id_responsable &&
+          a.realizada_en >= a.confirmada_en && a.registrada_en >= a.realizada_en &&
+          (a.estado === 'cerrada' ? a.fecha_limite === null : a.fecha_limite > a.realizada_en)));
         assert.equal(
           await administrar('DBCC CHECKCONSTRAINTS WITH ALL_CONSTRAINTS, NO_INFOMSGS;', nombre),
           ''
@@ -122,10 +141,15 @@ export async function verificarInstalacion(t) {
         await assert.rejects(pool.execute('DELETE FROM incidencias WHERE 1=0'));
       });
 
-      const origin = 'http://127.0.0.1:3000';
+      let origin = 'http://127.0.0.1:3000';
       server = createApp({ pool, origin }).listen(0, '127.0.0.1');
       await once(server, 'listening');
-      const base = `http://127.0.0.1:${server.address().port}/api/`;
+      const puerto = server.address().port;
+      origin = `http://127.0.0.1:${puerto}`;
+      await new Promise((resolve) => server.close(resolve));
+      server = createApp({ pool, origin }).listen(puerto, '127.0.0.1');
+      await once(server, 'listening');
+      const base = origin + '/api/';
       const cookies = {};
       const peticion = (ruta, usuario, metodo = 'GET', cuerpo) =>
         fetch(base + ruta, {
@@ -188,17 +212,31 @@ export async function verificarInstalacion(t) {
         for (const caso of casos) {
           const pdf = await peticion(`incidencias/${caso.id}/pdf`, 'rsalazar');
           assert.equal(pdf.status, 200);
-          assert.equal(
-            Buffer.from(await pdf.arrayBuffer())
-              .subarray(0, 5)
-              .toString(),
-            '%PDF-'
-          );
+          const carga = getDocument({ data: new Uint8Array(await pdf.arrayBuffer()), useSystemFonts: true });
+          const documento = await carga.promise;
+          try {
+            let texto = '';
+            for (let pagina = 1; pagina <= documento.numPages; pagina++) {
+              texto += (await (await documento.getPage(pagina)).getTextContent()).items.map((i) => i.str).join(' ');
+            }
+            assert.match(texto, /Entorno de demostración/);
+            assert.match(texto, new RegExp('INC-' + String(caso.id).padStart(6, '0')));
+            assert.doesNotMatch(texto, /\[PRÁCTICA\]|\bDEMO\b|\bTEST\b|Caso ficticio|Seguimiento ficticio/);
+          } finally {
+            await carga.destroy();
+          }
         }
         const [[cuenta]] = await pool.execute(`SELECT COUNT(*) AS cantidad FROM incidencias i
           JOIN usuarios u ON u.id=i.id_registrador WHERE u.nombre_usuario='hugodp19'`);
         assert.equal(cuenta.cantidad, 0);
       });
+
+      if (process.env.TEST_BROWSER === '1') {
+        await t.test('Chrome: presentación de los datos del instalador', async () => {
+          const { verificarInterfaz } = await import('./interfaz-browser.js');
+          await verificarInterfaz(origin, accesos.claves, null, null, { presentacion: true });
+        });
+      }
 
       await t.test('cada propietario puede completar su borrador de exposición', async () => {
         for (const usuario of ['lramos', 'ctorres', 'rvega']) {

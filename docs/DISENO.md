@@ -4,7 +4,7 @@ Esquema técnico con SQL Server 2022: **22 tablas, 225 columnas, 76 claves forá
 
 ## Tablas y responsabilidades
 
-La instalación del instituto incluye 7 cuentas, 99 alumnos, 33 aulas, 99 matrículas y 12 incidencias ficticias dentro del mismo esquema. No son una copia de la base local. Los estados y accesos iniciales están detallados en el [recorrido de prueba](../README.md#incidencias-listas-para-probar); la carga no se repite al iniciar la aplicación.
+La instalación del instituto incluye 7 cuentas, 99 alumnos, 99 apoderados, 33 aulas, 99 matrículas y 12 incidencias ficticias dentro del mismo esquema. Es una colección reproducible; la base local conserva sus propios IDs e historial. Los estados y accesos iniciales están detallados en el [recorrido de prueba](../README.md#incidencias-listas-para-probar); la carga no se repite al iniciar la aplicación.
 
 | Tablas | Función y relaciones |
 | --- | --- |
@@ -46,3 +46,45 @@ La instalación del instituto incluye 7 cuentas, 99 alumnos, 33 aulas, 99 matrí
 La ampliación de expedientes y creación de estudiantes reutiliza las 22 tablas sin modificar el esquema. Ediciones de borrador y propuestas añaden versiones/participantes, cierre y reapertura añaden actuaciones e historial y las decisiones se guardan en solicitudes_cambio. Las sesiones y cuentas se revalidan dentro de las transacciones.
 
 La matriz de permisos, condiciones de formularios, requisitos de revisión y decisiones institucionales pendientes se mantienen en [REGLAS_FUNCIONALES.md](REGLAS_FUNCIONALES.md). Quedan fuera del alcance actual acceso parcial, adjuntos, múltiples reportantes por versión, votaciones o firmas electrónicas, inventario y seguimiento clínico; requerirían requisitos y diseño propios. No se añaden tablas anticipadamente ni se fuerza un número fijo ante nuevos requisitos aprobados.
+
+## Revisión de entrega
+
+Se conservan las 22 tablas y todas sus columnas y relaciones. [Revisión individual y justificación](REVISION_TECNICA.md), [diccionario de 225 columnas y 76 FK](DICCIONARIO_DATOS.md), [contratos API](CONTRATOS_API.md) y [matriz efectiva](MATRIZ_PERMISOS.md). Los códigos de personal inicial usan `CV-usuario` y permanecen estables aunque cambie el acceso. Personas muestra IDs con mínimo tres dígitos; la clave SQL sigue siendo numérica.
+
+El diagrama agrupa relaciones principales; las FK compuestas y las referencias de auditoría se detallan en el diccionario.
+
+```mermaid
+erDiagram
+  personas ||--o| usuarios : identifica
+  roles ||--o{ usuarios : asigna
+  roles ||--o{ roles_permisos : recibe
+  permisos ||--o{ roles_permisos : concede
+  personas ||--o| estudiantes : identifica
+  estudiantes ||--o{ estudiantes_apoderados : representa
+  personas ||--o{ estudiantes_apoderados : apoderado
+  estudiantes ||--o{ matriculas : conserva
+  aulas ||--o{ matriculas : ubica
+  usuarios ||--o{ incidencias : registra
+  incidencias ||--o{ versiones_incidencia : conserva
+  tipos_incidencia ||--o{ versiones_incidencia : clasifica
+  versiones_incidencia ||--o{ involucrados : vincula
+  personas ||--o{ involucrados : participa
+  matriculas o|--o{ involucrados : contextualiza
+  incidencias ||--o{ actuaciones : seguimiento
+  incidencias ||--o{ solicitudes_cambio : solicita
+  incidencias ||--o{ revisiones : revisa
+  revisiones ||--o{ participantes_revision : documenta
+  personas ||--o{ participantes_revision : interviene
+  incidencias ||--o{ conflictos_interes : restringe
+  usuarios ||--o{ conflictos_interes : afecta
+  usuarios ||--o{ historial : audita
+  usuarios ||--o{ sesiones : autentica
+  usuarios ||--o{ autorizaciones_cuentas : solicita
+  intentos_acceso {
+    char clave PK
+    bigint cantidad
+    datetime vence_en
+  }
+```
+
+`intentos_acceso` usa claves resumidas independientes de la existencia de una cuenta; por eso no tiene FK a usuarios. El diagrama no declara habilitada la revisión formal.

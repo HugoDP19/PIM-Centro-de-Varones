@@ -176,7 +176,7 @@ En los campos generales, son obligatorios al confirmar tipo, título, descripci�
 
 **Relaciones vigentes:** `involucrados.id_persona` permite estudiantes y testigos adultos; solo los estudiantes pueden tener matrícula. Se mantienen las FK compuestas de versión, solicitud y revisión. La confidencialidad cubre el expediente completo; ocultar un testigo a quien ve el resto del caso requeriría diseñar acceso parcial, que sigue fuera del alcance. No se usan participantes_revision ni texto narrativo para sustituir relaciones de testigos.
 
-Validación solicitada para las fichas: DNI de ocho dígitos y celular de nueve dígitos, sin letras ni prefijo. Documento desconocido y celular ausente siguen siendo opcionales; los formatos de carnet de extranjería y pasaporte no cambian. La validación se aplica en interfaz y servidor, sin modificar identidades históricas existentes.
+Validación solicitada para las fichas: DNI de ocho dígitos y celular de nueve dígitos, sin letras ni prefijo. Documento desconocido y celular del estudiante siguen siendo opcionales; alta/edición de apoderado exige celular de nueve dígitos; los formatos de carnet de extranjería y pasaporte no cambian. La validación se aplica en interfaz y servidor, sin modificar identidades históricas existentes.
 
 ## 5. Decisiones pendientes
 
@@ -186,3 +186,7 @@ Validación solicitada para las fichas: DNI de ocho dígitos y celular de nueve 
 4. Validar institucionalmente el flujo de cuentas/permisos implementado en desarrollo y definir la resolución de desacuerdos.
 5. Confirmar límites de alcance, conservación de datos, auditoría y respaldos. Estas reglas y el modelo siguen siendo propuestas; la revisión documental no sustituye aprobación humana ni verificación técnica en SQL Server.
 6. Validar protección de testigos y presunta violencia en cualquier categoría, protección del historial al reducir confidencialidad y los límites del acceso parcial. Los testigos adultos ya están relacionados mediante personas. Acordar además permisos de gestión de catálogos escolares y tipos; AD solo administra cuentas/permisos.
+
+## Correspondencia con la entrega técnica
+
+La [matriz efectiva](MATRIZ_PERMISOS.md) y los [contratos API](CONTRATOS_API.md) describen las rutas habilitadas. CT no dispone de una ruta de revisión formal. Las tablas de revisiones/participantes y los fixtures de prueba no implementan gestión de actas, quórum ni resolución de conflictos. Esas propuestas permanecen pendientes; ver [revisión técnica](REVISION_TECNICA.md). Mostrar un DNI completo no concede acceso a nuevas personas ni expedientes.

@@ -17,6 +17,8 @@ import { generarInforme } from '../src/informes.js';
 import { cargarPermisos } from '../src/consultas-auth.js';
 import { verificarGestionCuentas } from './cuentas.integration.js';
 import { verificarInstalacion } from './instalacion.integration.js';
+import { verificarActualizacionPresentacion } from './presentacion.integration.js';
+import { verificarRespaldo } from './respaldo.integration.js';
 import {
   verificarCambios,
   verificarRegresiones,
@@ -190,7 +192,7 @@ test(
     pool = createDatabasePool({ ...process.env, ...copia.entorno });
     const [filas] =
       await pool.execute(`SELECT u.*, p.nombres, p.apellidos, r.codigo AS rol FROM usuarios u
-    JOIN personas p ON p.id = u.id_persona JOIN roles r ON r.id = u.id_rol WHERE p.codigo_interno LIKE 'PER-2026-00%'`);
+    JOIN personas p ON p.id = u.id_persona JOIN roles r ON r.id = u.id_rol WHERE p.codigo_interno LIKE 'CV-%'`);
     const usuarios = Object.fromEntries(filas.map((u) => [u.rol, u]));
     const [escenarios] = await pool.execute(
       "SELECT id_incidencia AS id, valor_nuevo AS numero FROM historial WHERE accion = 'carga_escolar'"
@@ -291,6 +293,51 @@ test(
         ...categoriaDatos[categoria]
       };
     }
+
+    await t.test('DNI completo en los seis roles, sin ampliar el acceso a personas reservadas', async () => {
+      for (const [indice, [rol]] of personalEscolar.entries()) {
+        if (rol === 'administrador') {
+          const catalogos = await datos('cuentas/catalogos', rol);
+          const cuenta = catalogos.usuarios.find((u) => String(u.id) === String(usuarios[rol].id));
+          assert.equal(cuenta.numero_documento, String(81010001 + indice));
+          await datos('incidencias/personas', rol, 'GET', undefined, 403);
+        } else {
+          const respuesta = await datos('incidencias/personas?id=' + usuarios[rol].id_persona, rol);
+          assert.equal(respuesta.personas[0].numero_documento, String(81010001 + indice));
+        }
+      }
+      const restringida = await datos('incidencias/personas?id=' + alumnos[4].id, 'docente');
+      assert.equal(restringida.personas.length, 0);
+    });
+
+    await t.test('HTTPS de demostración: cookie Secure, proxy local y producción bloqueada', async () => {
+      const origenSeguro = 'https://sice.example';
+      for (const proxyLocal of [false, true]) {
+        const app = createApp({ pool, origin: origenSeguro, proxyLocal });
+        if (proxyLocal) assert.equal(app.get('trust proxy fn')('198.51.100.1'), false);
+        const temporal = app.listen(0, '127.0.0.1');
+        await once(temporal, 'listening');
+        const url = 'http://127.0.0.1:' + temporal.address().port;
+        try {
+          assert.equal((await fetch(url + '/api/auth/sesion')).status, 403);
+          const respuesta = await fetch(url + '/api/auth/login', {
+            method: 'POST', headers: { Origin: origenSeguro, 'X-Forwarded-Proto': 'https',
+              'X-SICE-Request': '1', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usuario: 'rsalazar', contrasena: claves.DIRECTOR_PASSWORD })
+          });
+          assert.equal(respuesta.status, proxyLocal ? 200 : 403);
+          if (proxyLocal) {
+            const cookie = respuesta.headers.get('set-cookie');
+            assert.match(cookie, /^__Host-sice_session=/);
+            assert.match(cookie, /; Secure/);
+            assert.match(cookie, /; HttpOnly/);
+            assert.match(cookie, /; SameSite=Strict/);
+          }
+        } finally {
+          await new Promise((resolve) => temporal.close(resolve));
+        }
+      }
+    });
 
     await t.test(
       'ubicaciones escolares y aulas: guardado y conservación de lugares históricos',
@@ -1416,6 +1463,23 @@ test(
       assert.equal(detalle.version.condicion_reportante, 'estudiante');
       assert.equal(String(detalle.version.id_reportante), String(reportante.id));
     });
+    await t.test('alta con código EST conserva un solo prefijo y no duplica identidad', async () => {
+      const nuevo = await datos('estudiantes', 'director', 'POST', {
+        nombres: 'Andrés Felipe', apellidos: 'Palomino Rivas', codigo_estudiante: 'EST-2026-00999',
+        id_aula: catalogo.aulas[0].id, fecha_inicio: '2026-03-02', contrasena: claves.DIRECTOR_PASSWORD
+      }, 201);
+      const [[persona]] = await pool.execute('SELECT codigo_interno FROM personas WHERE id=?', [nuevo.id]);
+      assert.equal(persona.codigo_interno, 'EST-2026-00999');
+      const respuesta = await peticion('estudiantes', 'director', 'POST', {
+        nombres: 'Andrés Felipe', apellidos: 'Palomino Rivas', codigo_estudiante: 'EST-2026-00999',
+        id_aula: catalogo.aulas[0].id, fecha_inicio: '2026-03-02', contrasena: claves.DIRECTOR_PASSWORD
+      });
+      assert.equal(respuesta.status, 409);
+      const [[{ cantidad }]] = await pool.execute('SELECT COUNT(*) cantidad FROM personas WHERE codigo_interno=?', [persona.codigo_interno]);
+      assert.equal(cantidad, 1);
+    });
     await verificarInstalacion(t);
+    await verificarActualizacionPresentacion(t);
+    await verificarRespaldo(t);
   }
 );

@@ -369,6 +369,7 @@ export async function cerrarVinculo(db, id, fecha) {
 
 const identidadPersona = `
     p.id, p.nombres, p.apellidos, p.es_personal,
+    p.tipo_documento, p.numero_documento, p.pais_documento,
     (SELECT TOP (1) r.codigo FROM usuarios u JOIN roles r ON r.id = u.id_rol
       WHERE u.id_persona = p.id AND u.activo = 1 ORDER BY u.id) AS rol,
     CASE
