@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { autorizar, reautenticar } from './autenticacion.js';
 import { actorVigente } from './cuentas.js';
-import { transaccion } from './database.js';
+import { transaccion } from './consultas.js';
 import { rechazar, validarTexto, validarIdentificador, tienePermiso } from './seguridad.js';
 import * as consultas from './consultas-incidencias.js';
 

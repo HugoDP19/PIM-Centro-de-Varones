@@ -10,7 +10,7 @@ import {
   validarTexto
 } from './seguridad.js';
 import { cargarPermisos } from './consultas-auth.js';
-import { transaccion } from './database.js';
+import { transaccion } from './consultas.js';
 import { insertar, auditar } from './consultas-incidencias.js';
 import * as consultas from './consultas-cuentas.js';
 

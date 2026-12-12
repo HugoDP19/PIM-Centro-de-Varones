@@ -8,6 +8,8 @@ node_modules/
 
 # Archivos locales, respaldos de SQL Server y temporales
 .local/
+*.sqlite
+*.sqlite-*
 /backups/
 /respaldos/
 /tmp/

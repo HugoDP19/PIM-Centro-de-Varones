@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { autorizar, reautenticar } from './autenticacion.js';
 import { actorVigente } from './cuentas.js';
-import { transaccion } from './database.js';
+import { transaccion } from './consultas.js';
 import { rechazar, validarTexto, validarIdentificador, validarNombre } from './seguridad.js';
 import * as consultas from './consultas-incidencias.js';
 

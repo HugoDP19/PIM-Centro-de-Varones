@@ -8,7 +8,7 @@ import {
   validarTexto,
   huellaRegistro
 } from './seguridad.js';
-import { transaccion } from './database.js';
+import { transaccion } from './consultas.js';
 import * as consultas from './consultas-incidencias.js';
 import { generarInforme } from './informes.js';
 import { rutasCambios } from './cambios-incidencias.js';
