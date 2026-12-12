@@ -14,7 +14,7 @@ const nombreEstado = (valor) => valor.replaceAll('_', ' ');
 const fechaCivil = (valor) =>
   new Intl.DateTimeFormat('es-PE', { timeZone: 'UTC', dateStyle: 'short' }).format(new Date(valor));
 
-// Genera el PDF A4 desde los datos autorizados y lo devuelve en memoria, sin guardar archivos.
+// Genera el informe autorizado en memoria.
 export function generarInforme(datos) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
@@ -22,7 +22,11 @@ export function generarInforme(datos) {
       margin: 48,
       bufferPages: true,
       compress: false,
-      info: { Title: 'INFORME DE INCIDENCIA ESCOLAR', Author: 'I.E.P. N.° 20874 Centro de Varones' }
+      info: {
+        Title: 'INFORME DE INCIDENCIA ESCOLAR',
+        Author: 'I.E.P. N.° 20874 Centro de Varones',
+        Subject: 'SISTEMA WEB DE GESTIÓN DE CONVIVENCIA ESCOLAR PARA LA I.E.P. N.° 20874 “CENTRO DE VARONES” – CAÑETE.'
+      }
     });
     const partes = [];
     doc.on('data', (parte) => partes.push(parte));
@@ -128,7 +132,7 @@ export function generarInforme(datos) {
         .text(titulo, 56, y + 7, { width: ancho - 16, lineBreak: false });
       doc.y = y + 32;
     }
-    // Calcula la altura de las celdas y repite la cabecera al continuar la tabla en otra página.
+    // Repite la cabecera si la tabla continúa en otra página.
     function tabla(encabezados, filas, proporciones) {
       const anchos = proporciones.map((p) => p * ancho);
       const fila = (valores, esCabecera = false) => {
@@ -170,7 +174,7 @@ export function generarInforme(datos) {
       filas.forEach((valores) => fila(valores));
       doc.y += 12;
     }
-    // Distribuye cada actuación con su autor y seguimiento, reservando espacio para las firmas.
+    // Organiza las actuaciones y deja espacio para las firmas.
     function actuaciones(filas, reserva = 0) {
       if (!filas.length) {
         parrafo('No hay registros en esta sección.', reserva);
@@ -215,7 +219,7 @@ export function generarInforme(datos) {
         }
         const reservaFinal = indice === filas.length - 1 ? reserva : 0;
         const altoCompleto = altoCabecera + contenido.length * 14 + 20;
-        // Mantener unidos los registros cortos; dividir únicamente los que exceden una página.
+        // Divide solo las actuaciones que superan una página.
         if (altoCompleto + reservaFinal <= limite - 118) {
           espacio(altoCompleto + reservaFinal);
         } else {
@@ -393,7 +397,7 @@ export function generarInforme(datos) {
             `${ultima.fecha_limite ? ` · Plazo: ${fechaCivil(ultima.fecha_limite)}` : ''}`
         );
       }
-      // Reservar el encabezado junto a su contenido y las firmas cuando no hay observaciones.
+      // Mantiene el encabezado junto al contenido y las firmas.
       if (!datos.actuaciones.some((a) => a.tipo === 'observacion')) {
         espacio(reservaFirma + 38);
       }

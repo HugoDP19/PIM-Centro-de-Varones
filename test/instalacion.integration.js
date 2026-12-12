@@ -220,6 +220,9 @@ export async function verificarInstalacion(t) {
               texto += (await (await documento.getPage(pagina)).getTextContent()).items.map((i) => i.str).join(' ');
             }
             assert.match(texto, /Entorno de demostración/);
+            assert.match(texto, /I\.E\.P\. N\.° 20874/);
+            assert.equal((await documento.getMetadata()).info.Subject,
+              'SISTEMA WEB DE GESTIÓN DE CONVIVENCIA ESCOLAR PARA LA I.E.P. N.° 20874 “CENTRO DE VARONES” – CAÑETE.');
             assert.match(texto, new RegExp('INC-' + String(caso.id).padStart(6, '0')));
             assert.doesNotMatch(texto, /\[PRÁCTICA\]|\bDEMO\b|\bTEST\b|Caso ficticio|Seguimiento ficticio/);
           } finally {

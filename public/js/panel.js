@@ -136,7 +136,7 @@ function volverAlAcceso(motivo) {
 }
 
 async function api(ruta, method = 'GET', datos, cabeceras = {}) {
-  // Centraliza las peticiones y vuelve al acceso cuando la sesión deja de ser válida.
+  // Vuelve al acceso si la sesión deja de ser válida.
   let response;
   try {
     response = await fetch(`/api/${ruta}`, {
@@ -659,7 +659,7 @@ function condicion(valor = '') {
 }
 
 function involucrado(valores = {}) {
-  // Relaciona a cada participante con su identidad y, si es estudiante, su matrícula.
+  // Vincula a los participantes con su matrícula cuando corresponde.
   const fila = elemento('div', undefined, 'row g-2 involved-row align-items-start');
   function selector(etiqueta, clase) {
     const grupo = elemento('div', undefined, clase);
@@ -900,7 +900,7 @@ function metadatos(destino, pares) {
 }
 
 function mostrarEncabezado(datos, destino) {
-  // Ofrece acciones según el estado y los permisos; el servidor vuelve a autorizarlas.
+  // Muestra las acciones que el servidor volverá a validar.
   const { incidencia, version } = datos;
   destino.append(
     elemento(
@@ -1080,7 +1080,7 @@ function mostrarHechos(datos, destino) {
 }
 
 function mostrarSeguimiento(datos, destino) {
-  // Presenta las actuaciones, responsables y plazos sin reemplazar los hechos registrados.
+  // Muestra responsables y plazos junto al historial.
   const { incidencia, actuaciones, responsables } = datos;
   const seguimiento = bloque('Actuaciones y seguimiento', destino);
   actuaciones.forEach((actuacion) => {
@@ -1320,7 +1320,7 @@ function mostrarDocumentos(datos, destino) {
 }
 
 function operacionSensible(titulo, tarea, extras = '') {
-  // Pide fundamento y contraseña para confirmar una operación que requiere más cuidado.
+  // Pide el motivo y la contraseña antes de confirmar.
   porId('sensitive-operation')?.remove();
   const form = elemento('form', undefined, 'record-block');
   form.id = 'sensitive-operation';
@@ -2199,7 +2199,7 @@ async function buscarEstudiantesEscolares(pagina = 1) {
 }
 
 async function abrirEstudiante(id) {
-  // Muestra la ficha junto con las matrículas y los vínculos de apoderados anteriores.
+  // Incluye las matrículas y los apoderados anteriores.
   const ficha = await json(`estudiantes/${id}`);
   nuevoEstudiante();
   estudianteActual = ficha.estudiante;
@@ -2299,7 +2299,7 @@ async function buscarApoderadosEscolares(pagina = 1) {
 }
 
 function alEnviarEscolar(id, guardar) {
-  // Bloquea el formulario durante el guardado y limpia la contraseña al terminar.
+  // Evita envíos repetidos y limpia la contraseña al terminar.
   const formulario = porId(id);
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();

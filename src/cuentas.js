@@ -71,7 +71,7 @@ function leerSolicitud(cuerpo, directa = false) {
   return datos;
 }
 
-// Orden común: gestión, cuenta y expediente; revalida sesión y permisos antes de escribir.
+// Bloquea la gestión y comprueba los permisos antes de escribir.
 export async function actorVigente(db, usuario, permiso, token) {
   await consultas.bloquearGestion(db);
   const actual = await consultas.cuenta(db, usuario.id, true);
@@ -225,7 +225,7 @@ async function validarSolicitante(db, solicitante, datos) {
   }
 }
 
-// Combina las decisiones de ambas autoridades sin resolver unilateralmente un desacuerdo.
+// Combina los votos y mantiene bloqueados los desacuerdos.
 function resolverEstado(datos) {
   if (!datos.revision_doble) {
     return [datos.decision_director, datos.decision_subdirector].includes('aprobar')
@@ -395,7 +395,7 @@ export function rutasCuentas(pool) {
       .json({ ...resultado, codigo: codigoSolicitud(resultado.id) });
   });
 
-  // Reautentica a la autoridad y conserva su decisión independiente sobre el cambio exacto.
+  // Verifica la identidad de quien aprueba o rechaza la solicitud.
   router.post('/autorizaciones/:id/decidir', autorizar('cuentas.autorizar'), async (req, res) => {
     const cuerpo = req.body || {};
     if (
@@ -452,7 +452,7 @@ export function rutasCuentas(pool) {
     res.json({ decidida: true });
   });
 
-  // Revalida aprobaciones y ejecuta una sola vez, con una persona distinta de los decisores.
+  // Exige aprobaciones independientes e impide ejecutar el cambio dos veces.
   router.post('/autorizaciones/:id/ejecutar', autorizar('cuentas.ejecutar'), async (req, res) => {
     if (Object.keys(req.body || {}).some((campo) => campo !== 'contrasena')) {
       rechazar(400, 'La ejecución no puede cambiar los valores aprobados.');

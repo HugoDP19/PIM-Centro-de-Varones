@@ -30,7 +30,7 @@ export function contrasenaValida(contrasena) {
   return tieneMayuscula && tieneMinuscula && tieneNumero && tieneSigno;
 }
 
-// Usa aleatoriedad criptográfica y repite hasta cumplir la política de contraseña.
+// Genera una clave aleatoria que cumple todos los requisitos.
 export function generarContrasena() {
   const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*?';
   let contrasena;
@@ -42,7 +42,7 @@ export function generarContrasena() {
   return contrasena;
 }
 
-// Deriva la credencial con scrypt y una sal nueva; guarda los parámetros junto con el resultado.
+// Protege cada contraseña con scrypt y una sal distinta.
 export async function crearHash(contrasena) {
   if (!contrasenaValida(contrasena)) {
     rechazar(
@@ -55,7 +55,7 @@ export async function crearHash(contrasena) {
   return `scrypt$131072$8$1$${sal}$${clave.toString('hex')}`;
 }
 
-// Deriva incluso ante un formato inválido y compara los resultados en tiempo constante.
+// Compara las claves en tiempo constante, incluso si el formato falla.
 export async function verificarHash(contrasena, guardado) {
   const valido =
     typeof guardado === 'string' &&
@@ -65,7 +65,7 @@ export async function verificarHash(contrasena, guardado) {
   return timingSafeEqual(clave, Buffer.from(partes[5], 'hex')) && valido;
 }
 
-// Límites no delegables; la concesión SQL sigue siendo necesaria.
+// Restringe los permisos según las reglas de cada rol.
 const operativos = roles.filter((rol) => rol !== 'administrador');
 export const limitesPermisos = {
   'sesion.consultar': roles,
@@ -85,6 +85,7 @@ export const limitesPermisos = {
   'incidencias.restringidas': ['director', 'subdirector']
 };
 
+// Comprueba el permiso asignado y los límites del rol.
 export function tienePermiso(usuario, permiso) {
   return Boolean(
     limitesPermisos[permiso]?.includes(usuario.rol) && usuario.permisos.includes(permiso)

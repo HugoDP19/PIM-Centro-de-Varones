@@ -23,7 +23,7 @@ export function opcionesCookie(produccion) {
   return { httpOnly: true, secure: produccion, sameSite: 'strict', path: '/' };
 }
 
-// Confirma otra vez la identidad y limita en SQL los intentos de operaciones sensibles.
+// Verifica nuevamente la contraseña y limita los intentos.
 export async function reautenticar(pool, req) {
   const contrasena = req.body?.contrasena;
   if (typeof contrasena !== 'string' || Buffer.byteLength(contrasena) > 256) {
@@ -38,7 +38,7 @@ export async function reautenticar(pool, req) {
   await limpiarIntentoReautenticacion(pool, resumir(`cuenta:reauth:${req.usuario.id}`));
 }
 
-// Exige JSON y un origen conocido para las escrituras; en producción también requiere HTTPS.
+// Comprueba el origen y el formato antes de aceptar cambios.
 export function protegerSolicitudes({ origin, produccion = false }) {
   const requiereHttps = produccion || new URL(origin).protocol === 'https:';
   return (req, res, next) => {
@@ -70,7 +70,7 @@ function leerToken(req, nombre) {
   return /^[a-f0-9]{64}$/.test(token) ? token : null;
 }
 
-// Expone identidad y permisos efectivos, sin devolver hashes ni datos internos de la cuenta.
+// Devuelve la identidad y los permisos sin exponer credenciales.
 function usuarioPublico(usuario) {
   return {
     id: usuario.id,
@@ -107,7 +107,7 @@ export function configurarAutenticacion({ pool, origin, produccion = false }) {
   const opciones = opcionesCookie(seguro);
   const limpiar = (res) => res.clearCookie(cookie, opciones);
 
-  // Revalida la sesión en SQL Server en cada petición antes de entregar el usuario a las rutas.
+  // Comprueba que la sesión siga activa en cada petición.
   async function exigirSesion(req, res, next) {
     if (!pool) {
       return res.status(503).json({ error: 'El servicio de acceso no está disponible.' });
@@ -131,7 +131,7 @@ export function configurarAutenticacion({ pool, origin, produccion = false }) {
   });
   router.use(protegerSolicitudes({ origin, produccion }));
 
-  // Guarda sesión y auditoría juntas; los rechazos no revelan si existe la cuenta.
+  // Registra la sesión y el acceso en una sola operación.
   router.post('/login', async (req, res) => {
     const { usuario, contrasena } = req.body || {};
     if (

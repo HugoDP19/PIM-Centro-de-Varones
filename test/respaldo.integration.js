@@ -20,7 +20,7 @@ async function estado(pool) {
   return resultado;
 }
 
-// Restaura una copia real de SICE con nombres y archivos propios, sin REPLACE ni escrituras en el origen.
+// Restaura una copia aislada sin escribir en la base de origen.
 export async function verificarRespaldo(t) {
   await t.test('respaldo real, restauración aislada e integridad de las 22 tablas', async () => {
     const nombre = 'sice_test_' + randomBytes(8).toString('hex');

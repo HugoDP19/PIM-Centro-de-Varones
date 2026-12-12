@@ -188,7 +188,7 @@ export async function asignacion(db, idRol, idPermiso) {
   return filas.length > 0;
 }
 
-// Actualiza únicamente campos definidos por el servidor y revoca las sesiones de la cuenta.
+// Actualiza la cuenta y cierra sus sesiones.
 export async function cambiarCuenta(db, id, datos) {
   const asignaciones = Object.keys(datos)
     .map((campo) => `${campo} = ?`)
@@ -200,7 +200,7 @@ export async function cambiarCuenta(db, id, datos) {
   await db.execute('DELETE FROM sesiones WHERE id_usuario = ?', [id]);
 }
 
-// Modifica la relación rol-permiso y revoca las sesiones afectadas por esa concesión.
+// Revoca las sesiones afectadas por el cambio de permisos.
 export async function cambiarPermiso(db, idRol, idPermiso, conceder) {
   if (conceder) {
     await db.execute('INSERT INTO roles_permisos (id_rol, id_permiso) VALUES (?, ?)', [
@@ -233,11 +233,11 @@ export async function marcarEjecutada(db, id, ejecutor) {
 }
 
 export async function bloquearGestion(db) {
-  // Orden común para serializar decisiones y proteger la última cuenta de cada autoridad.
+  // Ordena las decisiones para proteger la última cuenta de cada autoridad.
   await db.execute('SELECT id FROM roles WITH (UPDLOCK, HOLDLOCK) ORDER BY id');
 }
 
-// Verifica el token y su credencial dentro de la transacción que ejecutará el cambio sensible.
+// Revisa la sesión dentro de la misma operación que guarda el cambio.
 export async function sesionVigente(db, token, idUsuario) {
   const [filas] = await db.execute(
     `

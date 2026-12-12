@@ -34,7 +34,7 @@ export function createApp({
     res.set('Cache-Control', 'no-store');
     next();
   });
-  // Un único origen local para las páginas; las API mantienen su validación CSRF.
+  // Mantiene la navegación en el origen configurado.
   const direccion = new URL(origin);
   let aliasLocal = null;
   if (direccion.hostname === '127.0.0.1') {
@@ -59,7 +59,7 @@ export function createApp({
   app.use(express.json({ limit: '64kb' }));
   const autenticacion = configurarAutenticacion({ pool, origin, produccion });
   app.use('/api/auth', autenticacion.router);
-  // Las rutas de gestión exigen sesión y origen válido, y permanecen bloqueadas en producción.
+  // Exige sesión y origen válido. Bloquea la gestión en producción.
   const soloDesarrollo = (_req, res, next) => {
     if (produccion || process.env.NODE_ENV !== 'development') {
       return res.status(503).json({
@@ -101,7 +101,7 @@ export function createApp({
   });
   app.use(express.static(rutaLocal('../public/')));
   app.use((_req, res) => res.status(404).json({ error: 'Recurso no encontrado.' }));
-  // Traduce los errores a respuestas públicas sin filtrar detalles del controlador SQL.
+  // Evita mostrar errores internos al usuario.
   app.use((error, _req, res, next) => {
     if (res.headersSent) {
       return next(error);

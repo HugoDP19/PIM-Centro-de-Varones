@@ -166,7 +166,7 @@ async function validarMatricula(db, cuerpo) {
 
 async function editarPersona(db, actor, anterior, persona) {
   const cambiaIdentidad = camposIdentidad.some((campo) => anterior[campo] !== persona[campo]);
-  // Las identidades usadas en expedientes o cuentas no se reescriben desde este formulario.
+  // Protege los datos de identidad que ya tienen historial.
   if (anterior.identidad_historica && cambiaIdentidad) {
     rechazar(409, 'La identidad tiene historial. Puedes editar el contacto, pero no su identidad.');
   }
@@ -200,6 +200,7 @@ async function renovarMatricula(db, actor, id, cuerpo) {
   if (vigentes.some((fila) => String(fila.id_aula) === nueva.id_aula)) {
     rechazar(409, 'El estudiante ya tiene matrícula vigente en esa aula.');
   }
+  // Conserva la matrícula anterior hasta el día previo al cambio.
   const diaAnterior = new Date(nueva.fecha_inicio);
   diaAnterior.setUTCDate(diaAnterior.getUTCDate() - 1);
   const cierre = fechaCivil(diaAnterior);
@@ -284,7 +285,7 @@ export function rutasEstudiantes(pool) {
   const router = Router();
   router.use(autorizar('estudiantes.crear'));
 
-  // Se comprueba cuenta, sesión y permiso bajo el bloqueo de gestión en cada operación.
+  // Comprueba la sesión y los permisos antes de consultar o guardar.
   const operar = (req, trabajo) =>
     transaccion(pool, async (db) => {
       const actor = await actorVigente(db, req.usuario, 'estudiantes.crear', req.tokenSesion);

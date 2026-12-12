@@ -22,7 +22,7 @@ export async function leerSentencias() {
   return sentencias;
 }
 
-// Contrasta el esquema versionado con columnas, claves, índices y restricciones activas.
+// Comprueba que la base mantenga la estructura esperada.
 export async function verificarEsquema(db) {
   const sentencias = await leerSentencias();
   const tablas = sentencias.filter((s) => s.startsWith('CREATE TABLE'));

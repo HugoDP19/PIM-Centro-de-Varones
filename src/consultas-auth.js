@@ -50,7 +50,7 @@ export async function registrarAcceso(db, usuario, accion) {
 }
 
 export async function limitarIntentos(db, ip, nombre) {
-  // Persistencia y contador atómico: reiniciar Node no reinicia los límites.
+  // Conserva el límite de intentos aunque se reinicie el servidor.
   for (const [valor, limite] of [
     [`ip:${ip}`, 100],
     [`cuenta:${nombre.toLowerCase()}`, 10]
@@ -89,7 +89,7 @@ export async function limitarIntentos(db, ip, nombre) {
   return true;
 }
 
-// Persiste solo resúmenes del token y la credencial, con fechas de actividad y vencimiento.
+// Guarda las huellas de la sesión y su vencimiento.
 export async function guardarSesion(db, usuario, token, anterior) {
   if (anterior) {
     await db.execute('DELETE FROM sesiones WHERE token_hash = ?', [resumir(anterior)]);
@@ -121,7 +121,7 @@ export async function guardarSesion(db, usuario, token, anterior) {
   await registrarAcceso(db, usuario, 'sesion_iniciada');
 }
 
-// Comprueba vencimiento, inactividad y credencial vigente para invalidar sesiones antiguas.
+// Invalida sesiones vencidas, inactivas o con una clave anterior.
 export async function buscarSesion(db, token) {
   const [filas] = await db.execute(
     `

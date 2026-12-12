@@ -67,7 +67,7 @@ function fechaCivilValida(valor) {
   return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
 }
 
-// Interpreta la fecha civil de Lima y valida los filtros antes de consultar SQL Server.
+// Valida los filtros y usa la fecha local de Lima.
 function filtrosListado(consulta) {
   const buscar = consulta.buscar ? validarTexto(consulta.buscar, 'búsqueda', 100) : '';
   const categoria = consulta.categoria || '';
@@ -197,7 +197,7 @@ function validarValorCategoria(campo, valor) {
   return validarTexto(valor, campo, maximo);
 }
 
-// Comprueba que la matrícula pertenezca al estudiante y cubra la fecha declarada del hecho.
+// Comprueba que la matrícula estuviera vigente el día del hecho.
 async function validarMatricula(conexion, idMatricula, persona, ocurridaEn) {
   if (!idMatricula) {
     return;
@@ -419,7 +419,7 @@ export function rutasIncidencias(pool) {
     if (typeof pagina !== 'string' || !/^[1-9]\d{0,6}$/.test(pagina)) {
       rechazar(400, 'Selecciona una página válida.');
     }
-    // Contar y leer con la misma instantánea y el mismo alcance de autorización.
+    // Cuenta y consulta los mismos expedientes autorizados.
     res.json(
       await transaccion(pool, (db) =>
         consultas.listarIncidencias(db, req.usuario, { ...filtros, pagina: Number(pagina) })
@@ -519,7 +519,7 @@ export function rutasIncidencias(pool) {
     });
     res.json(datos);
   });
-  // Cada edición propia añade una versión y conserva los hechos y participantes anteriores.
+  // Guarda los cambios sin modificar la versión anterior.
   router.put('/:id/borrador', autorizar('incidencias.registrar'), async (req, res) => {
     await transaccion(pool, async (db) => {
       req.usuario = await actorVigente(db, req.usuario, 'incidencias.registrar', req.tokenSesion);
@@ -582,7 +582,7 @@ export function rutasIncidencias(pool) {
     });
     res.json({ estado: 'borrador' });
   });
-  // Confirma el borrador propio; entrega solo constancia si la reserva impide leerlo.
+  // Confirma el borrador y oculta los datos si pasan a ser reservados.
   router.post('/:id/confirmar', autorizar('incidencias.registrar'), async (req, res) => {
     const resultado = await transaccion(pool, async (db) => {
       req.usuario = await actorVigente(db, req.usuario, 'incidencias.registrar', req.tokenSesion);

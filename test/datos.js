@@ -502,7 +502,7 @@ const estudiantesNombres = [
   ['Thiago Daniel', 'Chávez Huamán']
 ];
 
-// Prepara identidades y permisos de prueba en SQL con las contraseñas ya suministradas por la suite.
+// Prepara las cuentas y los permisos en la base temporal.
 async function identidades(db, claves) {
   const usuarios = {},
     personas = {},
@@ -646,7 +646,7 @@ const fecha = (valor, minutos = 0) =>
     .slice(0, 19)
     .replace('T', ' ');
 
-// Ordena los instantes sintéticos para que solicitudes, decisiones y seguimiento resulten coherentes.
+// Mantiene el orden de los hechos y sus decisiones.
 function minutosSeguimiento(caso) {
   if (caso.minutosActuacion) {
     return caso.minutosActuacion;
@@ -668,7 +668,7 @@ async function historial(db, actor, accion, instante, destino = {}) {
   await auditar(db, actor, id_incidencia, accion, { ...referencias, ocurrido_en: instante });
 }
 
-// Construye las relaciones y evidencias de un expediente sintético, incluida su versión vigente.
+// Vincula el expediente con su versión vigente y sus evidencias.
 async function crearCaso(db, caso, identidades) {
   const { usuarios, personas, estudiantes } = identidades;
   const registrador = usuarios[caso.registrador || 'docente'];
@@ -778,7 +778,7 @@ async function crearCaso(db, caso, identidades) {
   return { id, version, versionDatos, registrador, confirmada, responsable };
 }
 
-// Prepara estados históricos de prueba para verificar versiones, revisiones y conflictos sin simular SQL.
+// Prepara versiones, revisiones y conflictos con historial.
 async function crearEscenarioEspecial(db, caso, registro, registros, identidades) {
   const { usuarios, personas, estudiantes } = identidades;
   const { id, version, versionDatos, registrador, confirmada } = registro;

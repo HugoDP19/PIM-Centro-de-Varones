@@ -38,6 +38,9 @@ test('servidor, portada y recursos locales', async (t) => {
   const page = await fetch(base);
   assert.equal(page.status, 200);
   const portada = await page.text();
+  const titulo = 'SISTEMA WEB DE GESTIÓN DE CONVIVENCIA ESCOLAR PARA LA I.E.P. N.° 20874 “CENTRO DE VARONES” – CAÑETE.';
+  assert.ok(portada.includes(titulo));
+  assert.ok((await (await fetch(base + '/panel.html')).text()).includes(titulo));
   assert.match(portada, /I\.E\.P\. N\.° 20874<\/p>/);
   assert.match(portada, /<h1 id="school-title">Centro de Varones<\/h1>/);
   assert.match(portada, /<p class="institution">San Vicente de Cañete<\/p>/);

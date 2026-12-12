@@ -53,7 +53,7 @@ function mostrarAcceso() {
 }
 
 async function solicitar(ruta, datos) {
-  // Envía las credenciales al servidor y limita la espera si se pierde la conexión.
+  // Limita la espera si se pierde la conexión.
   const respuesta = await fetch(`/api/auth/${ruta}`, {
     method: datos ? 'POST' : 'GET',
     credentials: 'same-origin',
@@ -103,7 +103,7 @@ document.getElementById('show-password').addEventListener('click', (evento) => {
 });
 
 async function recuperarSesion() {
-  // Consulta la sesión antes de mostrar el panel, también al volver con el navegador.
+  // Revisa la sesión al abrir la página o volver con el navegador.
   redirigiendo = false;
   formulario.hidden = true;
   avisoAcceso.hidden = true;
