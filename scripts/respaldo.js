@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { administrar } from './administrar.js';
 
-// El motor escribe fuera del repositorio; COPY_ONLY conserva la cadena de respaldos existente.
+// Crea una copia independiente de los respaldos habituales.
 export async function respaldarSice() {
   const archivo = 'SICE_respaldo_' + randomBytes(8).toString('hex') + '.bak';
   const resultado = await administrar(`

@@ -6,6 +6,7 @@ if (!process.env.NODE_ENV && ['127.0.0.1', 'localhost'].includes(process.env.DB_
   process.env.NODE_ENV = 'development';
 }
 
+// Revierte la operación completa si falla algún paso.
 export async function transaccion(pool, operacion) {
   const db = await pool.getConnection();
   try {
@@ -34,7 +35,7 @@ function tipoParametro(valor) {
   return sql.NVarChar(sql.MAX);
 }
 
-// Vincula valores tipados sin interpolarlos en el texto SQL.
+// Envía los parámetros por separado para proteger la consulta.
 async function ejecutar(destino, texto, valores = []) {
   const peticion = new sql.Request(destino);
   let indice = 0;

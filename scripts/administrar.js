@@ -15,7 +15,7 @@ export async function administrar(texto, base = 'master') {
   const entrada = join(directorio, 'entrada.sql');
   const salida = join(directorio, 'salida.txt');
   try {
-    // Los archivos Unicode evitan la conversión OEM de la entrada/salida de consola de sqlcmd.
+    // Conserva las tildes al intercambiar archivos con sqlcmd.
     await writeFile(
       entrada,
       '\ufeffSET NOCOUNT ON; SET QUOTED_IDENTIFIER ON;\n' + texto + '\nGO\n',

@@ -32,7 +32,7 @@ export async function generarAccesos() {
   };
 }
 
-// Solo habilita el lote inicial de exposición; nunca restablece cuentas de una instalación usada.
+// Habilita solo las cuentas de una instalación nueva.
 export async function sqlInicializarAccesos(accesos) {
   if (
     !/^sice_salon_[a-f0-9]{16}$/.test(accesos.usuarioSql) ||
@@ -110,7 +110,7 @@ async function exigirArchivoAusente(ruta) {
   throw new Error('Ya existe configuración privada. La inicialización no la reemplaza.');
 }
 
-// Conserva las claves antes de aplicarlas; los archivos privados nunca se sobrescriben ni se imprimen.
+// Guarda las claves en archivos privados sin sobrescribirlos.
 async function inicializarSalon() {
   if (process.argv.slice(2).join(' ') !== '--salon') {
     throw new Error('Usa npm run db:initialize -- --salon solo para la exposición.');

@@ -191,7 +191,7 @@ export function rutasCambios(pool, { obtener, validarRegistro, validarConfirmaci
     res.status(201).json(resultado);
   });
 
-  // Distingue cambios documentales y formales y conserva la evaluación independiente.
+  // Guarda la evaluación independiente de la propuesta.
   router.post(
     '/:id/solicitudes/:solicitud/evaluar',
     autorizar('incidencias.resolver'),
@@ -251,7 +251,7 @@ export function rutasCambios(pool, { obtener, validarRegistro, validarConfirmaci
     }
   );
 
-  // Revalida la base y aplica decisión, versión vigente o anulación de forma atómica.
+  // Aplica la decisión solo si la versión sigue vigente.
   router.post(
     '/:id/solicitudes/:solicitud/decidir',
     autorizar('incidencias.resolver'),
@@ -360,7 +360,7 @@ export function rutasCambios(pool, { obtener, validarRegistro, validarConfirmaci
     }
   );
 
-  // Conserva actuaciones e historial al cerrar o reabrir; bloquea anulaciones y pendientes.
+  // Conserva el historial al cerrar o reabrir el caso.
   router.post('/:id/estado', autorizar('incidencias.cerrar'), async (req, res) => {
     validarCamposPermitidos(req.body, ['accion', 'motivo', 'seguimiento_revisado', 'contrasena']);
     if (!['cerrar', 'reabrir'].includes(req.body.accion)) {

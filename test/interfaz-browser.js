@@ -52,7 +52,7 @@ export async function verificarInterfaz(base, credenciales, expirarSesion, prepa
       navegaciones = 0,
       erroresJavaScript = 0,
       sesionPrincipal;
-    // Relaciona cada respuesta de DevTools con su petición y propaga los errores al caso correspondiente.
+    // Asocia cada respuesta de Chrome con su solicitud.
     const pendientes = new Map();
     socket.addEventListener('message', (evento) => {
       const mensaje = JSON.parse(evento.data);

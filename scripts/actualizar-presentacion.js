@@ -6,7 +6,7 @@ import { respaldarSice } from './respaldo.js';
 import { createDatabasePool } from '../src/database.js';
 import { verificarEsquema } from './preparar.js';
 
-// Reutiliza únicamente los datos delimitados del instalador, nunca su DDL.
+// Extrae los datos del instalador sin recrear las tablas.
 export async function sqlActualizarPresentacion() {
   const esquema = await readFile(new URL('../database/schema.sql', import.meta.url), 'utf8');
   let actualizacion = await readFile(
@@ -22,7 +22,7 @@ export async function sqlActualizarPresentacion() {
   return actualizacion;
 }
 
-// Respalda en el directorio privado de SQL Server y comprueba la copia antes de escribir.
+// Verifica el respaldo antes de modificar los datos.
 async function actualizarPresentacion() {
   const modo = process.argv.slice(2).join(' ');
   if (!['--demostracion-local', '--codigos-personal'].includes(modo) ||

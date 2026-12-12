@@ -15,7 +15,7 @@ export async function verificarGestionCuentas({
   const claveNueva = generarContrasena();
   let idCuenta;
 
-  // Reutiliza el flujo de solicitud, decisión y ejecución conservando sus actores independientes.
+  // Separa a quien solicita, decide y ejecuta el cambio.
   const solicitar = async (rol, cuerpo) => {
     const respuesta = await peticion('cuentas/autorizaciones', rol, 'POST', {
       motivo: 'Revisión de acceso del personal en la copia temporal.',

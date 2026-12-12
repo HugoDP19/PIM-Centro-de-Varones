@@ -22,7 +22,7 @@ try {
       (url.protocol === 'https:' && process.env.TRUST_PROXY_LOCAL !== '1')) {
     throw new Error('Usa HOST local; para la red configura APP_ORIGIN HTTPS y TRUST_PROXY_LOCAL=1.');
   }
-  // Comprueba la conexión y las columnas técnicas necesarias antes de aceptar peticiones.
+  // Verifica las tablas necesarias antes de aceptar solicitudes.
   pool = createDatabasePool();
   await pool.execute('SELECT 1');
   await pool.execute('SELECT TOP (0) token_hash FROM sesiones');
@@ -32,7 +32,7 @@ try {
   // Solo datos técnicos caducados. Nunca se eliminan incidencias ni historial.
   await pool.execute('DELETE FROM sesiones WHERE vence_en <= SYSUTCDATETIME()');
   await pool.execute('DELETE FROM intentos_acceso WHERE vence_en <= SYSUTCDATETIME()');
-  // Inicia HTTP solo después de validar la base y gestiona los errores de escucha.
+  // Abre el servicio cuando la base está lista.
   const app = createApp({
     pool,
     origin,

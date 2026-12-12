@@ -53,7 +53,7 @@ export async function listarIncidencias(
     parametros.push(desde, hasta);
   } else if (buscar) {
     const patron = `%${escaparBusqueda(buscar)}%`;
-    // EXISTS busca estudiantes de la versión visible sin duplicar ni revelar otros casos.
+    // Busca alumnos solo en la versión que el usuario puede ver.
     condiciones.push(`(v.titulo LIKE ? ESCAPE '!' OR EXISTS (
       SELECT 1 FROM involucrados inv JOIN estudiantes e ON e.id_persona = inv.id_persona
       JOIN personas p ON p.id = e.id_persona WHERE inv.id_version = v.id
@@ -144,7 +144,7 @@ export async function versionActual(db, incidencia) {
   return version;
 }
 
-// Comparte la misma reserva entre búsqueda e identidad seleccionada, sin depender de una página.
+// Protege las identidades reservadas también en las búsquedas.
 function filtroPersonas(usuario) {
   return {
     sql: `
@@ -540,7 +540,7 @@ export async function persona(db, id) {
   return fila;
 }
 
-// Reúne versión, participantes y evidencias del expediente cuya lectura ya fue autorizada.
+// Reúne los datos del expediente autorizado.
 export async function detalleIncidencia(db, incidencia) {
   const version = await versionActual(db, incidencia);
   const [involucrados] = await db.execute(
@@ -762,7 +762,7 @@ export async function actualizarSolicitud(db, id, datos) {
   ]);
 }
 
-// El llamador mantiene bloqueado el expediente para asignar un número de versión sin colisiones.
+// Asigna el siguiente número de versión con el expediente bloqueado.
 export async function numeroVersion(db, incidencia) {
   const [[fila]] = await db.execute(
     `
@@ -834,7 +834,7 @@ export async function actuacionDelCaso(db, id, incidencia) {
   return fila;
 }
 
-// Valida cuenta, permisos, ámbito y conflictos antes de asignar responsabilidad de seguimiento.
+// Comprueba si el responsable puede atender este caso.
 export async function responsableDelCaso(db, id, incidencia) {
   return (await responsablesDelCaso(db, incidencia, id))[0];
 }

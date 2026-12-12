@@ -7,7 +7,7 @@ import { personalEscolar } from './datos.js';
 import { resumir } from '../src/seguridad.js';
 import { administrar } from '../scripts/administrar.js';
 
-// Comprueba por HTTP y SELECT versiones, decisiones y estudiantes usando la base temporal de la suite.
+// Contrasta las respuestas de la API con la base temporal.
 export async function verificarCambios({ t, pool, datos, peticion, claves, cuerpo }) {
   const credencial = (rol) => ({ contrasena: claves[`${rol.toUpperCase()}_PASSWORD`] });
   const decision = (rol) => ({
@@ -341,7 +341,7 @@ export async function verificarCambios({ t, pool, datos, peticion, claves, cuerp
   );
 }
 
-// Las nuevas gestiones comparten la base aislada y la comparación completa de SICE de la suite.
+// Reutiliza la base aislada para comprobar las nuevas gestiones.
 export async function verificarEstudiantes({ t, pool, datos, peticion, claves, cuerpo }) {
   const prueba = (nombre, comprobar) => t.test('Gestión escolar: ' + nombre, comprobar);
   const clave = { contrasena: claves.DIRECTOR_PASSWORD };
