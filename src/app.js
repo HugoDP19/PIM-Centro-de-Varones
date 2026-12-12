@@ -118,7 +118,7 @@ export function createApp({
     };
     let status = mensajes[error.status] ? error.status : 500;
     let mensaje = mensajes[status] || 'No se pudo completar la solicitud. Inténtalo de nuevo.';
-    if ([2601, 2627].includes(error.number)) {
+    if ([2601, 2627].includes(error.number) || [1555, 2067].includes(error.errcode)) {
       status = 409;
       mensaje = 'Esa identificación ya está registrada. Revisa los datos autorizados.';
     } else if (error.publicMessage && mensajes[status]) {

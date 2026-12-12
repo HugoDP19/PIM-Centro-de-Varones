@@ -1,6 +1,7 @@
+import { bloqueo, venceEn, vigenciaSesion } from './consultas.js';
 import { resumir } from './seguridad.js';
 
-const seleccionUsuario = (bloquear = false) => `
+const seleccionUsuario = (db, bloquear = false) => `
   SELECT u.id,
     u.id_persona,
     u.id_rol,
@@ -11,13 +12,13 @@ const seleccionUsuario = (bloquear = false) => `
     p.es_personal,
     CONCAT(p.nombres, ' ', p.apellidos) AS nombre,
     r.codigo AS rol
-  FROM usuarios u ${bloquear ? 'WITH (UPDLOCK, HOLDLOCK)' : ''}
+  FROM usuarios u ${bloquear ? bloqueo(db) : ''}
     JOIN personas p ON p.id = u.id_persona
     JOIN roles r ON r.id = u.id_rol
 `;
 
 export async function buscarUsuario(db, nombre, bloquear = false) {
-  const [filas] = await db.execute(`${seleccionUsuario(bloquear)} WHERE u.nombre_usuario = ?`, [
+  const [filas] = await db.execute(`${seleccionUsuario(db, bloquear)} WHERE u.nombre_usuario = ?`, [
     nombre
   ]);
   return filas[0];
@@ -57,7 +58,13 @@ export async function limitarIntentos(db, ip, nombre) {
   ]) {
     const clave = resumir(valor);
     await db.execute(
-      `
+      db.sqlite ? `
+        INSERT INTO intentos_acceso (clave, cantidad, vence_en)
+        VALUES (?, 1, ${venceEn(db, 15)})
+        ON CONFLICT(clave) DO UPDATE SET
+          cantidad = CASE WHEN vence_en <= SYSUTCDATETIME() THEN 1 ELSE cantidad + 1 END,
+          vence_en = CASE WHEN vence_en <= SYSUTCDATETIME() THEN excluded.vence_en ELSE vence_en END
+      ` : `
         MERGE intentos_acceso
         WITH (HOLDLOCK) AS destino USING (
             SELECT ? AS clave
@@ -110,7 +117,7 @@ export async function guardarSesion(db, usuario, token, anterior) {
           ?,
           SYSUTCDATETIME(),
           SYSUTCDATETIME(),
-          DATEADD(HOUR, 8, SYSUTCDATETIME())
+          ${venceEn(db, 480)}
         )
     `,
     [resumir(token), usuario.id, resumir(usuario.contrasena_hash)]
@@ -125,18 +132,10 @@ export async function guardarSesion(db, usuario, token, anterior) {
 export async function buscarSesion(db, token) {
   const [filas] = await db.execute(
     `
-      ${seleccionUsuario()}
+      ${seleccionUsuario(db)}
       JOIN sesiones s ON s.id_usuario = u.id
       WHERE s.token_hash = ?
-        AND s.vence_en > SYSUTCDATETIME()
-        AND s.ultima_actividad_en > DATEADD(MINUTE, -30, SYSUTCDATETIME())
-        AND s.credencial_hash = LOWER(
-          CONVERT(
-            VARCHAR(64),
-            HASHBYTES('SHA2_256', CONVERT(VARCHAR(255), u.contrasena_hash)),
-            2
-          )
-        )
+        AND ${vigenciaSesion(db)}
         AND u.activo = 1
         AND p.activo = 1
         AND p.es_personal = 1
