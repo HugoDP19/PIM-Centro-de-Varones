@@ -369,7 +369,7 @@ test(
       }
     );
 
-    // Compara HTTP con SELECT y arranca otro proceso para detectar dependencias de estado en memoria.
+    // Reinicia el servidor y comprueba que los datos persistan.
     await t.test(
       'los registros HTTP coinciden con SQL y sobreviven a otro proceso del servidor',
       async () => {
@@ -566,7 +566,7 @@ test(
         const [[fila]] = await pool.execute(
           "SELECT CAST(SERVERPROPERTY('ProductMajorVersion') AS int) AS version"
         );
-        assert.equal(fila.version, 16);
+        assert.ok(fila.version >= 16, 'Se requiere SQL Server 2022 o superior.');
         assert.deepEqual(await verificarEsquema(pool), {
           tablas: 22,
           columnas: 225,
@@ -1310,7 +1310,7 @@ test(
         cookies,
         renovarSesiones
       });
-    // La variante de Chrome reutiliza la misma base temporal y los controles de integridad de la suite.
+    // Usa la misma base temporal para las pruebas en Chrome.
     if (process.env.TEST_BROWSER === '1') {
       await t.test(
         'interfaz de escritorio y adaptación básica, sin guardar archivos',

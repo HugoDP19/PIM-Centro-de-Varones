@@ -11,6 +11,10 @@ IF @bloqueo < 0 THROW 51000, N'Otra actualización está en curso.', 1;
 
 -- DATOS_PERSONAL
 -- DATOS_ALUMNOS
+-- Reconstruye los segundos nombres de la colección original para cotejar cada identidad.
+UPDATE @alumnos SET nombres = LEFT(nombres, CHARINDEX(N' ', nombres)) +
+    CASE WHEN codigo <= N'EST-2026-00033' THEN N'Andrés'
+         WHEN codigo <= N'EST-2026-00066' THEN N'Gabriel' ELSE N'David' END;
 
 IF (SELECT COUNT(*) FROM personas WITH (TABLOCKX)) <> 106
     OR (SELECT COUNT(*) FROM estudiantes WITH (TABLOCKX)) <> 99

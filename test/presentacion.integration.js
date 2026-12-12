@@ -12,7 +12,10 @@ async function esquemaAnterior(nombre) {
   for (const bloque of ['APODERADOS', 'CASOS']) {
     sql = sql.replace(new RegExp('-- INICIO_' + bloque + '[\\s\\S]*?-- FIN_' + bloque), '');
   }
-  sql = sql.replace('-- FIN_ALUMNOS', `UPDATE @alumnos SET codigo=CONCAT(N'DEMO-',
+  sql = sql.replace('-- FIN_ALUMNOS', `UPDATE @alumnos SET
+    nombres=CONCAT(LEFT(nombres,CHARINDEX(N' ',nombres)),CASE (CONVERT(INT,RIGHT(codigo,5))-1)/33
+      WHEN 0 THEN N'Andrés' WHEN 1 THEN N'Gabriel' ELSE N'David' END),
+    codigo=CONCAT(N'DEMO-',
     CASE nivel WHEN N'primaria' THEN N'P' ELSE N'S' END, grado,seccion,N'-',
     (CONVERT(INT,RIGHT(codigo,5))-1)%3+1);`);
   sql = sql.replaceAll("N'CV-'", "N'DEMO-PER-'");
