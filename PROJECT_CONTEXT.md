@@ -1,8 +1,11 @@
-# Contexto de SICE-Local
+# SISTEMA WEB DE GESTIÓN DE CONVIVENCIA ESCOLAR PARA LA I.E.P. N.° 20874 “CENTRO DE VARONES” – CAÑETE.
 
-Estado consolidado al 10 de diciembre de 2026. Este documento conserva el contexto vigente; el historial de cambios está en Git. Complementos: [README](README.md), [reglas funcionales](docs/REGLAS_FUNCIONALES.md), [modelo](docs/DISENO.md) y [AGENTS.md](AGENTS.md).
+
+Estado consolidado al 12 de diciembre de 2026. Este documento conserva el contexto vigente; el historial de cambios está en Git. Complementos: [README](README.md), [reglas funcionales](docs/REGLAS_FUNCIONALES.md), [modelo](docs/DISENO.md) y [AGENTS.md](AGENTS.md).
 
 ## Estado vigente
+
+El título oficial se conserva en la portada, el panel y los metadatos de los informes. Los relatos y nombres revisados se instalan en bases nuevas. La actualización de código conserva los datos existentes.
 
 - Sistema de incidencias de la I.E.P. N.° 20874 Centro de Varones, San Vicente de Cañete. Alcance: estabilización y entrega académica; falta la prueba final en el instituto. No está habilitado para producción institucional.
 - Repositorio: https://github.com/HugoDP19/PIM-Centro-de-Varones.git, rama de entrega `main`. La versión vigente utiliza exclusivamente SQL Server; no tiene arranque alternativo con SQLite ni carga automática de datos ficticios.
@@ -76,6 +79,8 @@ Estado consolidado al 10 de diciembre de 2026. Este documento conserva el contex
 - Visibilidad inicial sin filtros: rsalazar/mhuaman 9 cada uno; jparedes 7; lramos/ctorres/rvega 2 cada uno, incluido su propio borrador; Administrador sin expedientes. Descargar Git o ejecutar `npm start` no agrega datos a una base existente.
 
 ## Pruebas y evidencia vigente
+
+- 12 de diciembre. Pasaron 8 pruebas básicas y 92 de integración con Chrome en la instancia local de SQL Server 17. Se verificaron la identidad institucional en PDF, la instalación nueva, la compatibilidad de la migración anterior y la conservación de SICE.
 
 - Revisión final del 10 de diciembre: **8/8 básicas y 92/92 integración/Chrome aprobadas**, sin fallos ni omisiones. Incluye seis roles/DNI, seguridad/HTTPS, estudiantes/apoderados, PDF en memoria, instalación nueva, actualización de códigos y restauración real aislada con datos y permisos idénticos. npm audit de producción informó cero vulnerabilidades conocidas. CHECKDB y CHECKCONSTRAINTS sobre SICE sin errores; archivos publicables sin secretos locales detectados y capturas excluidas. Publicación autorizada mediante rama y Pull Request después de las pruebas; consultar Git para el estado y los commits.
 - Instalación: siete accesos, 99 estudiantes/apoderados, 12 casos, fechas lectivas, códigos, vínculos, nueve PDF del Director y navegación en Chrome. Actualización: rollback ante fallo, rechazo de identidades distintas y repetición, conservación de cuentas, permisos, matrículas e historial. Estos casos forman parte de las 92 pruebas.

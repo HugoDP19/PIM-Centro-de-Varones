@@ -1,4 +1,5 @@
-# SICE-Local
+# SISTEMA WEB DE GESTIÓN DE CONVIVENCIA ESCOLAR PARA LA I.E.P. N.° 20874 “CENTRO DE VARONES” – CAÑETE.
+
 
 Sistema de incidencias escolares de la **I.E.P. N.° 20874 Centro de Varones, San Vicente de Cañete**.
 
@@ -7,6 +8,8 @@ Entrega para exposición en el salón: Node.js, Express, SQL Server 2022, HTML/C
 El escudo original también identifica la pestaña del navegador, tanto en el acceso como en el panel. Para retomar el trabajo con otro asistente, compartir [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) junto con este README: contienen decisiones, cambios, pruebas, instalación y pendientes.
 
 **Incluye 12 incidencias de prueba, 99 alumnos y las 7 cuentas solicitadas.** Los datos están en `database/schema.sql` y se cargan al instalar una base nueva. Descargar o actualizar el repositorio no modifica una base ya instalada.
+
+La rama `main` conserva SQL Server y sus claves privadas. Para una exposición sin servidor de base de datos, usa la rama `demo-local` y las credenciales ficticias de su README. Los cambios de nombres, relatos y seguimientos solo afectan a instalaciones nuevas.
 
 ## Descargar en el instituto
 
@@ -182,4 +185,6 @@ node test/interfaz-browser.js
 
 La última orden incluye SQL Server, Chrome y la instalación desde cero. Requiere permisos de Windows para crear y retirar bases temporales propias. Compara SICE antes/después: pausar el servidor principal durante esa suite y volver a iniciarlo al terminar. No guarda capturas ni PDF. No publicar `.env*` privados, respaldos, capturas ni `node_modules/`; únicamente `.env.example` sirve de plantilla sin credenciales. `npm run test:sqlserver` ejecuta la variante sin navegador.
 
-Revisión final del 10 de diciembre de 2026: **8/8 pruebas básicas y 92/92 de integración/Chrome aprobadas**, sin fallos ni omisiones. Incluye seis roles, estudiantes/apoderados, PDF, instalación desde cero, migraciones y restauración aislada con datos/permisos idénticos. SICE permaneció intacta; CHECKDB y CHECKCONSTRAINTS no detectaron errores. npm audit de producción informó cero vulnerabilidades conocidas. Se revisaron Git y los archivos publicables: las capturas y archivos privados quedan excluidos; `.env.example` no contiene credenciales. Detalles, pendientes institucionales y revisión de limpieza en [RESULTADOS.md](RESULTADOS.md). Publicación autorizada mediante commits separados y Pull Request; impresión física y validación en el instituto pendientes.
+Verificación del 12 de diciembre de 2026 en SQL Server 17 y Chrome (con SQLCMD_PATH y DB_SETUP_SERVER de la instancia local). Se repitieron las 8 pruebas básicas y las 92 de integración con éxito.
+
+Revisión del 10 de diciembre de 2026: **8/8 pruebas básicas y 92/92 de integración/Chrome aprobadas**, sin fallos ni omisiones. Incluye seis roles, estudiantes/apoderados, PDF, instalación desde cero, migraciones y restauración aislada con datos/permisos idénticos. SICE permaneció intacta; CHECKDB y CHECKCONSTRAINTS no detectaron errores. npm audit de producción informó cero vulnerabilidades conocidas. Se revisaron Git y los archivos publicables: las capturas y archivos privados quedan excluidos; `.env.example` no contiene credenciales. Detalles, pendientes institucionales y revisión de limpieza en [RESULTADOS.md](RESULTADOS.md). Publicación autorizada mediante commits separados y Pull Request; impresión física y validación en el instituto pendientes.
