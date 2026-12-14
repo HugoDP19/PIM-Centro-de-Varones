@@ -10,11 +10,21 @@ Esta rama sirve la demostración en la misma computadora mediante Node.js 24+, E
 - Las pruebas de SQLite usan un archivo temporal propio. Ejecutar `npm test`. La verificación del 12 de diciembre de 2026 aprobó 18 pruebas, incluidos los seis roles, nueve PDF, permisos, historial, doble decisión, cambio de matrícula y persistencia. La instalación limpia con npm install y npm start, sin .env ni node_modules previos, se comprobó con Chrome a 1280, 1024 y 768 px. Los resultados de SQL Server se documentan en main.
 - Conservar las diferencias entre motores descritas en el README y actualizar ambos esquemas cuando cambie el modelo.
 
+### Paridad comprobada el 13 de diciembre de 2026
+
+Comparación de `main` (`a352fbe`) con `demo-local` (`4a05ae0`) y correcciones locales posteriores. Interfaz, logo, autenticación, permisos y generación de PDF idénticos; los módulos de negocio solo cambian la importación del gestor transaccional. Se corrigió la lectura de identificadores BIGINT, se unificaron las opciones HTTPS/proxy con main y se aseguró la protección de auditoría al reabrir bases existentes. No se alteraron las 22 tablas ni los datos instalados.
+
+En `main` pasaron 8/8 pruebas básicas y 92/92 de integración y Chrome. SICE quedó idéntica y el respaldo verificado se conserva fuera del proyecto. La suite común verifica los seis roles, validaciones, decisiones independientes, reserva, estudiantes, apoderados, concurrencia y PDF. SQLite comprueba por separado estructura, persistencia y los dos órdenes de revocación. Ver [paridad, límites y comandos](docs/PARIDAD_SQLITE.md).
+
+### Publicación del 14 de diciembre de 2026
+
+Se verificó el commit `057ada1` de la rama de entrega en un clon nuevo de GitHub. La instalación solo requirió `npm install` y `npm start`. Se comprobaron los siete accesos de los seis roles, la reserva, nueve PDF y la presentación en Chrome. Los datos y las contraseñas se conservaron tras reiniciar. En el clon pasaron 24/24 pruebas básicas y 79 de integración y Chrome, con 3 omisiones específicas de SQL Server y cero fallos. Las instrucciones de instalación corresponden a `demo-local`.
+
 ## Seguridad y reglas comunes
 
 - Las prohibiciones institucionales prevalecen sobre permisos SQL configurables. Autorizar y validar cada acción en el servidor, parametrizar consultas y revalidar cuenta, sesión, credencial, rol y permisos dentro de las transacciones sensibles.
-- SQLite reserva la escritura antes de consultar cuentas y expedientes. una escritura termina antes de una desactivación efectiva o se rechaza después. Sin autoaprobación, suplencias inventadas ni eliminación física de incidencias, versiones o evidencia.
-- Contraseñas con scrypt y sal individual; política de 8–12 caracteres con mayúscula, minúscula, número y signo. Tokens resumidos, sesiones revocables de ocho horas y treinta minutos de inactividad, cookies httpOnly/SameSite, protección de origen y límites de intentos. Esta demostración admite únicamente desarrollo en la computadora local.
+- SQLite reserva la escritura antes de consultar cuentas y expedientes. Una escritura termina antes de una desactivación efectiva o se rechaza después. Sin autoaprobación, suplencias inventadas ni eliminación física de incidencias, versiones o evidencia.
+- Contraseñas con scrypt y sal individual; política de 8–12 caracteres con mayúscula, minúscula, número y signo. Tokens resumidos, sesiones revocables de ocho horas y treinta minutos de inactividad, cookies httpOnly/SameSite, protección de origen y límites de intentos. Escucha local; HTTPS mediante proxy local explícito, con cookie Secure. Producción mantiene bloqueadas las rutas de gestión, igual que main.
 - Auditoría sin contraseñas, tokens ni hashes de cuentas. `.env` y `.env.escolar.local` son privados; solo `.env.example`, sin credenciales, se versiona. No imprimir secretos ni errores internos.
 - Las rutas de gestión siguen bloqueadas con HTTP 503 en `NODE_ENV=production`, hasta la validación institucional pendiente. El funcionamiento de demostración usa `development`.
 

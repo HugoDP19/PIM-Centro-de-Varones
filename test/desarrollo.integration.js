@@ -15,6 +15,7 @@ import { generarContrasena, resumir } from '../src/seguridad.js';
 import { detalleIncidencia, buscarIncidencia, auditar } from '../src/consultas-incidencias.js';
 import { generarInforme } from '../src/informes.js';
 import { cargarPermisos } from '../src/consultas-auth.js';
+import { paginar, venceEn } from '../src/consultas.js';
 import { verificarGestionCuentas } from './cuentas.integration.js';
 import { verificarInstalacion } from './instalacion.integration.js';
 import { verificarActualizacionPresentacion } from './presentacion.integration.js';
@@ -160,7 +161,9 @@ test(
   'Desarrollo real: cuentas, seis formularios, confidencialidad, seguimiento y PDF',
   { timeout: 300000 },
   async (t) => {
-    assert.equal(process.env.DB_NAME?.toLowerCase(), 'sice');
+    const sqlite = process.env.TEST_SQLITE === '1';
+    if (sqlite) process.env.NODE_ENV = 'development';
+    else assert.equal(process.env.DB_NAME?.toLowerCase(), 'sice');
     assert.equal(process.env.NODE_ENV, 'development');
     // Las credenciales de los datos sintéticos existen solo en el proceso de prueba.
     const claves = Object.fromEntries(
@@ -169,7 +172,10 @@ test(
         process.env.TEST_PASSWORD || generarContrasena()
       ])
     );
-    const copia = await crearCopiaTemporal(claves);
+    const copia = sqlite
+      ? await (await import('./sqlite-temporal.js')).crearCopiaSQLite(claves)
+      : await crearCopiaTemporal(claves);
+    const abrirPool = () => sqlite ? copia.abrir() : createDatabasePool({ ...process.env, ...copia.entorno });
     let server, pool;
 
     // Limpia los recursos y compara SICE incluso si alguna comprobación falla.
@@ -185,11 +191,11 @@ test(
         try {
           await copia.eliminar();
         } finally {
-          await copia.verificarOrigen();
+          if (!sqlite) await copia.verificarOrigen();
         }
       }
     });
-    pool = createDatabasePool({ ...process.env, ...copia.entorno });
+    pool = await abrirPool();
     const [filas] =
       await pool.execute(`SELECT u.*, p.nombres, p.apellidos, r.codigo AS rol FROM usuarios u
     JOIN personas p ON p.id = u.id_persona JOIN roles r ON r.id = u.id_rol WHERE p.codigo_interno LIKE 'CV-%'`);
@@ -395,7 +401,7 @@ test(
         await pool.end();
         const proceso = spawn(
           process.execPath,
-          [fileURLToPath(new URL('../src/server.js', import.meta.url))],
+          [fileURLToPath(new URL(sqlite ? './servidor-sqlite.js' : '../src/server.js', import.meta.url))],
           {
             env: {
               ...process.env,
@@ -446,7 +452,7 @@ test(
             proceso.kill();
             await salida;
           }
-          pool = createDatabasePool({ ...process.env, ...copia.entorno });
+          pool = await abrirPool();
           server = createApp({ pool, origin }).listen(Number(new URL(base).port), '127.0.0.1');
           await once(server, 'listening');
         }
@@ -545,7 +551,7 @@ test(
       async () => {
         for (const columna of ['vence_en', 'ultima_actividad_en']) {
           await pool.execute(
-            `UPDATE sesiones SET ${columna} = DATEADD(HOUR, -9, SYSUTCDATETIME()) WHERE id_usuario = ?`,
+            `UPDATE sesiones SET ${columna} = ${venceEn(pool, -540)} WHERE id_usuario = ?`,
             [usuarios.director.id]
           );
           assert.equal((await peticion('auth/sesion', 'director')).status, 401);
@@ -562,6 +568,7 @@ test(
 
     await t.test(
       'SQL Server y esquema validado; scripts sin cambios inesperados de base',
+      { skip: sqlite ? 'La estructura SQLite se comprueba en test/demo.test.js.' : false },
       async () => {
         const [[fila]] = await pool.execute(
           "SELECT CAST(SERVERPROPERTY('ProductMajorVersion') AS int) AS version"
@@ -632,7 +639,7 @@ test(
     let editable;
     await t.test('borrador editable, autoría automática, validación y CSRF', async () => {
       const [[previo]] = await pool.execute(
-        "SELECT TOP (1) id_incidencia AS id FROM historial WHERE accion = 'verificacion_borrador'"
+        `SELECT id_incidencia AS id FROM historial WHERE accion = 'verificacion_borrador' ORDER BY id ${paginar(pool, 1, 0)}`
       );
       const payload = cuerpo('seguridad');
       if (previo) {
@@ -820,7 +827,7 @@ test(
       'seguimiento sensible eleva protección atómicamente y devuelve constancia sin contenido',
       async () => {
         let [[registro]] = await pool.execute(
-          "SELECT TOP (1) i.id, i.confidencialidad FROM incidencias i JOIN historial h ON h.id_incidencia = i.id WHERE h.accion = 'verificacion_reserva'"
+          `SELECT i.id, i.confidencialidad FROM incidencias i JOIN historial h ON h.id_incidencia = i.id WHERE h.accion = 'verificacion_reserva' ORDER BY i.id ${paginar(pool, 1, 0)}`
         );
         if (!registro) {
           const payload = {
@@ -862,11 +869,11 @@ test(
         try {
           await assert.rejects(
             db.execute('UPDATE incidencias SET id_version_vigente = ? WHERE id = ?', [1, ids[19]]),
-            { number: 547 }
+            sqlite ? { errcode: 787 } : { number: 547 }
           );
           await assert.rejects(
             db.execute("UPDATE incidencias SET prioridad = 'invalida' WHERE id = ?", [ids[19]]),
-            (error) => error.number === 547 && error.message.includes('ck_incidencias_prioridad')
+            (error) => (sqlite ? error.errcode === 275 : error.number === 547) && error.message.includes('ck_incidencias_prioridad')
           );
           const [[testigo]] = await db.execute(
             "SELECT id FROM personas WHERE codigo_interno = 'EXT-2026-001'"
@@ -876,7 +883,7 @@ test(
               alumnos[1].matricula,
               testigo.id
             ]),
-            { number: 547 }
+            sqlite ? { errcode: 787 } : { number: 547 }
           );
         } finally {
           await db.rollback();
@@ -1327,8 +1334,8 @@ test(
             async (nombreUsuario) => {
               // Solo modifica sesiones de la copia temporal creada por esta suite.
               await pool.execute(
-                `UPDATE s SET s.vence_en = DATEADD(SECOND, -1, SYSUTCDATETIME())
-          FROM sesiones s JOIN usuarios u ON u.id = s.id_usuario WHERE u.nombre_usuario = ?`,
+                `UPDATE sesiones SET vence_en = ${venceEn(pool, -1)}
+                 WHERE id_usuario IN (SELECT id FROM usuarios WHERE nombre_usuario = ?)`,
                 [nombreUsuario]
               );
             },
@@ -1340,10 +1347,10 @@ test(
       await regresiones(t);
     }
     // Abre otra ventana de prueba en la copia; la regresión anterior ya comprobó el bloqueo 429.
-    const [[basePrueba]] = await pool.execute('SELECT DB_NAME() AS nombre');
+    const basePrueba = sqlite ? { nombre: pool.basePrueba } : (await pool.execute('SELECT DB_NAME() AS nombre'))[0][0];
     assert.equal(basePrueba.nombre, copia.nombre);
     await pool.execute(
-      'UPDATE intentos_acceso SET vence_en = DATEADD(SECOND, -1, SYSUTCDATETIME()) WHERE clave = ?',
+      `UPDATE intentos_acceso SET vence_en = ${venceEn(pool, -1)} WHERE clave = ?`,
       [resumir('ip:reauth:127.0.0.1')]
     );
     await renovarSesiones();
@@ -1478,8 +1485,10 @@ test(
       const [[{ cantidad }]] = await pool.execute('SELECT COUNT(*) cantidad FROM personas WHERE codigo_interno=?', [persona.codigo_interno]);
       assert.equal(cantidad, 1);
     });
-    await verificarInstalacion(t);
-    await verificarActualizacionPresentacion(t);
-    await verificarRespaldo(t);
+    if (!sqlite) {
+      await verificarInstalacion(t);
+      await verificarActualizacionPresentacion(t);
+      await verificarRespaldo(t);
+    }
   }
 );

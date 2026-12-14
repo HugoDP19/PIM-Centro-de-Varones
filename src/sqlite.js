@@ -15,7 +15,7 @@ export const claves = {
 
 // Impide borrar expedientes o modificar auditoría desde la conexión de la aplicación.
 function protegerHistorial(db) {
-  const tablas = db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all();
+  const tablas = db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT GLOB 'sqlite_*'").all();
   for (const { name } of tablas) {
     if (['sesiones', 'intentos_acceso', 'roles_permisos'].includes(name)) {
       continue;
@@ -23,10 +23,10 @@ function protegerHistorial(db) {
     if (!/^[a-z_]+$/.test(name)) {
       throw new Error('Tabla inesperada en el esquema local.');
     }
-    db.exec(`CREATE TRIGGER conservar_${name} BEFORE DELETE ON ${name}
+    db.exec(`CREATE TRIGGER IF NOT EXISTS conservar_${name} BEFORE DELETE ON ${name}
       BEGIN SELECT RAISE(ABORT, 'Registro protegido'); END`);
   }
-  db.exec(`CREATE TRIGGER conservar_auditoria BEFORE UPDATE ON historial
+  db.exec(`CREATE TRIGGER IF NOT EXISTS conservar_auditoria BEFORE UPDATE ON historial
     BEGIN SELECT RAISE(ABORT, 'Registro protegido'); END`);
 }
 
@@ -37,7 +37,6 @@ async function instalar(db) {
     const { user_version: version } = db.prepare('PRAGMA user_version').get();
     if (version === 0 && !db.prepare('SELECT 1 FROM sqlite_schema LIMIT 1').get()) {
       db.exec(readFileSync(new URL('../database/demo.sql', import.meta.url), 'utf8'));
-      protegerHistorial(db);
       const activar = db.prepare(
         'UPDATE usuarios SET contrasena_hash = ?, activo = 1 WHERE nombre_usuario = ?'
       );
@@ -53,6 +52,7 @@ async function instalar(db) {
     } else if (version !== 1 || db.prepare('PRAGMA application_id').get().application_id !== 1397310277) {
       throw new Error('El archivo no corresponde a esta versión de la demostración.');
     }
+    protegerHistorial(db);
     if (db.prepare('PRAGMA foreign_key_check').get()) {
       throw new Error('Hay relaciones incompletas en la base local.');
     }
@@ -77,6 +77,9 @@ function convertirFila(fila) {
       fila[campo] = new Date(valor);
     } else if (/^id($|_)/.test(campo)) {
       fila[campo] = String(valor);
+    } else if (typeof valor === 'bigint') {
+      fila[campo] = valor >= BigInt(Number.MIN_SAFE_INTEGER) && valor <= BigInt(Number.MAX_SAFE_INTEGER)
+        ? Number(valor) : String(valor);
     }
   }
   return fila;
@@ -108,11 +111,12 @@ export async function abrirDemo(archivo) {
 
   function ejecutar(sql, valores = []) {
     const sentencia = db.prepare(sql);
+    sentencia.setReadBigInts(true);
     const parametros = valores.map(parametro);
     if (sentencia.columns().length) {
       return [sentencia.all(...parametros).map(convertirFila)];
     }
-    return [{ affectedRows: sentencia.run(...parametros).changes }];
+    return [{ affectedRows: Number(sentencia.run(...parametros).changes) }];
   }
 
   // Reserva la conexión hasta terminar la transacción, incluso si hay peticiones simultáneas.
@@ -141,7 +145,7 @@ export async function abrirDemo(archivo) {
       const release = await reservar();
       return {
         sqlite: true,
-        execute: ejecutar,
+        execute: async (sql, valores) => ejecutar(sql, valores),
         beginTransaction: () => db.exec('BEGIN IMMEDIATE'),
         commit: () => db.exec('COMMIT'),
         rollback() {

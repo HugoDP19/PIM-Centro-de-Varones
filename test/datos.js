@@ -933,7 +933,9 @@ async function crearEscenarioEspecial(db, caso, registro, registros, identidades
 
 // Fixtures exclusivos de pruebas; exigir una base temporal propia antes de insertar.
 export async function cargarColeccion(conexion, claves) {
-  const [[{ base }]] = await conexion.query('SELECT DB_NAME() AS base');
+  const base = conexion.sqlite
+    ? conexion.basePrueba
+    : (await conexion.query('SELECT DB_NAME() AS base'))[0][0].base;
   if (!/^sice_test_[a-f0-9]{16}$/.test(base)) {
     throw new Error('Los fixtures solo permiten bases temporales de prueba.');
   }

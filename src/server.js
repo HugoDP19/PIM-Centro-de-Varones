@@ -1,27 +1,12 @@
 import { createApp } from './app.js';
 import { createDatabasePool } from './database.js';
+import { configurarServidor } from './configuracion-servidor.js';
 
 // Valida la dirección del servicio antes de intentar abrir el puerto.
-const port = Number(process.env.PORT || 3000);
-const host = process.env.HOST || '127.0.0.1';
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error('PORT debe ser un entero entre 1 y 65535.');
-}
-const produccion = process.env.NODE_ENV === 'production';
-const origin = process.env.APP_ORIGIN || `http://${host}:${port}`;
 let pool;
 try {
-  const url = new URL(origin);
-  if (url.origin !== origin || !['http:', 'https:'].includes(url.protocol) ||
-      (produccion && url.protocol !== 'https:')) {
-    throw new Error('APP_ORIGIN debe ser un origen válido; producción requiere HTTPS.');
-  }
-  // HTTP queda en la misma computadora; la red local requiere un proxy HTTPS local.
-  if (!['127.0.0.1', 'localhost', '::1'].includes(host) ||
-      (url.protocol === 'http:' && !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) ||
-      (url.protocol === 'https:' && process.env.TRUST_PROXY_LOCAL !== '1')) {
-    throw new Error('Usa HOST local; para la red configura APP_ORIGIN HTTPS y TRUST_PROXY_LOCAL=1.');
-  }
+  const configuracion = configurarServidor();
+  const { port, host, origin } = configuracion;
   // Verifica las tablas necesarias antes de aceptar solicitudes.
   pool = createDatabasePool();
   await pool.execute('SELECT 1');
@@ -33,12 +18,7 @@ try {
   await pool.execute('DELETE FROM sesiones WHERE vence_en <= SYSUTCDATETIME()');
   await pool.execute('DELETE FROM intentos_acceso WHERE vence_en <= SYSUTCDATETIME()');
   // Abre el servicio cuando la base está lista.
-  const app = createApp({
-    pool,
-    origin,
-    produccion,
-    proxyLocal: process.env.TRUST_PROXY_LOCAL === '1'
-  });
+  const app = createApp({ pool, ...configuracion });
   const server = app.listen(port, host);
   server.once('listening', () => console.log(`SICE-Local disponible en ${origin}`));
   server.on('error', async (error) => {
