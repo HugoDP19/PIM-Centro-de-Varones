@@ -10,7 +10,9 @@
   "scripts": {
     "start": "node src/demo.js",
     "dev": "node --watch src/demo.js",
-    "test": "node --test test/server.test.js test/seguridad.test.js test/demo.test.js",
+    "test": "node --test test/server.test.js test/seguridad.test.js test/demo.test.js test/sqlite-paridad.test.js test/configuracion-servidor.test.js",
+    "test:sqlite": "node test/ejecutar-sqlite.js",
+    "test:sqlite:browser": "node test/ejecutar-sqlite.js --browser",
     "db:check": "node src/database.js",
     "db:prepare": "node scripts/preparar.js",
     "db:initialize": "node scripts/inicializar-salon.js",

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { paginar } from '../src/consultas.js';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -311,7 +312,7 @@ export async function verificarCambios({ t, pool, datos, peticion, claves, cuerp
   await t.test(
     'estudiantes: roles autorizados, matrícula inmediata, auditoría y duplicados sin filas parciales',
     async () => {
-      const [aulas] = await pool.execute('SELECT TOP (1) id,anio_lectivo FROM aulas');
+      const [aulas] = await pool.execute(`SELECT id,anio_lectivo FROM aulas ORDER BY id ${paginar(pool, 1, 0)}`);
       for (const rol of ['director', 'subdirector', 'coordinador_tutoria']) {
         const codigo = `PR-${rol.slice(0, 10)}`;
         const cuerpo = {
@@ -949,7 +950,10 @@ export async function verificarRegresiones({
   renovarSesiones
 }) {
   await renovarSesiones();
-  const caso = (nombre, prueba) => t.test('Regresión: ' + nombre, prueba);
+  const caso = (nombre, prueba) => t.test('Regresión: ' + nombre, {
+    skip: pool.sqlite && (nombre.startsWith('SQL Server:') || nombre.startsWith('revocación concurrente:'))
+      ? 'Instrumentación específica de SQL Server; SQLite verifica su propia cola en sqlite-paridad.test.js.' : false
+  }, prueba);
   const escenarios = { t, personaDirector: usuarios.director.id_persona };
   const categorias = [
     'convivencia',
@@ -1321,13 +1325,15 @@ export async function verificarRegresiones({
   );
   await caso('Catalogo institucional permite seleccionar personas despues de 250', async () => {
     await pool.execute(
-      "INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-CAT-',ROW_NUMBER() OVER(ORDER BY object_id)),N'Mateo',N'Auditoria Catalogo',0,1 FROM (SELECT TOP (260) object_id FROM sys.all_objects ORDER BY object_id) origen"
+      pool.sqlite
+        ? "WITH RECURSIVE numeros(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM numeros WHERE n<260) INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-CAT-',n),'Mateo','Auditoria Catalogo',0,1 FROM numeros"
+        : "INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-CAT-',ROW_NUMBER() OVER(ORDER BY object_id)),N'Mateo',N'Auditoria Catalogo',0,1 FROM (SELECT TOP (260) object_id FROM sys.all_objects ORDER BY object_id) origen"
     );
     await pool.execute(
       "INSERT INTO estudiantes(id_persona,codigo_estudiante,activo) SELECT id,codigo_interno,1 FROM personas WHERE codigo_interno LIKE 'AUD-CAT-%'"
     );
     const [[aulaCatalogo]] = await pool.execute(
-      "SELECT TOP (1) id FROM aulas WHERE nivel='primaria' AND grado=5 AND activo=1 ORDER BY id"
+      `SELECT id FROM aulas WHERE nivel='primaria' AND grado=5 AND activo=1 ORDER BY id ${paginar(pool, 1, 0)}`
     );
     await pool.execute(
       "INSERT INTO matriculas(id_estudiante,id_aula,fecha_inicio) SELECT id,?,'2026-03-02' FROM personas WHERE codigo_interno LIKE 'AUD-CAT-%'",
@@ -1335,7 +1341,9 @@ export async function verificarRegresiones({
     );
     escenarios.aulaCatalogo = aulaCatalogo.id;
     await pool.execute(
-      "INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-PER-',ROW_NUMBER() OVER(ORDER BY object_id)),N'Personal',N'Prueba Catalogo',1,1 FROM (SELECT TOP (260) object_id FROM sys.all_objects ORDER BY object_id) origen"
+      pool.sqlite
+        ? "WITH RECURSIVE numeros(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM numeros WHERE n<260) INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-PER-',n),'Personal','Prueba Catalogo',1,1 FROM numeros"
+        : "INSERT INTO personas(codigo_interno,nombres,apellidos,es_personal,activo) SELECT CONCAT('AUD-PER-',ROW_NUMBER() OVER(ORDER BY object_id)),N'Personal',N'Prueba Catalogo',1,1 FROM (SELECT TOP (260) object_id FROM sys.all_objects ORDER BY object_id) origen"
     );
     const r = await datos('incidencias/catalogos', 'director');
     const [[ultimo]] = await pool.execute(
