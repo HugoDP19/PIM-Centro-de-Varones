@@ -7,16 +7,18 @@ import { createApp } from '../src/app.js';
 import { createDatabasePool } from '../src/database.js';
 
 test('red local: rechaza HTTP expuesto y HTTPS sin proxy local declarado', () => {
-  for (const entorno of [
-    { HOST: '0.0.0.0', APP_ORIGIN: 'http://192.168.1.10:3000', TRUST_PROXY_LOCAL: '0' },
-    { HOST: '127.0.0.1', APP_ORIGIN: 'https://sice.example', TRUST_PROXY_LOCAL: '0' }
-  ]) {
-    const resultado = spawnSync(process.execPath, ['src/server.js'], {
-      env: { ...process.env, NODE_ENV: 'development', ...entorno },
-      encoding: 'utf8', windowsHide: true, timeout: 10000
-    });
-    assert.equal(resultado.status, 1);
-    assert.match(resultado.stderr, /Usa HOST local/);
+  for (const servidor of ['src/server.js', 'src/demo.js']) {
+    for (const entorno of [
+      { HOST: '0.0.0.0', APP_ORIGIN: 'http://192.168.1.10:3000', TRUST_PROXY_LOCAL: '0' },
+      { HOST: '127.0.0.1', APP_ORIGIN: 'https://sice.example', TRUST_PROXY_LOCAL: '0' }
+    ]) {
+      const resultado = spawnSync(process.execPath, [servidor], {
+        env: { ...process.env, NODE_ENV: 'development', ...entorno },
+        encoding: 'utf8', windowsHide: true, timeout: 10000
+      });
+      assert.equal(resultado.status, 1);
+      assert.match(resultado.stderr, /Usa HOST local/);
+    }
   }
 });
 
