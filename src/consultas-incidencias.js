@@ -1,3 +1,4 @@
+import { bloqueo, contiene, paginar } from './consultas.js';
 import { tienePermiso, escaparBusqueda } from './seguridad.js';
 
 // Filtra los expedientes por ámbito, confidencialidad y conflictos.
@@ -54,10 +55,10 @@ export async function listarIncidencias(
   } else if (buscar) {
     const patron = `%${escaparBusqueda(buscar)}%`;
     // Busca alumnos solo en la versión que el usuario puede ver.
-    condiciones.push(`(v.titulo LIKE ? ESCAPE '!' OR EXISTS (
+    condiciones.push(`(${contiene(db, 'v.titulo')} OR EXISTS (
       SELECT 1 FROM involucrados inv JOIN estudiantes e ON e.id_persona = inv.id_persona
       JOIN personas p ON p.id = e.id_persona WHERE inv.id_version = v.id
-        AND CONCAT(p.nombres, ' ', p.apellidos) LIKE ? ESCAPE '!'))`);
+        AND ${contiene(db, "CONCAT(p.nombres, ' ', p.apellidos)")}))`);
     parametros.push(patron, patron);
   }
   if (categoria) {
@@ -92,10 +93,7 @@ export async function listarIncidencias(
         i.nombre_registrador ${origen}
       ORDER BY i.registrada_en DESC,
         i.id DESC
-      OFFSET
-        ? ROWS
-      FETCH NEXT
-        20 ROWS ONLY
+      ${paginar(db, 20)}
     `,
     [...parametros, desplazamiento]
   );
@@ -118,7 +116,7 @@ export async function buscarIncidencia(db, usuario, id, bloquear = false) {
     `
       SELECT i.*,
         r.nombre AS cargo_registrador
-      FROM incidencias i ${bloquear ? 'WITH (UPDLOCK, HOLDLOCK)' : ''}
+      FROM incidencias i ${bloquear ? bloqueo(db) : ''}
         JOIN roles r ON r.id = i.id_rol_registrador
       WHERE i.id = ?
         AND ${filtro.sql}
@@ -204,9 +202,9 @@ export async function buscarEstudiantes(db, usuario, { buscar, grado, pagina }) 
   const valores = [...filtro.valores];
   if (buscar) {
     condiciones.push(`(
-      CONCAT(p.nombres, ' ', p.apellidos) LIKE ? ESCAPE '!'
-      OR p.numero_documento LIKE ? ESCAPE '!'
-      OR e.codigo_estudiante LIKE ? ESCAPE '!'
+      ${contiene(db, "CONCAT(p.nombres, ' ', p.apellidos)")}
+      OR ${contiene(db, 'p.numero_documento')}
+      OR ${contiene(db, 'e.codigo_estudiante')}
     )`);
     const patron = `%${escaparBusqueda(buscar)}%`;
     valores.push(patron, patron, patron);
@@ -218,13 +216,13 @@ export async function buscarEstudiantes(db, usuario, { buscar, grado, pagina }) 
   const origen = `
     FROM personas p
     JOIN estudiantes e ON e.id_persona = p.id
-    OUTER APPLY (
-      SELECT TOP (1) m.id_aula
+    LEFT JOIN aulas a ON a.id = (
+      SELECT m.id_aula
       FROM matriculas m
       WHERE m.id_estudiante = p.id AND m.fecha_fin IS NULL
       ORDER BY m.fecha_inicio DESC, m.id DESC
-    ) actual
-    LEFT JOIN aulas a ON a.id = actual.id_aula
+      ${paginar(db, 1, 0)}
+    )
     WHERE ${condiciones.join(' AND ')}
   `;
   const [[{ total }]] = await db.execute(`SELECT COUNT(*) AS total ${origen}`, valores);
@@ -235,7 +233,7 @@ export async function buscarEstudiantes(db, usuario, { buscar, grado, pagina }) 
       a.anio_lectivo, a.nivel, a.grado, a.seccion
      ${origen}
      ORDER BY p.apellidos, p.nombres, p.id
-     OFFSET ? ROWS FETCH NEXT 20 ROWS ONLY`,
+     ${paginar(db, 20)}`,
     [...valores, (pagina - 1) * 20]
   );
   return { estudiantes, paginacion: { pagina, paginas, total } };
@@ -295,9 +293,9 @@ export async function buscarApoderados(db, usuario, buscar, pagina) {
   const filtro = filtroGestionEscolar(usuario);
   const patron = `%${escaparBusqueda(buscar)}%`;
   const origen = `FROM personas p WHERE ${filtro.sql} AND (
-    CONCAT(p.nombres, ' ', p.apellidos) LIKE ? ESCAPE '!'
-    OR p.numero_documento LIKE ? ESCAPE '!'
-    OR p.codigo_interno LIKE ? ESCAPE '!'
+    ${contiene(db, "CONCAT(p.nombres, ' ', p.apellidos)")}
+    OR ${contiene(db, 'p.numero_documento')}
+    OR ${contiene(db, 'p.codigo_interno')}
   ) AND NOT EXISTS (SELECT 1 FROM estudiantes e WHERE e.id_persona = p.id)`;
   const valores = [...filtro.valores, patron, patron, patron];
   const [[{ total }]] = await db.execute(`SELECT COUNT(*) AS total ${origen}`, valores);
@@ -308,7 +306,7 @@ export async function buscarApoderados(db, usuario, buscar, pagina) {
        p.tipo_documento, p.numero_documento, p.pais_documento
      ${origen}
      ORDER BY p.apellidos, p.nombres, p.id
-     OFFSET ? ROWS FETCH NEXT 20 ROWS ONLY`,
+     ${paginar(db, 20)}`,
     [...valores, (pagina - 1) * 20]
   );
   return { apoderados, paginacion: { pagina, paginas, total } };
@@ -347,7 +345,9 @@ export async function matriculaConHechosPosteriores(db, id, fechaFin) {
      FROM involucrados inv
      JOIN versiones_incidencia v ON v.id = inv.id_version
      WHERE inv.id_matricula = ?
-       AND CAST(DATEADD(HOUR, -5, v.ocurrida_en) AS DATE) > CAST(? AS DATE)`,
+       AND ${db.sqlite
+         ? "date(v.ocurrida_en, '-5 hours') > date(?)"
+         : 'CAST(DATEADD(HOUR, -5, v.ocurrida_en) AS DATE) > CAST(? AS DATE)'}`,
     [id, fechaFin]
   );
   return resultado.cantidad > 0;
@@ -370,8 +370,8 @@ export async function cerrarVinculo(db, id, fecha) {
 const identidadPersona = `
     p.id, p.nombres, p.apellidos, p.es_personal,
     p.tipo_documento, p.numero_documento, p.pais_documento,
-    (SELECT TOP (1) r.codigo FROM usuarios u JOIN roles r ON r.id = u.id_rol
-      WHERE u.id_persona = p.id AND u.activo = 1 ORDER BY u.id) AS rol,
+    (SELECT r.codigo FROM usuarios u JOIN roles r ON r.id = u.id_rol
+      WHERE u.id_persona = p.id AND u.activo = 1) AS rol,
     CASE
     WHEN EXISTS(SELECT 1
     FROM estudiantes e
@@ -423,7 +423,7 @@ export async function buscarPersonas(db, usuario, { buscar = '', pagina = 1, id,
   }
   if (buscar) {
     condiciones.push(
-      "(CONCAT(p.nombres, ' ', p.apellidos) LIKE ? ESCAPE '!' OR p.codigo_interno LIKE ? ESCAPE '!')"
+      `(${contiene(db, "CONCAT(p.nombres, ' ', p.apellidos)")} OR ${contiene(db, 'p.codigo_interno')})`
     );
     valores.push(`%${escaparBusqueda(buscar)}%`, `%${escaparBusqueda(buscar)}%`);
   }
@@ -438,10 +438,7 @@ export async function buscarPersonas(db, usuario, { buscar = '', pagina = 1, id,
       ORDER BY p.apellidos,
         p.nombres,
         p.id
-      OFFSET
-        ? ROWS
-      FETCH NEXT
-        50 ROWS ONLY
+      ${paginar(db, 50)}
     `,
     [...valores, (pagina - 1) * porPagina]
   );
@@ -494,7 +491,7 @@ export async function catalogos(db, usuario) {
 export async function tipoGeneral(db, categoria) {
   const nombre = 'Otro hecho de la categoría';
   const [[existente]] = await db.execute(
-    'SELECT * FROM tipos_incidencia WITH (UPDLOCK, HOLDLOCK) WHERE categoria = ? AND nombre = ?',
+    `SELECT * FROM tipos_incidencia ${bloqueo(db)} WHERE categoria = ? AND nombre = ?`,
     [categoria, nombre]
   );
   if (existente) {
@@ -692,9 +689,10 @@ export async function insertar(db, tabla, datos) {
     'participantes_revision'
   ].includes(tabla);
   const parametros = columnas.map(() => '?').join(', ');
-  const devolverId = identidad ? 'OUTPUT INSERTED.id' : '';
+  const salida = identidad && !db.sqlite ? 'OUTPUT INSERTED.id' : '';
+  const retorno = identidad && db.sqlite ? 'RETURNING id' : '';
   const [filas] = await db.execute(
-    `INSERT INTO ${tabla} (${columnas.join(', ')}) ${devolverId} VALUES (${parametros})`,
+    `INSERT INTO ${tabla} (${columnas.join(', ')}) ${salida} VALUES (${parametros}) ${retorno}`,
     Object.values(datos)
   );
   return identidad ? String(filas[0].id) : undefined;
@@ -742,7 +740,7 @@ export async function solicitudCambio(db, id, incidencia) {
         SELECT s.*,
           u.id_persona AS id_persona_solicitante
         FROM solicitudes_cambio s
-        WITH (UPDLOCK, HOLDLOCK)
+        ${bloqueo(db)}
           JOIN usuarios u ON u.id = s.id_solicitante
         WHERE s.id = ?
           AND s.id_incidencia = ?

@@ -1,3 +1,6 @@
+import { bloqueo, paginar, vigenciaSesion } from './consultas.js';
+import { resumir } from './seguridad.js';
+
 // Reúne cuentas, personal y permisos de gestión, sin consultar expedientes escolares.
 export async function catalogosCuentas(db) {
   const [usuarios] = await db.execute(`
@@ -49,7 +52,7 @@ export async function cuenta(db, id, bloquear = false) {
         p.activo AS persona_activa,
         p.es_personal,
         CONCAT(p.nombres, ' ', p.apellidos) AS nombre
-      FROM usuarios u ${bloquear ? 'WITH (UPDLOCK, HOLDLOCK)' : ''}
+      FROM usuarios u ${bloquear ? bloqueo(db) : ''}
         JOIN roles r ON r.id = u.id_rol
         JOIN personas p ON p.id = u.id_persona
       WHERE u.id = ?
@@ -74,7 +77,7 @@ export async function personalSinCuenta(db, id) {
     `
       SELECT p.id
       FROM personas p
-      WITH (UPDLOCK, HOLDLOCK)
+      ${bloqueo(db)}
       WHERE p.id = ?
         AND p.es_personal = 1
         AND p.activo = 1
@@ -142,7 +145,7 @@ export async function solicitudes(db) {
 
 export async function autorizacion(db, id) {
   const [[fila]] = await db.execute(
-    'SELECT * FROM autorizaciones_cuentas WITH (UPDLOCK, HOLDLOCK) WHERE id = ?',
+    `SELECT * FROM autorizaciones_cuentas ${bloqueo(db)} WHERE id = ?`,
     [id]
   );
   return fila;
@@ -170,10 +173,7 @@ export async function solicitudEquivalente(db, datos) {
         AND vence_en > SYSUTCDATETIME()
         AND ${campos.map((campo) => `${campo} IS NOT DISTINCT FROM ?`).join(' AND ')}
       ORDER BY id DESC
-      OFFSET
-        0 ROWS
-      FETCH NEXT
-        1 ROWS ONLY
+      ${paginar(db, 1, 0)}
     `,
     campos.map((campo) => datos[campo] ?? null)
   );
@@ -214,7 +214,7 @@ export async function cambiarPermiso(db, idRol, idPermiso, conceder) {
     ]);
   }
   await db.execute(
-    'DELETE s FROM sesiones s JOIN usuarios u ON u.id = s.id_usuario WHERE u.id_rol = ?',
+    'DELETE FROM sesiones WHERE id_usuario IN (SELECT id FROM usuarios WHERE id_rol = ?)',
     [idRol]
   );
 }
@@ -234,7 +234,9 @@ export async function marcarEjecutada(db, id, ejecutor) {
 
 export async function bloquearGestion(db) {
   // Ordena las decisiones para proteger la última cuenta de cada autoridad.
-  await db.execute('SELECT id FROM roles WITH (UPDLOCK, HOLDLOCK) ORDER BY id');
+  if (!db.sqlite) {
+    await db.execute('SELECT id FROM roles WITH (UPDLOCK, HOLDLOCK) ORDER BY id');
+  }
 }
 
 // Revisa la sesión dentro de la misma operación que guarda el cambio.
@@ -245,19 +247,11 @@ export async function sesionVigente(db, token, idUsuario) {
       FROM sesiones s
         JOIN usuarios u ON u.id = s.id_usuario
       WHERE
-        s.token_hash = LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', CONVERT(VARCHAR(64), ?)), 2))
+        s.token_hash = ?
         AND s.id_usuario = ?
-        AND s.vence_en > SYSUTCDATETIME()
-        AND s.ultima_actividad_en > DATEADD(MINUTE, -30, SYSUTCDATETIME())
-        AND s.credencial_hash = LOWER(
-          CONVERT(
-            VARCHAR(64),
-            HASHBYTES('SHA2_256', CONVERT(VARCHAR(255), u.contrasena_hash)),
-            2
-          )
-        )
+        AND ${vigenciaSesion(db)}
     `,
-    [token, idUsuario]
+    [resumir(token), idUsuario]
   );
   return filas.length === 1;
 }
@@ -308,10 +302,7 @@ export async function historialCuenta(db, id) {
       WHERE h.id_usuario_afectado = ?
         AND h.id_incidencia IS NULL
       ORDER BY h.id DESC
-      OFFSET
-        0 ROWS
-      FETCH NEXT
-        200 ROWS ONLY
+      ${paginar(db, 200, 0)}
     `,
     [id]
   );

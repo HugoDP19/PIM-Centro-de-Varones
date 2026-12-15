@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { insertar } from '../src/consultas-incidencias.js';
+import { venceEn } from '../src/consultas.js';
 import { generarContrasena, verificarHash } from '../src/seguridad.js';
 
 // Ejecuta el flujo de cuentas en la base temporal y contrasta sus efectos y rechazos con SQL.
@@ -272,9 +274,9 @@ export async function verificarGestionCuentas({
   await t.test(
     'cuentas: creación autorizada y autoridad inhabilitada bloquean la ejecución',
     async () => {
-      const [[persona]] = await pool.execute(
-        "INSERT INTO personas (codigo_interno, nombres, apellidos, es_personal, activo) OUTPUT INSERTED.id VALUES ('PER-PRUEBA-RECIPROCA', 'Personal', 'Verificación', 1, 1)"
-      );
+      const persona = { id: await insertar(pool, 'personas', {
+        codigo_interno: 'PER-PRUEBA-RECIPROCA', nombres: 'Personal', apellidos: 'Verificación', es_personal: 1, activo: 1
+      }) };
       const solicitud = await solicitar('administrador', {
         tipo: 'crear_cuenta',
         id_persona: persona.id,
@@ -355,7 +357,7 @@ export async function verificarGestionCuentas({
         id_usuario_objetivo: idCuenta
       });
       await pool.execute(
-        'UPDATE autorizaciones_cuentas SET vence_en = DATEADD(SECOND, -1, SYSUTCDATETIME()) WHERE id = ?',
+        `UPDATE autorizaciones_cuentas SET vence_en = ${venceEn(pool, -1)} WHERE id = ?`,
         [vencida.id]
       );
       await decidir(vencida.id, 'director', 'aprobar', {}, 409);

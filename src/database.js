@@ -6,22 +6,6 @@ if (!process.env.NODE_ENV && ['127.0.0.1', 'localhost'].includes(process.env.DB_
   process.env.NODE_ENV = 'development';
 }
 
-// Revierte la operación completa si falla algún paso.
-export async function transaccion(pool, operacion) {
-  const db = await pool.getConnection();
-  try {
-    await db.beginTransaction();
-    const resultado = await operacion(db);
-    await db.commit();
-    return resultado;
-  } catch (error) {
-    await db.rollback();
-    throw error;
-  } finally {
-    db.release();
-  }
-}
-
 function tipoParametro(valor) {
   if (valor instanceof Date) {
     return sql.DateTime2(6);
